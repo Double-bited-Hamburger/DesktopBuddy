@@ -10,6 +10,8 @@ throw it, dress it up. Free and open source, with no paywalls.
 [![License: MIT](https://img.shields.io/badge/license-MIT-f7d84a?style=flat-square)](LICENSE)
 [![Art: CC BY 4.0](https://img.shields.io/badge/art-CC%20BY%204.0-f2872b?style=flat-square)](LICENSE)
 ![Windows 11](https://img.shields.io/badge/Windows-11-0078d4?style=flat-square&logo=windows11&logoColor=white)
+![Linux](https://img.shields.io/badge/Linux-deb%20·%20rpm%20·%20AppImage-e95420?style=flat-square&logo=linux&logoColor=white)
+[![Latest release](https://img.shields.io/github/v/release/Double-bited-Hamburger/DesktopBuddy?style=flat-square&color=f2872b&label=release)](https://github.com/Double-bited-Hamburger/DesktopBuddy/releases/latest)
 ![Electron](https://img.shields.io/badge/Electron-45-47848f?style=flat-square&logo=electron&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?style=flat-square&logo=typescript&logoColor=white)
 ![Preact](https://img.shields.io/badge/Preact-panels-673ab8?style=flat-square&logo=preact&logoColor=white)
@@ -24,7 +26,7 @@ throw it, dress it up. Free and open source, with no paywalls.
 <sub>Windows 10 / 11, 64-bit · one click, no admin needed · Linux: Ubuntu, Fedora & more (.deb, .rpm, AppImage) · [all releases](https://github.com/Double-bited-Hamburger/DesktopBuddy/releases)</sub>
 
 [Install](#-install) · [What it does](#-what-it-does) · [How it works](#-how-it-works) ·
-[Add a hat](#-add-a-hat-in-5-minutes) · [Roadmap](#-roadmap)
+[Add a hat](#-add-a-hat-in-5-minutes) · [What's new](#-whats-new)
 
 </div>
 
@@ -47,6 +49,8 @@ throw it, dress it up. Free and open source, with no paywalls.
 | grow your **bond** (Journey)           | levels, 30+ achievements, album sets, a stamp card, eggs that hatch into minis | rewards, tricks, exclusive items |
 | open **gifts** in the Store            | new skins, hats, glasses, neckwear (odds shown, pity) | spend 140 / 460 / 1400 |
 | open the **Bag** (right-click)         | wears what you've found, live              |          — |
+| go to the **Play Pond** (right-click the duck) | fishes on the taskbar (hit **Catch this mf!** when the bobber dips), chases a laser, plays keepy-uppy, jams on a pentatonic scale | fishing up to **+120** a day |
+| hand it a **note** or an **outfit preset** | holds your reminder in its beak; Auto-Dress picks a night and a rain outfit | — |
 | run a **focus session** (15/25/50 min, or Pomodoro with breaks) | keeps time while you work, naps on your breaks | **+3/min** |
 | type a **city** (Settings, optional)   | Home shows a 7-day forecast; the duck tells you when rain is coming | — |
 | turn on **Friends** (optional)         | see friends' ducks live (at the PC, focusing, ♪ music), wave, write, and have a friend's duck visit your taskbar. End-to-end encrypted, off by default | — |
@@ -229,11 +233,12 @@ stateDiagram-v2
 
 ```
 src/core/       pure TS: sprites, animation, behavior, physics, economy, i18n
-src/main/       Electron: duck/panel/pill windows, tray, IPC, file storage, points
+src/main/       Electron: every window, tray, IPC (checks each sender), file storage, points
 src/preload/    the only bridge: window.buddy
-src/renderer/   duck/ (canvas) · panel/ (Preact) · pill/
+src/renderer/   duck/ (canvas) · panel/ (Preact) · small on-demand pages (bubble, reel, snack…)
 assets/src/     .pxl pixel art (text files, one char per pixel)
 assets/economy/ economy.json (points, caps) · catalog.json (items)
+relay/          the optional Friends relay (Cloudflare Worker, self-hostable)
 ```
 
 </details>
@@ -263,24 +268,17 @@ palette:
 `assets/economy/catalog.json` and the item name to `assets/i18n/*.json`. Full guide:
 [CONTRIBUTING.md](CONTRIBUTING.md#add-a-hat-or-a-face-or-a-toy).
 
-## 🗺️ Roadmap
+## ✨ What's new
 
-**1.0.0 is out** (2026-11-12): every phase is done.
+**1.2 "Cozy & Playful"**: 35 new things to wear and a back slot, 15 new moments (loafing,
+zoomies, a blanket nap…), the **Play Pond** with fishing, a laser chase, keepy-uppy and the Quack
+Jam, a sticky note, outfit presets with Auto-Dress, and gentle water and stretch nudges.
 
-| Phase                                   | Status |
-| --------------------------------------- | :----: |
-| 0 · Foundation, security, sprite pipeline | ✅ |
-| 1 · The real hand-drawn duck            | ✅ |
-| 2 · Walk, quack, throw, bounce, fall, multi-monitor | ✅ |
-| 3 · Skins, hats, glasses, neckwear, Bag | ✅ |
-| 4 · Petting, points & caps, snacks, seeds | ✅ |
-| 5 · Store, gift boxes (visible odds + pity), quests, Journey | ✅ |
-| 6 · Opt-in, local focus tracking (Today / Stats) | ✅ |
-| 7 · Settings, chiptune sounds, first-run tips, polish | ✅ |
-| 8 · Installer, updates, Linux packages  | ✅ (not code-signed) |
-| 9 · Friends (opt-in, encrypted, self-hostable) | ✅ |
+**Coming in 1.2.1:** fishing really catches fish now, with a **Catch this mf!** button over the
+duck, a tidier Play Pond and Bag, and a quit that always finishes on Linux.
 
-Details and what's still unverified: [docs/ROADMAP.md](docs/ROADMAP.md).
+Every release: [CHANGELOG.md](CHANGELOG.md) · what's next and what still needs testing:
+[docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## 🧰 Commands
 
@@ -295,18 +293,18 @@ Details and what's still unverified: [docs/ROADMAP.md](docs/ROADMAP.md).
 | `npm run dist:linux`| on Linux: AppImage, .deb and .rpm → `release/` |
 
 The installer isn't signed yet, so Windows SmartScreen asks once: **More info → Run anyway**.
-`npm run dist:linux` (on Linux) builds the AppImage, .deb and .rpm; CI does it on every push
-(`.github/workflows/linux.yml`). See [docs/LINUX.md](docs/LINUX.md).
+CI builds the Linux packages on every push (`.github/workflows/linux.yml`); see
+[docs/LINUX.md](docs/LINUX.md).
 
 ## 🤝 Principles
 
 🎨 **Original art only**: inspired by other desktop pets, copying none of them ·
-🔒 **Private**: no network, no telemetry, focus tracking opt-in and local ·
+🔒 **Private**: no telemetry, no network unless you ask (updates, weather, Friends), focus tracking opt-in and local ·
 🎁 **Fair**: no real money, no paywalls, odds always shown ·
 🪶 **Light**: one small window at rest
 
 [Architecture](docs/ARCHITECTURE.md) · [Art bible](docs/ART_BIBLE.md) · [Economy](docs/ECONOMY.md) ·
-[Privacy](docs/PRIVACY.md) · [Contributing](CONTRIBUTING.md) · [CLAUDE.md](CLAUDE.md) (rules for
+[Privacy](docs/PRIVACY.md) · [Friends](docs/FRIENDS.md) · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [CLAUDE.md](CLAUDE.md) (rules for
 AI-assisted development)
 
 <div align="center"><sub>Code <a href="LICENSE">MIT</a> · art and audio CC BY 4.0 · made with 🍞 for ducks</sub></div>

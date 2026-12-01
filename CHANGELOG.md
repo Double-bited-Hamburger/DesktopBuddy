@@ -1,0 +1,93 @@
+# Changelog
+
+Every DesktopBuddy release, newest first. Downloads are on the
+[releases page](https://github.com/Double-bited-Hamburger/DesktopBuddy/releases). Updating always
+keeps your points, items and settings.
+
+## Unreleased (1.2.1)
+
+- 🎣 **Fishing actually catches fish now.** Pressing the duck counted as picking it up, and picking
+  it up stopped fishing, so a click during a bite could never land. Now only a real drag stops it.
+- 🎣 **A "Catch this mf!" button** sits over the duck while it fishes. It lights up orange and
+  wiggles when a fish bites: press it (or click the duck) before the bobber comes back up.
+- 🎨 **Tidier panel:** the Play Pond screen, the outfit presets and the Fisherman's Log had no
+  styling at all and spilled sideways (a horizontal scrollbar, the note's button cut off). They
+  now match the rest of the panel; the Bag's six tabs sit in two even rows.
+- 🐧 **Quitting always finishes** (issue #5): a step that failed or hung on the way out could
+  leave an invisible copy holding the "only one duck" lock, so the duck wouldn't start again.
+  Each step is now guarded and the app exits after 5 s at most.
+
+## 1.2.0 — Cozy & Playful (2026-11-20)
+
+- 35 new things to wear and a new **back** slot (cape, jetpack, wind-up key, wings…), with little
+  touches: the sleep mask slides down for naps, the cape flutters in the wind, the bell collar
+  tings when it hops.
+- 15 new moments: loafing, a blanket nap, cocoa on rainy evenings, zoomies, sneezes, edge-peeks.
+- **Play Pond:** taskbar fishing with a Fisherman's Log, a laser pointer chase, keepy-uppy ball
+  combos, the Pentatonic Quack Jam and Ask the Duck.
+- Daily helpers: a sticky note the duck holds in its beak, 5 outfit presets with opt-in
+  Auto-Dress for night and rain, Rubber-Duck Debug 2.0, water and stretch nudges, a focus
+  mini-bar on hover.
+- Right-click the duck for a quick menu; the tray has a Play submenu.
+
+## 1.1.1 (2026-11-19)
+
+- The flower that grows from a seed is bigger, the duck tells you it bloomed, and it waits
+  until you pick it.
+
+## 1.1.0 (2026-11-17)
+
+- 20 new skins (a programmer pack, a food pack and one for every month) and 7 accessories.
+- Real tricks: spin, moonwalk, handstand, backflip, breakdance, a victory lap, a bow and a parade
+  with the minis.
+- Seeds can grow into flowers; soap bubbles to pop.
+
+## 1.0.1 (2026-11-17)
+
+- Linux: the duck starts on Wayland desktops (it now runs through XWayland) and no longer misses
+  its first settings on a slow start. Thanks to mirkosio for the report and the fix.
+
+## 1.0.0 (2026-11-12)
+
+- The real, hand-drawn duck, with livelier animations.
+- **Journey:** levels, 30+ achievements, album sets, a stamp card and eggs that hatch into minis.
+- Neckwear, seeds, a first-run welcome, snow, mute and "hide for an hour".
+- **Friends:** see friends' ducks live, wave and chat, and have a friend's duck visit. End-to-end
+  encrypted and off by default.
+
+## 0.9.0 (2026-11-06)
+
+- A hamburger menu with the duck's own names for each section, a real Home with your points,
+  graphs in Stats, folding Settings, 7 new quests and a duck-head tray icon.
+
+## 0.8.0 (2026-11-06)
+
+- Rocket Boost, rain alerts with a 7-day forecast, an umbrella float, a gift reel, a Christmas
+  skin, fullscreen modes, and 16×16 **mini friends** (up to two out at once).
+
+## 0.7.x (2026-11-04)
+
+- A ball to chase, Pomodoro focus sessions, a friend duck, triple points; then ten new things
+  to wear.
+
+## 0.6.x (2026-10-30 – 11-04)
+
+- The QUACK energy drink, a cigar cough, the break buddy with its wooden sign, rubber-duck
+  mode, names and hunger; a bucket hat; a steadier focus timer.
+
+## 0.5.0 (2026-10-30)
+
+- 🐧 DesktopBuddy comes to Linux: .deb, .rpm and AppImage.
+
+## 0.4.0 (2026-10-30)
+
+- Talk to the duck (rubber-duck mode, nothing saved), names, weather, a livelier duck.
+
+## 0.3.0 (2026-10-29)
+
+- Check for updates in one click (no network unless you ask).
+
+## 0.2.0 (2026-10-29)
+
+- The first download: a one-click Windows installer, coffee with a sofa and a newspaper, and the
+  duck you can pet, feed, throw and dress up.

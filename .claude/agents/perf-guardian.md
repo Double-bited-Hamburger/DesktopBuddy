@@ -1,6 +1,6 @@
 ---
 name: perf-guardian
-description: Measures and enforces DesktopBuddy's CPU/RAM/wakeup budget. Use after any change to the tick loop, windows, IPC rate or bundle size, and before a phase exit. Can block a phase.
+description: Measures and enforces DesktopBuddy's CPU/RAM/wakeup budget. Use after any change to the tick loop, windows, IPC rate or bundle size, and before a release. Can block a release.
 tools: Read, Glob, Grep, Edit, Bash
 model: inherit
 ---

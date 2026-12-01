@@ -6,39 +6,28 @@ points when you pet and play with it or finish quests, and spends them in a stor
 focus tracking (Today/Stats), Settings with chip sounds, and a Windows installer. Friends comes
 last. It must stay **cheap on CPU and RAM**.
 
-Repo: <https://github.com/Double-bited-Hamburger/DesktopBuddy> (branch `main`). Version **1.2.0** ("Cozy & Playful", built 2026-11-20, not released yet: 35 items, a back slot, fishing, laser, keepy-uppy, Quack Jam, note, outfit presets, care nudges; 1.1.1 released 2026-11-19: the flower is bigger, announced, and stays until clicked; 1.1.0 released 2026-11-17: 27 new items, tricks, flowers, soap bubbles; 1.0.1 Linux startup fix and 1.0.0 released 2026-11-12).
+Repo: <https://github.com/Double-bited-Hamburger/DesktopBuddy> (branch `main`). Version **1.2.0** ("Cozy & Playful", released 2026-11-20: 35 items, a back slot, fishing, laser, keepy-uppy, Quack Jam, note, outfit presets, care nudges; 1.1.1 released 2026-11-19: the flower is bigger, announced, and stays until clicked; 1.1.0 released 2026-11-17: 27 new items, tricks, flowers, soap bubbles; 1.0.1 Linux startup fix and 1.0.0 released 2026-11-12).
 
 **Non-goals:** no paywalls or locked "wishlist" features, no real-money anything, no telemetry, no
 network unless the user asks (Check for updates, the opt-in daily check, or later Friends), no dark
 patterns (pressure timers, hidden odds).
 
-## Where things stand (2026-11-12)
+## Where things stand (2026-12-01)
 
-| Phase | What | State |
+Released: 0.2.0 → 1.2.0 (latest, 2026-11-20). Every release, in plain words, is in
+[CHANGELOG.md](CHANGELOG.md); what's next and what **no human has verified yet** is in
+[docs/ROADMAP.md](docs/ROADMAP.md). The old phase-by-phase build log is in git history
+(`git show v1.2.0:docs/ROADMAP.md`). We don't plan in "phases" any more: work is described by
+version.
+
+| Version | What | State |
 | --- | --- | --- |
-| 0 | Foundation, security baseline, `.pxl` sprite pipeline | ✅ |
-| 1 | Hand-drawn duck replacing the placeholder | ✅ redrawn for 1.0.0 (59 frames, body zones); 62 frames in 1.1.0 (bow, bd-kick, bd-freeze) |
-| 2 | Walk, quack, throw, bounce, fall, multi-monitor | ✅ |
-| 3 | Skins, hats, glasses, Bag panel | ✅ |
-| 4 | Petting, points & caps, bread + cigar snacks, points pill | ✅ |
-| 5 | Store, gift boxes (visible odds + pity), daily/weekly quests | ✅ |
-| 6 | Opt-in local tracking: Today, Stats, focus sessions (koffi → user32) | ✅ |
-| 7 | Settings screen + chip sounds | ✅ (owner accepted walking at ~2.4% CPU, 2026-10-30) |
-| 7b | Android-style screen time + points for active time (no keystroke counting — rejected) | ✅ |
-| 7c | Livelier duck: feed a handful, coffee (+ sofa & newspaper), cigar cough + addiction bar, better walk, yawns, time of day, QUACK can, December snow | ✅ |
-| 7d | Care: break buddy with the wooden sign, rubber-duck mode, focus companion, welcome back, names, hunger | ✅ |
-| 8 | Release: icon + one-click installer ✅, v0.2.0 published ✅, Check for updates ✅ (in 0.3.0), v0.5.0 (first Linux packages) and v0.7.1 published ✅; CONTRIBUTING, licenses, CREDITS, signing, Linux | in progress |
-| 8b | A local friend duck on the same PC (play, dance, tag) | ✅ built 2026-11-04; in 0.8.0 replaced by 16×16 **mini friends** (8 looks, a points bonus each, up to 2 out) |
-| 8c | 0.8.0 tester feedback: meal/chase fixes, wall-hit points, forecast + rain alerts + Home tab, umbrella float, gift reel, Rocket Boost, Christmas skin, fullscreen modes, update bubble | ✅ built 2026-11-05 (two minis = ~130 MB RAM: owner raised the budget to 140 MB with minis out) |
-| 8d | 0.9.0: holes fixed (drop points, rain line, minis on 2 screens, rocket refund), draggable minis, hamburger menu with duck names, duck-head tray icon, Home points dashboard, Stats graphs, folding Settings, 7 new quests | ✅ built 2026-11-06 |
-| 1.0 | One big release: real duck, livelier animations, seeds, economy 2.0 (Journey: levels, achievements, sets, stamps, eggs), neck slot, panel polish, first run, snow/mute/hide | ✅ released 2026-11-12 (docs/ROADMAP.md "1.0.0" sections) |
-| 9 | Friends: encrypted, opt-in, Cloudflare relay (relay/, docs/FRIENDS.md) | ✅ in 1.0.0; relay deployed on the owner's Cloudflare account |
-| 1.1 | 20 skins (programmer, food, a seasonal one per month), 7 accessories + back layer (cape), real tricks (Journey/tray/random, parade with minis), seed → flower, soap bubbles | ✅ released 2026-11-17 (docs/ROADMAP.md "1.1.0"); not tried in the app by the owner yet |
-| 1.2 | "Cozy & Playful": 35 items + back slot, cosmetic synergies, 15 new states, fishing, laser, keepy-uppy, Quack Jam, Ask the Duck, sticky note, presets + Auto-Dress, debug 2.0, care nudges, focus mini-bar, smart context, Cozy Streak; right-click duck menu, Play Pond screen | 🟡 built 2026-11-20 (docs/ROADMAP.md "1.2.0"); needs the owner's eyes, ears and mouse, a perf pass, release |
+| 0.2–0.9 | Installer, updates, Linux packages, a livelier caring duck, focus tracking, mini friends, Home/Stats | ✅ released (Oct–Nov 2026) |
+| 1.0 | The redrawn duck (59 frames, body zones), Journey (levels, achievements, sets, stamps, eggs), neck slot, Friends (encrypted, opt-in, Cloudflare relay in relay/) | ✅ 2026-11-12 |
+| 1.1 | 20 skins, 7 accessories + back layer, tricks, seed → flower, soap bubbles | ✅ 2026-11-17 / 1.1.1 2026-11-19 |
+| 1.2 | "Cozy & Playful": 35 items + back slot, 15 new states, Play Pond (fishing, laser, keepy-uppy, Quack Jam, Ask the Duck), note, presets + Auto-Dress, care nudges | ✅ 2026-11-20 |
+| 1.2.1 | Fishing fix (a press no longer stops it) + "Catch this mf!" button, Play/Bag styling, quit hardening for issue #5 | 🟡 unreleased (2026-12-01) |
 
-The full checklist, with what was and wasn't verified, is [docs/ROADMAP.md](docs/ROADMAP.md).
-What's next after 1.0.0: feedback from players and the Linux testers, Friends between real PCs,
-the one-window bread/seed pile (asked to wait), code-signing (owner's call), a README trailer.
 New fun features are cosmetic and kind: no penalties, the duck never gets sick or dies, care
 features can be switched off and never lock the PC or interrupt fullscreen apps and calls.
 
@@ -116,7 +105,8 @@ assets/baked/   GENERATED by `npm run bake` (gitignored)
 assets/economy/ economy.json catalog.json     assets/i18n/ en.json it.json
 tools/          bake-sprites, make-icon, readme-art, smoke-cdp.mjs, measure-perf.mjs, lib/
 tests/          Vitest; core/ mirrors src/core, tools/ covers the baker
-docs/           ARCHITECTURE, ART_BIBLE, ECONOMY, PRIVACY, ROADMAP, LINUX (plan)
+docs/           ARCHITECTURE, ART_BIBLE, ECONOMY, FRIENDS, PRIVACY, ROADMAP (next + not verified), LINUX
+CHANGELOG.md    every release in plain words (add to "Unreleased" as you go)
 build/          app icons (generated by `npm run icon`, committed)
 electron-builder.yml   installer config (per-user NSIS, koffi unpacked from asar)
 .claude/agents/ the agent roster below
@@ -205,16 +195,16 @@ do small cross-cutting edits yourself. Each agent reads this file and the doc it
 | `ui-engineer`       | `src/renderer/panel`, UI kit, `assets/i18n`             | Panel screens (Bag, Store, Quests, Today, Stats, Settings), pixel UI, i18n           |
 | `economy-designer`  | `src/core/economy`, `assets/economy`, `docs/ECONOMY.md` | Points, caps, catalog, gacha, quests, balance                                        |
 | `tracker-engineer`  | tracker code, `docs/PRIVACY.md`                         | Foreground-app + idle sampling, sessions, aggregation, privacy controls              |
-| `qa-tester`         | `tests/`, manual checklists                             | Writing/hardening tests, Electron smoke tests, phase-exit verification               |
-| `perf-guardian`     | measurement + budget in `docs/ARCHITECTURE.md`          | After any change to the tick loop, windows, IPC rate, bundle size; before phase exit |
+| `qa-tester`         | `tests/`, manual checklists                             | Writing/hardening tests, Electron smoke tests, release sign-off                    |
+| `perf-guardian`     | measurement + budget in `docs/ARCHITECTURE.md`          | After any change to the tick loop, windows, IPC rate, bundle size; before a release  |
 
-Planned (created when their phase starts): `release-engineer` (auto-update, signing, CI releases,
-Phase 8), `social-engineer` (Friends relay/protocol, Phase 9 — the last phase).
+Possible later: `release-engineer` (signing, CI releases), `social-engineer` (Friends relay and
+protocol).
 
 **Hand-offs:** artist → sprite-engineer → ui-engineer (previews); behavior-designer →
 desktop-shell (movement APIs); economy-designer → ui-engineer (screens); tracker-engineer →
 ui-engineer. Anything touching the tick loop, windows or IPC rate → `perf-guardian` before done.
-`qa-tester` gates phase exit; `perf-guardian` can block it.
+`qa-tester` signs off a release; `perf-guardian` can block it.
 
 ## Definition of done
 
@@ -223,5 +213,6 @@ ui-engineer. Anything touching the tick loop, windows or IPC rate → `perf-guar
    the numbers updated in `docs/ARCHITECTURE.md`.
 3. New/changed art passes the ART_BIBLE checklist and `npm run bake`.
 4. Economy changes update `docs/ECONOMY.md` and `economy.json`, with tests.
-5. Docs updated where behavior changed (ROADMAP checklist too). Tell the user what was _not_
+5. Docs updated where behavior changed: a line in CHANGELOG.md "Unreleased", and anything not
+   checked by a human in docs/ROADMAP.md "Not verified yet". Tell the user what was _not_
    verified (e.g. "not checked visually"), don't imply it was.

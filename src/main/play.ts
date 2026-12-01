@@ -1,3 +1,4 @@
+import type { WebContents } from 'electron'
 import { clipboard, screen } from 'electron'
 import type { AppContextKind } from '../core/behavior/app-context'
 import { classifyProcess } from '../core/behavior/app-context'
@@ -37,6 +38,7 @@ import { IPC } from '../shared/ipc'
 import type { BubbleWindow } from './bubble-window'
 import type { DuckWindow } from './duck-window'
 import type { ProgressionService } from './progression'
+import { ReelWindow } from './reel-window'
 
 /** The hover bubble (note or focus bar) stays this long after the cursor leaves. */
 const HOVER_GRACE_MS = 350
@@ -113,6 +115,8 @@ export class PlayService {
   private fishing: FishingState | undefined
   private fishingSince = 0
   private fishTimer: ReturnType<typeof setTimeout> | undefined
+  /** The "Catch this mf!" button over the duck, while fishing. */
+  private readonly reelButton = new ReelWindow()
   private laserTimer: ReturnType<typeof setInterval> | undefined
   private laserEnds = 0
   private laserVx = 0
@@ -198,6 +202,12 @@ export class PlayService {
     this.deps.closePanel()
     this.fishing = startFishing(this.rng)
     this.fishingSince = Date.now()
+    const { duck } = this.deps
+    this.reelButton.open(
+      this.deps.t('fish.catchButton'),
+      duck.window.getBounds(),
+      this.deps.scale(),
+    )
     this.sendFishing()
     this.scheduleFishing()
     this.changed()
@@ -209,13 +219,22 @@ export class PlayService {
     clearTimeout(this.fishTimer)
     this.fishTimer = undefined
     this.fishing = undefined
+    this.reelButton.close()
     this.send({ kind: 'fish-off' })
     this.changed()
   }
 
   private sendFishing(): void {
     const state = this.fishing
-    if (state) this.send({ kind: 'fish', phase: state.phase, item: state.catchId })
+    if (!state) return
+    this.send({ kind: 'fish', phase: state.phase, item: state.catchId })
+    this.reelButton.setBiting(state.phase === 'bite')
+    this.reelButton.follow(this.deps.duck.window.getBounds(), this.deps.scale())
+  }
+
+  /** The fishing button's page, while it is up (the only page besides the duck that may reel). */
+  get reelContents(): WebContents | undefined {
+    return this.reelButton.contents
   }
 
   private scheduleFishing(): void {

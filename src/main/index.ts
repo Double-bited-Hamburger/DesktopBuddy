@@ -167,6 +167,8 @@ const ASK_UPDATES_DELAY_MS = 45_000
 /** A flower due since the last run blooms a little after start (the duck page is up by then). */
 const BLOOM_START_DELAY_MS = 20_000
 const HUNGER_IDLE_SECONDS = 60
+/** Saving on quit gets this long; then the app exits anyway rather than linger (issue #5). */
+const QUIT_DEADLINE_MS = 5000
 
 /** `BUDDY_HUNGER_SECONDS` checks sooner, in dev builds only. */
 function hungerCheckMs(): number {
@@ -1444,32 +1446,62 @@ async function start(): Promise<void> {
   app.on('second-instance', () => panel.open())
   app.on('before-quit', () => {
     clearInterval(fullscreenTimer)
-    tray?.destroy()
-    bubble.close()
-    talk.close()
-    for (const friend of friends) friend.setEnabled(false)
-    ball.takeAway()
-    soap.stop()
-    play?.stop()
-    weather.stop()
-    progression.stop()
-    tricks.stop()
-    friendsNet.stop()
-    visitor.close()
+    // One failing step (a tray that won't go on some Linux desktop) mustn't skip the others.
+    const steps = [
+      () => tray?.destroy(),
+      () => bubble.close(),
+      () => talk.close(),
+      () => {
+        for (const friend of friends) friend.setEnabled(false)
+      },
+      () => ball.takeAway(),
+      () => soap.stop(),
+      () => play?.stop(),
+      () => weather.stop(),
+      () => progression.stop(),
+      () => tricks.stop(),
+      () => friendsNet.stop(),
+      () => visitor.close(),
+    ]
+    for (const step of steps) {
+      try {
+        step()
+      } catch (error) {
+        logError('Closing down failed', error)
+      }
+    }
   })
   // Write any batched points before the app goes away.
+  // The quit must always finish: a copy left running with no windows and no tray still holds the
+  // single-instance lock, and then the duck "won't start any more" (issue #5, Ubuntu). So a
+  // throwing stop can't cancel it, and a save that hangs gets QUIT_DEADLINE_MS before a hard exit.
   let flushed = false
+  let quitting = false
   app.on('will-quit', (event) => {
     if (flushed) return
     event.preventDefault()
-    tracker.stop()
-    breaks.stop()
-    updates.stop()
-    flushAll().finally(() => {
-      flushed = true
-      logInfo('Quit')
-      app.quit()
-    })
+    if (quitting) return
+    quitting = true
+    for (const stop of [() => tracker.stop(), () => breaks.stop(), () => updates.stop()]) {
+      try {
+        stop()
+      } catch (error) {
+        logError('Stopping before quit failed', error)
+      }
+    }
+    // Not cleared: it also covers the second app.quit() below being held up. If the app is gone
+    // by then, so is the timer.
+    setTimeout(() => {
+      logWarn('Quitting took too long: exiting anyway')
+      app.exit(0)
+    }, QUIT_DEADLINE_MS)
+    flushAll()
+      .catch((error) => logError('Saving before quit failed', error))
+      .finally(() => {
+        flushed = true
+        logInfo('Quit')
+        app.quit()
+      })
   })
 }
 

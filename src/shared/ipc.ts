@@ -129,6 +129,10 @@ export const IPC = {
   // 1.2.0 ("Cozy & Playful"): main owns every roll, window, cap and cooldown.
   fishingStart: 'toy:fishing-start',
   fishingReel: 'toy:fishing-reel',
+  /** The fishing button (reel page) was pressed. */
+  reelCatch: 'reel:catch',
+  /** Main → reel page: a fish is biting (true) or not. */
+  reelBite: 'reel:bite',
   fishingCancel: 'toy:fishing-cancel',
   laserToggle: 'toy:laser-toggle',
   jamToggle: 'toy:jam-toggle',
@@ -976,6 +980,13 @@ export interface BuddyApi {
     answer(choice: number): void
     /** The cursor is over the bubble (keeps a hover bubble open). */
     hover(over: boolean): void
+  }
+  /** The fishing button over the duck ("Catch this mf!"), only while fishing. */
+  reel: {
+    /** The button was pressed: main judges whether a fish was biting. */
+    catch(): void
+    /** A fish starts (true) or stops (false) biting. Returns an unsubscribe. */
+    onBite(listener: (biting: boolean) => void): () => void
   }
   /** The talk box (rubber-duck mode). Only *that* something was typed is sent, never the text. */
   talk: {

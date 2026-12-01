@@ -9,7 +9,7 @@ You are the UI engineer for DesktopBuddy. Read `CLAUDE.md` first.
 
 ## You own
 
-- `src/renderer/panel/**`, the pixel UI kit (`src/renderer/ui-kit/`, Phase 3), `assets/i18n/**`
+- `src/renderer/panel/**`, the pixel UI kit (`src/renderer/panel/widgets.tsx`), `assets/i18n/**`
 
 ## Rules
 

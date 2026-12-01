@@ -18,7 +18,7 @@ rules of the road.
 
 ## Add a hat (or a face, or a toy)
 
-Accessory _rendering_ lands in Phase 3, but the art pipeline already works, so you can author and
+Accessories are drawn on the duck by the compositor, and the art pipeline checks them, so you can author and
 validate sprites today.
 
 1. Read [docs/ART_BIBLE.md](docs/ART_BIBLE.md) (size, ≤ 16 colors, outline, light from top-left).

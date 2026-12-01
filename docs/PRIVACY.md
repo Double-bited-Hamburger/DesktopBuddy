@@ -3,7 +3,7 @@
 DesktopBuddy is local-first. The principles are fixed; the exact list of stored fields is filled in
 as each feature lands.
 
-## Today (Phase 6)
+## Today
 
 - **No telemetry**, analytics or crash reporting. The only network access is **checking for
   updates**: when you press "Check for updates" (Settings → Updates), or at startup and once a
@@ -65,16 +65,16 @@ as each feature lands.
 - **Sounds** are generated in code (WebAudio oscillators); no microphone, no audio files.
 - Stored on disk, in `<userData>/data/` (Windows: `%APPDATA%\desktop-buddy\data\`).
 
-## Break buddy (Phase 7d, opt-in)
+## Break buddy (opt-in)
 
 - Off until turned on in Settings → Breaks. It reads only the system idle time (seconds since the
   last input, the same number as Today) and asks Windows whether something fullscreen is on
   (`SHQueryUserNotificationState`: a yes/no state, nothing about which app).
 - Nothing is stored: the minutes at the PC live in memory and start over on every break or restart.
 
-## Principles for later phases
+## Principles for new features
 
-1. **Opt-in.** Activity tracking (Today/Stats, Phase 6) is off until the user turns it on after a
+1. **Opt-in.** Activity tracking (Today/Stats) is off until the user turns it on after a
    plain-language explanation of exactly what is recorded.
 2. **Local only.** Tracking data never leaves the machine.
 3. **Minimal.** Record the **process/app name** and active/idle state in **minute buckets** — not
@@ -98,14 +98,14 @@ as each feature lands.
 
 | Key                   | Contents                                                             | Since   |
 | --------------------- | -------------------------------------------------------------------- | ------- |
-| `settings`            | scale, language, volume, points-pill toggle, theme, duck switches (wander/naps/chatter/fidget), loadout (skin/hat/face), `names` (the duck's name and yours, both optional, empty by default), `welcomeBack`, `weatherCity` (empty = weather off), `weatherAlerts`, `fullscreen` (video/games choice), `companions` (the minis out), `updates` (`autoCheck`, `asked`, `announced`: the last version the duck told you about); `tracking`: enabled, ignore list (lowercase process names), the user's app categories | Phase 0 / 6 / 7 |
-| `weather`             | the city typed, where it is (name, country, position rounded to ~1 km), the last weather kind and when it was checked, the latest forecast (12 hours, 7 days) and when the duck last warned about rain; emptied when the city is cleared | 7c / 0.8.0 |
-| `smoke-bar`           | how full the cigar smoke bar is and when it last changed              | 7c      |
-| `ledger`              | points history `{ts, source, delta}`                                 | Phase 4 |
-| `inventory`           | owned item ids, opens-without-a-hit per gift box, last free-gift time | Phase 5 |
-| `quests`              | progress per active quest: period, count, claimed                    | Phase 5 |
-| `activity-YYYY-MM-DD` | `day`; `apps` (process names seen, empty while app names are off); `minutes` as `[minute of day, app index or -1, active 1/0]`; `sessions` as `[start minute, length]` | Phase 6 |
-| `*-backup-<time>`     | a copy of a save file that failed validation, kept instead of deleted (since 1.0.0 `settings` too, and a file that isn't valid JSON is copied byte for byte) | Phase 4 |
+| `settings`            | scale, language, volume, points-pill toggle, theme, duck switches (wander/naps/chatter/fidget), loadout (skin/hat/face), `names` (the duck's name and yours, both optional, empty by default), `welcomeBack`, `weatherCity` (empty = weather off), `weatherAlerts`, `fullscreen` (video/games choice), `companions` (the minis out), `updates` (`autoCheck`, `asked`, `announced`: the last version the duck told you about); `tracking`: enabled, ignore list (lowercase process names), the user's app categories | 0.2.0   |
+| `weather`             | the city typed, where it is (name, country, position rounded to ~1 km), the last weather kind and when it was checked, the latest forecast (12 hours, 7 days) and when the duck last warned about rain; emptied when the city is cleared | 0.4.0 / 0.8.0 |
+| `smoke-bar`           | how full the cigar smoke bar is and when it last changed              | 0.6.1   |
+| `ledger`              | points history `{ts, source, delta}`                                 | 0.2.0 |
+| `inventory`           | owned item ids, opens-without-a-hit per gift box, last free-gift time | 0.2.0 |
+| `quests`              | progress per active quest: period, count, claimed                    | 0.2.0 |
+| `activity-YYYY-MM-DD` | `day`; `apps` (process names seen, empty while app names are off); `minutes` as `[minute of day, app index or -1, active 1/0]`; `sessions` as `[start minute, length]` | 0.2.0 |
+| `*-backup-<time>`     | a copy of a save file that failed validation, kept instead of deleted (since 1.0.0 `settings` too, and a file that isn't valid JSON is copied byte for byte) | 0.2.0 |
 | `logs/buddy.log` (+ `.1`) | app lifecycle and errors only, see "Log file" above (next to `data/`, not in it) | 1.0.0 |
 
 ### Friends (settings.json, `friends`)

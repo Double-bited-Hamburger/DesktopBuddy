@@ -21,7 +21,7 @@ function cspPlugin(): Plugin {
 // Main and preload entries are auto-detected (src/main/index.ts, src/preload/index.ts).
 // Renderer pages: the always-on duck, the on-demand panel, the optional pill, a carried snack
 // the break sign, the duck's speech bubble, the talk box (rubber-duck mode), the minis, a
-// friend's visiting duck and the soap bubbles (one short session at a time).
+// friend's visiting duck, the soap bubbles (one short session at a time) and the fishing button.
 export default defineConfig({
   main: {},
   preload: {},
@@ -43,6 +43,7 @@ export default defineConfig({
           friend: resolve('src/renderer/friend/index.html'),
           visitor: resolve('src/renderer/visitor/index.html'),
           soap: resolve('src/renderer/soap/index.html'),
+          reel: resolve('src/renderer/reel/index.html'),
         },
       },
     },

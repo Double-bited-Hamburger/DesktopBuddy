@@ -57,6 +57,8 @@ const MAX_JUMPS = 2
 const RESUME_MS = { land: 250, hurt: 2300 } as const
 /** Edge-peek (1.2.0): how far past an outer edge it steps (logical px), in steps, and how long. */
 const PEEK_PX = 12
+/** The cursor has to move this far (DIP) before a press counts as picking the duck up. */
+const GRAB_SLOP_PX = 4
 const PEEK_STEPS = 3
 const PEEK_STEP_MS = 170
 const PEEK_HOLD_MS = 2200
@@ -122,6 +124,8 @@ export class DuckWindow {
    * seam between monitors); true lets it step past and peek back in.
    */
   mayPeek: () => boolean = () => false
+  /** This press has moved the duck (a real pick-up, not a click). */
+  private grabbed = false
   private peekTimer: ReturnType<typeof setTimeout> | undefined
   /** A snack lying on a floor that the duck is going for. */
   private target: SnackSpot | undefined
@@ -210,7 +214,9 @@ export class DuckWindow {
 
   dragStart(): void {
     this.stopPeek()
-    this.onGrab()
+    // A press isn't a grab yet: a plain click while fishing must reach the reel, so the toys stop
+    // only once the duck is really lifted (dragMove past GRAB_SLOP_PX).
+    this.grabbed = false
     this.endRocket(false) // grabbed on purpose: the show simply ends
     this.walk(0) // held in the hand: the renderer restarts the walk after the drop
     this.stopRun() // a chase resumes after the drop
@@ -228,6 +234,13 @@ export class DuckWindow {
     // Only the last moments matter for the throw speed.
     while (this.samples.length > 2 && now - (this.samples[0]?.t ?? now) > 500) this.samples.shift()
     const { bounds } = this.drag
+    if (
+      !this.grabbed &&
+      Math.hypot(cursor.x - this.drag.cursor.x, cursor.y - this.drag.cursor.y) >= GRAB_SLOP_PX
+    ) {
+      this.grabbed = true
+      this.onGrab()
+    }
     // Always pass the full size: it avoids Windows drifting the window size across mixed-DPI screens.
     this.window.setBounds({
       x: Math.round(bounds.x + cursor.x - this.drag.cursor.x),
@@ -252,6 +265,7 @@ export class DuckWindow {
     const bounds = this.window.getBounds()
     this.refreshFloor(bounds)
     const thrown = vx !== 0 || vy !== 0
+    if (thrown && !this.grabbed) this.onGrab()
     if (thrown) this.onThrown()
     // Only a real throw pays for edges: lifting the duck and letting it fall pays nothing.
     this.hitsLeft = thrown ? this.maxHits : 0

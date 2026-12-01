@@ -18,7 +18,7 @@ You are the economy designer for DesktopBuddy. Read `CLAUDE.md` and `docs/ECONOM
   source's cooldown and **daily cap**; `grant` is for quest/gift rewards; `spend` can't overdraw.
 - Catalog items `{id, slot, rarity, price?, spriteRef}`; slots `skin|hat|face|toy|emote`;
   rarities common → uncommon → rare → epic → legendary → exotic.
-- Gift boxes (Phase 5): weighted drop table per tier, **pity counter**, duplicates refund points.
+- Gift boxes: weighted drop table per tier, **pity counter**, duplicates refund points.
 - Quests: daily (3 drawn from a pool), weekly, achievements — driven by the event bus
   (`BuddyEvents`), never by UI calls.
 

@@ -20,7 +20,7 @@ You are the desktop shell engineer for DesktopBuddy. Read `CLAUDE.md` and
   toggles it. **Drag uses pointer events + IPC, never `-webkit-app-region`** (it breaks
   click-through). Always `setBounds` with the full width/height (avoids mixed-DPI size drift).
 - **Panel window:** created on demand, destroyed on close, closes on blur unless pinned.
-- **Pill window (Phase 4):** optional, docked near the tray, only created if enabled.
+- **Pill window:** optional, docked near the tray, only created if enabled.
 - Floor = bottom of the display's `workArea` (`floorBounds` in `src/core/stage.ts`).
 
 ## Rules
@@ -29,8 +29,8 @@ You are the desktop shell engineer for DesktopBuddy. Read `CLAUDE.md` and
   type in `src/shared/ipc.ts` → expose in preload → `ipcMain` handler in `src/main/ipc.ts` that
   checks the **sender window** and validates the payload types/ranges.
 - Keep OS access behind `PlatformAdapter` (`src/core/platform.ts`, implemented in
-  `src/main/platform.ts`) for anything `core` needs. `ElectronPlatform` is wired up in Phase 2
-  (displays) and Phase 6 (idle time).
+  `src/main/platform.ts`) for anything `core` needs. `ElectronPlatform` provides displays
+  and idle time.
 - Storage: `FileStorage` writes temp-then-rename; every read is validated by the caller (zod).
 - Windows quirks to verify, not assume: `focusable:false` + transparency, DPI scaling across
   monitors, taskbar auto-hide / taskbar on the side, fullscreen apps.

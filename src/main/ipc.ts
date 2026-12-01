@@ -358,6 +358,10 @@ export function registerIpc({
   ipcMain.on(IPC.fishingReel, (event) => {
     if (fromDuck(event.sender)) play.reel()
   })
+  // The fishing button's own page only (it exists while fishing).
+  ipcMain.on(IPC.reelCatch, (event) => {
+    if (event.sender === play.reelContents) play.reel()
+  })
   ipcMain.handle(IPC.laserToggle, (event, payload: unknown): ToyResult => {
     if (!duckOrPanel(event.sender)) throw new Error('Unknown sender')
     const parsed = ToggleSchema.safeParse(payload)

@@ -324,6 +324,14 @@ const api: BuddyApi = {
     answer: (choice) => ipcRenderer.send(IPC.bubbleAnswer, choice),
     hover: (over) => ipcRenderer.send(IPC.bubbleHover, over === true),
   },
+  reel: {
+    catch: () => ipcRenderer.send(IPC.reelCatch),
+    onBite: (listener) => {
+      const handler = (_event: unknown, biting: unknown) => listener(biting === true)
+      ipcRenderer.on(IPC.reelBite, handler)
+      return () => ipcRenderer.off(IPC.reelBite, handler)
+    },
+  },
   talk: {
     typed: () => ipcRenderer.send(IPC.talkTyped),
     line: () => ipcRenderer.send(IPC.talkLine),

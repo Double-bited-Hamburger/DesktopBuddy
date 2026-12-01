@@ -18,8 +18,8 @@ export function FishingLog({ t, view }: { t: Translator; view: PlayView }) {
           return (
             <li key={row.id} title={t('fish.odds', { n: row.percent.toFixed(0), p: row.points })}>
               <SpriteIcon sprite="toys/catches" frame={count > 0 ? row.id : 'unknown'} size={24} />
-              <span class="name">{count > 0 ? t(`catch.${row.id}`) : '???'}</span>
-              <span class="count">×{count}</span>
+              <span class="catch-name">{count > 0 ? t(`catch.${row.id}`) : '???'}</span>
+              <span class="catch-count">×{count}</span>
             </li>
           )
         })}

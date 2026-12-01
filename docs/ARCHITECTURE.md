@@ -7,7 +7,7 @@
 │ FileStorage · settings · tray · IPC handlers (sender-checked)            │
 │ DuckWindow ── always-on-top transparent 120x120 (stage 40 px × scale 3)  │
 │ PanelWindow ─ created on demand, destroyed on close (pinned = stays)     │
-│ (Phase 4) PillWindow — optional points pill near the tray                │
+│ PillWindow — optional points pill near the tray                          │
 └──────────────┬───────────────────────────────────────────┬───────────────┘
         preload (contextBridge → window.buddy)             │
 ┌──────────────▼───────────────┐              ┌────────────▼───────────────┐
@@ -50,6 +50,13 @@ possible if the RAM budget cannot be met.
   off the ground, then eats (1.8 s) or smokes (6.3 s, puffs every 1.5 s), redrawing only when the
   snack, a puff or a pose changes → duck `ate` → main pays `play` once if the duck caught it. All
   these timers exist only while a snack is out.
+- **Fishing button (1.2.1):** while (and only while) the duck fishes, main/reel-window.ts keeps
+  one 168×40 DIP window over the duck's head with a "Catch this mf!" button. It is clickable but
+  never focused, has no timers (main sends `reel:bite` true/false at phase changes; the wiggle
+  is a CSS animation that runs only during the 2.5 s bite) and is closed when fishing stops. Only
+  that page may send `reel:catch`; main judges the bite window as for a click on the duck. A
+  press on the duck no longer counts as picking it up (which stopped fishing) until the cursor
+  moves 4 DIP (`GRAB_SLOP_PX`), so a plain click can reel too. Not perf-measured.
 - **Soap bubbles (1.1.0):** tray / panel → main `SoapPlay.start` (main/soap-play.ts) asks the duck
   page (`duck:blow`); a free duck enters `blow` (5 s, the wand drawn in its own window) and answers
   `ok` with the way it faces. Main rolls a plan (≤ 12 bubbles, core/toys/bubbles.ts) and opens ONE
@@ -150,7 +157,7 @@ Measured **2026-10-26**, Windows 11, 16 logical cores, 2560×1440, scale 3, **pr
 | CPU by process (one 20 s run, ≈3.4% total) | main 2.5% · GPU 0.6% · renderer 0.2% |             |
 | Dev mode, for reference                    | ≈ 87 MB, ≈ 2.5%                      |             |
 
-### Per state, before / after the Phase 2 loop fix (2026-10-27)
+### Per state, before / after the walk-loop fix (2026-10-27)
 
 `npm run build` then `npm run perf` (`tools/measure-perf.mjs`): launches the built app with
 `BUDDY_PIN_STATE` (`free` = normal behavior mix), 10 s warm-up, CPU-time delta over 40 s per run
@@ -202,7 +209,7 @@ with the renderer at 0.00%. Most likely cause: click-through with `forward: true
 process every system mouse move, so a user moving the mouse during a run inflates main. Not yet
 verified — measure once with the mouse untouched, or with forwarding off, to confirm.
 
-### Quick check after Phase 7 (2026-10-28)
+### Quick check after Settings & sounds (2026-10-28)
 
 Built app with every feature so far (sounds, settings, snacks, store, tracker code; tracking off,
 pill off, default settings), 1 run × 30 s after 8 s warm-up — a quick check, not the full pass:
@@ -212,11 +219,11 @@ pill off, default settings), 1 run × 30 s after 8 s warm-up — a quick check, 
 | free  | **0.92%** (main 0.38 · GPU 0.25 · renderer 0.29) ✅ | 83.4 MB ✅  |
 | idle  | **0.15%** (GPU 0.15, main and renderer 0.00) ✅     | 80.1 MB ✅  |
 
-Both under budget, in line with the Phase 2 numbers: the new features cost nothing measurable
+Both under budget, in line with the walk-loop fix numbers: the new features cost nothing measurable
 while idle (no audio device is open when quiet). One run is inside the noise above, so the
-full Phase 7 exit pass (all states, tracking on, ≥ 3 runs) is still to do.
+full pass (all states, tracking on, ≥ 3 runs) is still to do.
 
-### Full pass after Phase 7 (2026-10-28, nobody at the PC)
+### Full pass after Settings & sounds (2026-10-28, nobody at the PC)
 
 Built app, 4 states × 3 runs, 40 s windows after 10 s warm-up, each run on its own empty save
 folder (the script now always sets `BUDDY_DATA_DIR`; before this fix it ran on the real saves).
@@ -238,7 +245,7 @@ What it says:
   above or below depends on the noise and on how much of the window the duck spent walking.
   Walking itself is still ≈ 2.5–3.5%, the one real overrun, and it is the moving transparent
   window (main + GPU), not the page.
-- **Phase 7 exit ("budget met with all features on") is therefore not met yet**, because of
+- **"Budget met with all features on" was therefore not met yet**, because of
   walking. The next steps below (quiet baseline, then the walk) are now the open work.
 
 ### Walking with and without the GPU (2026-10-29, nobody at the PC)
@@ -325,7 +332,7 @@ The same final build idled at 1.09% (0.66–1.82), RAM 83 MB.
 
 ### Quiet baseline (2026-10-30, nobody at the PC)
 
-**Decision: the owner accepted these numbers and the walking budget is now ≤ 3%; Phase 7 is closed.** Idle stays < 1%. Going lower would need a different shell (Tauri).
+**Decision: the owner accepted these numbers and the walking budget is now ≤ 3%.** Idle stays < 1%. Going lower would need a different shell (Tauri).
 
 `npm run perf` with 40 s windows, 4 runs each, the two builds back to back. **This replaces the
 day's busy numbers above.**
@@ -393,7 +400,7 @@ Same method (built app, throwaway folder, two samples 10 s apart after 50 s):
   migrations, the first-run tip bubble at 4 s). Steady state is the 60 s column.
 - **Walking is 3.13%, just over the 3% budget** (2.39% on 2026-10-30): the 1.0 waddle and the
   motion layer redraw more often. One run, PC not idle: noisy. Not fixed before the release;
-  a follow-up (fewer redraws while walking) is noted in ROADMAP.
+  a follow-up (fewer redraws while walking) is noted in docs/ROADMAP.md "Next".
 - RAM 90 MB, well under 120 MB. Not measured: Friends on, minis out, a handful of bread.
 
 ### Quick check of 1.2.0 (2026-11-20, owner's PC in active use)

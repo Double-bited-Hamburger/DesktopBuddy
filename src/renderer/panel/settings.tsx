@@ -20,7 +20,7 @@ interface SettingsProps {
   onChange(view: SettingsView): void
 }
 
-/** Break buddy choices (minutes). 50 + 5 is the default: see docs/ROADMAP.md, Phase 7d. */
+/** Break buddy choices (minutes). 50 + 5 is the default: see docs/PRIVACY.md, "Break buddy". */
 const WORK_MINUTES = [30, 40, 50, 60, 90] as const
 const BREAK_MINUTES = [3, 5, 10, 15] as const
 
