@@ -4,7 +4,7 @@ Every DesktopBuddy release, newest first. Downloads are on the
 [releases page](https://github.com/Double-bited-Hamburger/DesktopBuddy/releases). Updating always
 keeps your points, items and settings.
 
-## Unreleased (1.2.1)
+## 1.2.1 — Bug fixes (2026-12-01)
 
 - 🎣 **Fishing actually catches fish now.** Pressing the duck counted as picking it up, and picking
   it up stopped fishing, so a click during a bite could never land. Now only a real drag stops it.

@@ -6,7 +6,7 @@ points when you pet and play with it or finish quests, and spends them in a stor
 focus tracking (Today/Stats), Settings with chip sounds, and a Windows installer. Friends comes
 last. It must stay **cheap on CPU and RAM**.
 
-Repo: <https://github.com/Double-bited-Hamburger/DesktopBuddy> (branch `main`). Version **1.2.0** ("Cozy & Playful", released 2026-11-20: 35 items, a back slot, fishing, laser, keepy-uppy, Quack Jam, note, outfit presets, care nudges; 1.1.1 released 2026-11-19: the flower is bigger, announced, and stays until clicked; 1.1.0 released 2026-11-17: 27 new items, tricks, flowers, soap bubbles; 1.0.1 Linux startup fix and 1.0.0 released 2026-11-12).
+Repo: <https://github.com/Double-bited-Hamburger/DesktopBuddy> (branch `main`). Version **1.2.1** (bug fixes, released 2026-12-01: fishing fix + catch button, panel styling, safer quit; 1.2.0 "Cozy & Playful", released 2026-11-20: 35 items, a back slot, fishing, laser, keepy-uppy, Quack Jam, note, outfit presets, care nudges; 1.1.1 released 2026-11-19: the flower is bigger, announced, and stays until clicked; 1.1.0 released 2026-11-17: 27 new items, tricks, flowers, soap bubbles; 1.0.1 Linux startup fix and 1.0.0 released 2026-11-12).
 
 **Non-goals:** no paywalls or locked "wishlist" features, no real-money anything, no telemetry, no
 network unless the user asks (Check for updates, the opt-in daily check, or later Friends), no dark
@@ -14,7 +14,7 @@ patterns (pressure timers, hidden odds).
 
 ## Where things stand (2026-12-01)
 
-Released: 0.2.0 → 1.2.0 (latest, 2026-11-20). Every release, in plain words, is in
+Released: 0.2.0 → 1.2.1 (latest, 2026-12-01). Every release, in plain words, is in
 [CHANGELOG.md](CHANGELOG.md); what's next and what **no human has verified yet** is in
 [docs/ROADMAP.md](docs/ROADMAP.md). The old phase-by-phase build log is in git history
 (`git show v1.2.0:docs/ROADMAP.md`). We don't plan in "phases" any more: work is described by
@@ -26,7 +26,7 @@ version.
 | 1.0 | The redrawn duck (59 frames, body zones), Journey (levels, achievements, sets, stamps, eggs), neck slot, Friends (encrypted, opt-in, Cloudflare relay in relay/) | ✅ 2026-11-12 |
 | 1.1 | 20 skins, 7 accessories + back layer, tricks, seed → flower, soap bubbles | ✅ 2026-11-17 / 1.1.1 2026-11-19 |
 | 1.2 | "Cozy & Playful": 35 items + back slot, 15 new states, Play Pond (fishing, laser, keepy-uppy, Quack Jam, Ask the Duck), note, presets + Auto-Dress, care nudges | ✅ 2026-11-20 |
-| 1.2.1 | Fishing fix (a press no longer stops it) + "Catch this mf!" button, Play/Bag styling, quit hardening for issue #5 | 🟡 unreleased (2026-12-01) |
+| 1.2.1 | Fishing fix (a press no longer stops it) + "Catch this mf!" button, Play/Bag styling, quit hardening for issue #5 | ✅ 2026-12-01 |
 
 New fun features are cosmetic and kind: no penalties, the duck never gets sick or dies, care
 features can be switched off and never lock the PC or interrupt fullscreen apps and calls.

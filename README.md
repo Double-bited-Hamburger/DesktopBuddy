@@ -274,8 +274,8 @@ palette:
 zoomies, a blanket nap…), the **Play Pond** with fishing, a laser chase, keepy-uppy and the Quack
 Jam, a sticky note, outfit presets with Auto-Dress, and gentle water and stretch nudges.
 
-**Coming in 1.2.1:** fishing really catches fish now, with a **Catch this mf!** button over the
-duck, a tidier Play Pond and Bag, and a quit that always finishes on Linux.
+**1.2.1 (bug fixes):** fishing really catches fish now, with a **Catch this mf!** button over
+the duck, a tidier Play Pond and Bag, and a quit that always finishes on Linux.
 
 Every release: [CHANGELOG.md](CHANGELOG.md) · what's next and what still needs testing:
 [docs/ROADMAP.md](docs/ROADMAP.md).
