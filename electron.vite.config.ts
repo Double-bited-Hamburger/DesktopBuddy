@@ -21,7 +21,8 @@ function cspPlugin(): Plugin {
 // Main and preload entries are auto-detected (src/main/index.ts, src/preload/index.ts).
 // Renderer pages: the always-on duck, the on-demand panel, the optional pill, a carried snack
 // the break sign, the duck's speech bubble, the talk box (rubber-duck mode), the minis, a
-// friend's visiting duck, the soap bubbles (one short session at a time) and the fishing button.
+// friend's visiting duck, the soap bubbles (one short session at a time), the fishing button and
+// the floor strip on the taskbar (1.3.0: snow, the laser dot, snowmen) and a thrown snowball.
 export default defineConfig({
   main: {},
   preload: {},
@@ -44,6 +45,8 @@ export default defineConfig({
           visitor: resolve('src/renderer/visitor/index.html'),
           soap: resolve('src/renderer/soap/index.html'),
           reel: resolve('src/renderer/reel/index.html'),
+          floor: resolve('src/renderer/floor/index.html'),
+          snowball: resolve('src/renderer/snowball/index.html'),
         },
       },
     },

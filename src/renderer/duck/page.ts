@@ -168,6 +168,10 @@ export interface DuckPage {
   partySince: number | undefined
   /** Sparkles round a flower planted in the rain. */
   sparklesSince: number | undefined
+  /** 1.3.0: the snowball it pushes along the taskbar snow (1–4), or 0 for none. */
+  snowball: number
+  /** 1.3.0: the carol it is singing (core/sound/carols.ts), if any. */
+  carol: string | undefined
   /** The app in front (opt-in) and music (head-bob switch): cozy props and moves. */
   app: AppContextKind
   music: boolean
@@ -312,6 +316,8 @@ export async function createPage(): Promise<DuckPage> {
     combo: undefined,
     partySince: undefined,
     sparklesSince: undefined,
+    snowball: 0,
+    carol: undefined,
     app: 'none',
     music: false,
     devSpecs: false,

@@ -38,3 +38,23 @@ describe('mute and December snow (1.0.0)', () => {
     expect(applySettingsPatch(DEFAULT_SETTINGS, { muted: 1 })).toBeUndefined()
   })
 })
+
+describe('taskbar snow and carols (1.3.0)', () => {
+  it('are on by default and load from an older file', () => {
+    expect(DEFAULT_SETTINGS.taskbarSnow).toBe(true)
+    expect(DEFAULT_SETTINGS.carols).toBe(true)
+    const old = SettingsSchema.parse({ version: 1, snow: false })
+    expect(old.taskbarSnow).toBe(true)
+    expect(old.carols).toBe(true)
+  })
+
+  it('each switch leaves everything else alone', () => {
+    const before = { ...DEFAULT_SETTINGS, volume: 0.2, snow: false }
+    expect(applySettingsPatch(before, { taskbarSnow: false })).toEqual({
+      ...before,
+      taskbarSnow: false,
+    })
+    expect(applySettingsPatch(before, { carols: false })).toEqual({ ...before, carols: false })
+    expect(applySettingsPatch(before, { carols: 'no' })).toBeUndefined()
+  })
+})

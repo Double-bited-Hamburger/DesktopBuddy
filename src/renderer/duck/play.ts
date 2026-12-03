@@ -1,4 +1,5 @@
 import { headbobAllowed, mayInterrupt } from '../../core/behavior/priority'
+import { CAROLS, carolMs, carolTones } from '../../core/sound/carols'
 import { comboTones, jamPipTones, jamQuackTones, noteForClickRatio } from '../../core/sound/jam'
 import type { PlayEvent } from '../../shared/ipc'
 import { wake } from './loop'
@@ -80,6 +81,31 @@ export function listenPlay(page: DuckPage): void {
           if (machine.state !== 'laser') machine.enter('laser')
           if (event.pose === 'pounce') sound.play('chirp')
         }
+        break
+      case 'carol': {
+        const carol = CAROLS.find((c) => c.id === event.id)
+        page.carol = carol?.id
+        if (carol && !busy(page) && !page.treat) {
+          wake(page)
+          machine.carol(carolMs(carol))
+          sound.playTones(carolTones(carol))
+        } else if (!carol && machine.state === 'song') machine.enter('idle')
+        if (!carol) sound.stop()
+        break
+      }
+      case 'throw':
+        if (!busy(page) && !page.treat) {
+          wake(page)
+          machine.face(event.facing)
+          machine.enter('quack') // beak open: a throw!
+          sound.play('whoosh')
+        }
+        break
+      case 'snowball-hit':
+        sound.play('pop')
+        break
+      case 'snowball':
+        page.snowball = event.size
         break
       case 'laser-off':
         page.laser = undefined

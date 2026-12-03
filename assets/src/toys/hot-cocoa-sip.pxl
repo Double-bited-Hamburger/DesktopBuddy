@@ -1,0 +1,38 @@
+# 1.3.0: the hot chocolate mug (toys/hot-cocoa.pxl) tipped up into the beak, facing right: the rim
+# at the top left, the handle at the bottom right. Same size and frame names as coffee-sip.pxl:
+# cream first, then cocoa, a little less at each sip.
+name: hot-cocoa-sip
+size: 8x7
+palette:
+  K #2a1f2d
+  W #fffaf0
+  c #7a4a2e
+  R #d8504a
+  r #9e2a2a
+
+@frame sip-full
+..KK....
+.KWWK...
+KWWcRK..
+.KccRRK.
+..KRWWrK
+...KRrKK
+....KK.K
+
+@frame sip-half
+..KK....
+.KWcK...
+KccRRK..
+.KRRRRK.
+..KRWWrK
+...KRrKK
+....KK.K
+
+@frame sip-low
+..KK....
+.KccK...
+KRRRRK..
+.KRRRRK.
+..KRWWrK
+...KRrKK
+....KK.K

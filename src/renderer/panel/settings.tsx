@@ -59,7 +59,12 @@ type GroupId = (typeof GROUPS)[number]
 const SEARCH_KEYS: Readonly<Record<GroupId, readonly string[]>> = {
   general: ['settings.language', 'settings.theme', 'settings.size', 'settings.pill'],
   sounds: ['settings.volume', 'settings.mute', 'settings.soundsHint', 'settings.test'],
-  duck: [...DUCK_SWITCHES.map((name) => `settings.duck.${name}`), 'settings.snow'],
+  duck: [
+    ...DUCK_SWITCHES.map((name) => `settings.duck.${name}`),
+    'settings.snow',
+    'settings.taskbarSnow',
+    'settings.carols',
+  ],
   cozy: [
     'settings.careNudges',
     'settings.careEvery',
@@ -381,6 +386,22 @@ export function Settings({ t, onChange }: SettingsProps) {
             type="checkbox"
             checked={view.snow}
             onChange={(e) => set({ snow: e.currentTarget.checked })}
+          />
+        </label>
+        <label class="row">
+          <span>{t('settings.taskbarSnow')}</span>
+          <input
+            type="checkbox"
+            checked={view.taskbarSnow}
+            onChange={(e) => set({ taskbarSnow: e.currentTarget.checked })}
+          />
+        </label>
+        <label class="row">
+          <span>{t('settings.carols')}</span>
+          <input
+            type="checkbox"
+            checked={view.carols}
+            onChange={(e) => set({ carols: e.currentTarget.checked })}
           />
         </label>
       </Group>

@@ -7,7 +7,7 @@ import en from '../../assets/i18n/en.json'
 import it from '../../assets/i18n/it.json'
 import type { BehaviorState } from '../core/behavior/machine'
 import { BEHAVIOR_STATES } from '../core/behavior/machine'
-import { partOfDay } from '../core/care/day'
+import { isCocoaSeason, partOfDay } from '../core/care/day'
 import { FIRST_RUN_TIPS, FIRST_TIP_DELAY_MS, languageFromLocales } from '../core/care/first-run'
 import { leapfrogClose, mayLeapfrog } from '../core/care/friend'
 import type { FullscreenMode } from '../core/care/fullscreen'
@@ -87,9 +87,11 @@ import { BallPlay } from './ball-play'
 import { BreakBuddy } from './break-buddy'
 import { BubbleWindow } from './bubble-window'
 import { windowsBusy, windowsFullscreen } from './busy-windows'
+import { CarolService } from './carols'
 import { showDuckMenu } from './duck-menu'
 import { DuckWindow, SHAPED } from './duck-window'
 import { FileStorage } from './file-storage'
+import { FloorService } from './floor'
 import { windowsForeground } from './foreground-windows'
 import { FriendWindow } from './friend-window'
 import { FriendsService } from './friends'
@@ -106,6 +108,7 @@ import { ProgressionService } from './progression'
 import { backUpSavesIfNewVersion, eraseBackups } from './save-backup'
 import { SettingsControls } from './settings-controls'
 import { SnackPile } from './snack-pile'
+import { SnowballFight } from './snowball-fight'
 import { SoapPlay } from './soap-play'
 import { SoapWindow } from './soap-window'
 import { TalkWindow } from './talk-window'
@@ -406,6 +409,12 @@ async function start(): Promise<void> {
   }
   /** 1.2.0's toys and keepsakes: set once everything they need exists (further down). */
   let play: PlayService | undefined
+  /** 1.3.0: the floor strip on the taskbar (set up with the 1.2.0 toys, below). */
+  let floorStrip: FloorService | undefined
+  /** 1.3.0: Christmas carols (set up with the floor strip). */
+  let carols: CarolService | undefined
+  /** 1.3.0: the snowball fight (December). */
+  let snowballs: SnowballFight | undefined
   duck.onThrown = () => progress.record('throw')
   // A throw pays for each screen edge the duck hits (economy.json `bounce`, `throws`).
   duck.maxHits = economy.throws.maxHitsPerThrow
@@ -568,8 +577,8 @@ async function start(): Promise<void> {
       progress.record(snackCaught)
       // A coffee or a cigar: the staring duck lets it go. (Settings says just those two.)
       if (snackCaught === 'coffee' || snackCaught === 'cigar') breaks.calm()
-      // A QUACK can counts as a coffee towards being tired tomorrow.
-      if (snackCaught === 'coffee' || snackCaught === 'quack') {
+      // A QUACK can counts as a coffee towards being tired tomorrow (December's hot chocolate doesn't).
+      if ((snackCaught === 'coffee' && !isCocoaSeason(new Date())) || snackCaught === 'quack') {
         coffeeLog = recordCoffee(coffeeLog, localDayKey(Date.now()))
         saveCoffeeLog(storage, coffeeLog).catch((error) =>
           logError('Could not save the coffee count', error),
@@ -1080,6 +1089,16 @@ async function start(): Promise<void> {
     laser: play?.laserOn ?? false,
     jam: play?.jamOn ?? false,
     note: settings.stickyNote !== null,
+    carols: carols?.season ?? false,
+    snowballs: snowballs?.season ?? false,
+    snowballsOn: snowballs?.on ?? false,
+    toggleSnowballs: () => {
+      if (snowballs?.on) snowballs.stop()
+      else if (snowballs && !snowballs.start()) sayBusy()
+    },
+    sing: () => {
+      if (carols && !carols.singNow()) sayBusy()
+    },
     toggleFishing: () => {
       if (play?.fishingOn) play.stopFishing()
       else if (play?.startFishing() === 'busy') sayBusy()
@@ -1160,6 +1179,12 @@ async function start(): Promise<void> {
     )
       buildTray()
     pill.setVisible(next.showPointsPill)
+    if (
+      next.snow !== before.snow ||
+      next.taskbarSnow !== before.taskbarSnow ||
+      next.scale !== before.scale
+    )
+      setTimeout(() => floorStrip?.sync()) // after the duck has its new size
     if (next.scale !== before.scale) {
       play?.stopToys() // P0: a new size ends fishing and the laser
       duck.setScale(next.scale)
@@ -1290,9 +1315,55 @@ async function start(): Promise<void> {
     log: (text, error) => logWarn(`${text}: ${String(error)}`),
   })
   friendsNetChanged = () => friendsNet.localChanged()
+  // 1.3.0 (Christmas): the floor strip on the taskbar: snow with the duck's trail, snowmen, the
+  // laser dot (main/floor.ts). Its window exists only while there is something to draw.
+  const floor = new FloorService({
+    duck,
+    settings: () => settings,
+    devSnow: !app.isPackaged && process.env.BUDDY_SNOW === '1',
+    sendDuck: (event) => {
+      const contents = duck.window.webContents
+      if (!contents.isDestroyed()) contents.send(IPC.play, event)
+    },
+    quiet: () => fullscreen !== 'normal' || busyNow() || breaks.busy || talk.isOpen,
+    rollSoon: !app.isPackaged && process.env.BUDDY_SNOWMAN === '1',
+  })
+  floorStrip = floor
+  snowballs = new SnowballFight({
+    duck,
+    devSnow: !app.isPackaged && process.env.BUDDY_SNOW === '1',
+    sendDuck: (event) => {
+      const contents = duck.window.webContents
+      if (!contents.isDestroyed()) contents.send(IPC.play, event)
+    },
+    quiet: () => fullscreen !== 'normal' || busyNow() || breaks.busy || talk.isOpen,
+  })
+  carols = new CarolService({
+    settings: () => settings,
+    devSnow: !app.isPackaged && process.env.BUDDY_SNOW === '1',
+    sendDuck: (event) => {
+      const contents = duck.window.webContents
+      if (!contents.isDestroyed()) contents.send(IPC.play, event)
+    },
+    canSing: () =>
+      duck.window.isVisible() &&
+      !duck.busyMoving &&
+      !bubble.asking &&
+      fullscreen === 'normal' &&
+      !busyNow() &&
+      !breaks.busy &&
+      !talk.isOpen &&
+      !tracker.focusing,
+    say: (text) => {
+      if (!duck.window.isVisible() || bubble.asking) return
+      bubble.say(text, settings.names.duck, duck.window.getBounds(), settings.scale)
+    },
+    soon: !app.isPackaged && process.env.BUDDY_CAROL === '1',
+  })
   // 1.2.0 ("Cozy & Playful"): fishing, the laser, the jam, Ask the Duck, the note, presets and
   // Auto-Dress, care nudges, the Cozy Streak (main/play.ts). Main owns every roll and cap.
   const playService = new PlayService({
+    laserDot: (x) => floor.setLaserDot(x),
     duck,
     bubble,
     catalog,
@@ -1342,6 +1413,13 @@ async function start(): Promise<void> {
     scale: () => settings.scale,
   })
   play = playService
+  // Picked up mid-song: the carol stops (as the 1.2.0 toys do).
+  const grabbed = duck.onGrab
+  duck.onGrab = () => {
+    grabbed()
+    carols?.stop()
+    snowballs?.stop()
+  }
   ball.bestCombo = progression.bestKeepyUppy
   // Keepy-uppy: every airborne hit counts (main/ball-play.ts); the duck shows the combo.
   ball.onCombo = (combo, newBest) => {
@@ -1407,6 +1485,7 @@ async function start(): Promise<void> {
     updates,
     bubble,
     play: playService,
+    floor,
     duckMenu: () => showDuckMenu(t, duck.window, () => panel.toggle(), playMenu()),
   })
 
@@ -1456,6 +1535,9 @@ async function start(): Promise<void> {
       },
       () => ball.takeAway(),
       () => soap.stop(),
+      () => floor.close(),
+      () => carols?.close(),
+      () => snowballs?.stop(),
       () => play?.stop(),
       () => weather.stop(),
       () => progression.stop(),

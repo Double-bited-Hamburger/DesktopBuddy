@@ -74,6 +74,11 @@ export const GLINT_SPOT: Point = { x: 29, y: 13 }
 /** December: flakes behind the duck, a drift in front of its feet. */
 export const SNOW_SPOT: Point = { x: 4, y: 0 }
 export const DRIFT_SPOT: Point = { x: 4, y: 35 }
+/**
+ * 1.3.0: the snowball it pushes along the taskbar snow (toys/snowball-roll, 8×8, the ball on its
+ * bottom row): just in front of the beak, resting on the floor.
+ */
+export const SNOWBALL_SPOT: Point = { x: 32, y: 31 }
 /** Reading after a coffee: the sofa sits under the duck, the newspaper in front of its chest. */
 export const SOFA_SPOT: Point = { x: 4, y: 16 }
 export const PAPER_SPOT: Point = { x: 24, y: 20 }
@@ -166,6 +171,9 @@ export const SPOT_SPRITES: readonly { spot: Point; sprite: string }[] = [
     Object.values(SNACK_SPOTS[kind]).map((spot) => ({ spot, sprite: `toys/${kind}` })),
   ),
   { spot: SNACK_SPOTS.coffee.tipped, sprite: 'toys/coffee-sip' },
+  ...Object.values(SNACK_SPOTS.coffee).map((spot) => ({ spot, sprite: 'toys/hot-cocoa' })),
+  { spot: SNACK_SPOTS.coffee.tipped, sprite: 'toys/hot-cocoa-sip' },
+  { spot: SNOWBALL_SPOT, sprite: 'toys/snowball-roll' },
   { spot: ESPRESSO_SPOT.beak, sprite: 'toys/espresso' },
   { spot: ESPRESSO_SPOT.tipped, sprite: 'toys/espresso' },
   { spot: HEADPHONES_SPOT, sprite: 'toys/headphones' },

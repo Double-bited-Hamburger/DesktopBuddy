@@ -80,6 +80,7 @@ import {
   SNACK_SPOTS,
   SNOW_SPOT,
   SNOW_STEP_MS,
+  SNOWBALL_SPOT,
   SOFA_SPOT,
   SPARKLE_SPOT,
   SPARKLE_STEP_MS,
@@ -97,6 +98,7 @@ import { TRICK_PIVOT } from '../../core/anim/tricks'
 import { isCozyNight } from '../../core/behavior/cozy'
 import { dreamAt } from '../../core/behavior/dream'
 import type { BehaviorState, Direction } from '../../core/behavior/machine'
+import { isCocoaSeason } from '../../core/care/day'
 import { listenAt } from '../../core/care/listen'
 import { isRainy, needsUmbrella } from '../../core/care/weather'
 import { composeLayers, mirrorX } from '../../core/sprite/compositor'
@@ -481,7 +483,10 @@ export function render(page: DuckPage): void {
         : pose === 'loaf-2'
           ? 'blanket-2'
           : undefined
-      : undefined
+      : // 1.3.0: the cozy December loaf (after a hot chocolate) is under the blanket too.
+        calm && page.december && (pose === 'loaf' || pose === 'loaf-blink')
+        ? 'blanket-1'
+        : undefined
   const bobNote =
     calm && machine.state === 'headbob'
       ? props.notes[Math.floor(sinceState / 1000) % props.notes.length]
@@ -529,7 +534,7 @@ export function render(page: DuckPage): void {
       back: page.outfits.dressed.back?.id,
     },
   })
-  const extraKey = `${JSON.stringify(overlays)}:${JSON.stringify(fishing)}:${JSON.stringify(chasing)}:${mug?.name}:${laptop}:${popcorn}:${blanket}:${bobNote?.name}:${asking}:${biting}:${dot}:${noteShown}:${comboShown}:${partyStep}:${sparkleStep}:${page.devSpecs}`
+  const extraKey = `${JSON.stringify(overlays)}:${JSON.stringify(fishing)}:${JSON.stringify(chasing)}:${mug?.name}:${laptop}:${popcorn}:${blanket}:${bobNote?.name}:${asking}:${biting}:${dot}:${noteShown}:${comboShown}:${partyStep}:${sparkleStep}:${page.devSpecs}:${page.snowball}`
   // Everything that changes the picture is in the key: an unchanged key skips the redraw.
   const key = `${extraKey}:${blowing}:${bloomed}:${book}:${sparkle?.name}:${note?.name}:${noteRise}:${page.outfitVersion}:${ox}:${oy}:${move?.flipY}:${move?.turns}:${move?.hatOff}:${dream}:${Boolean(hic)}:${swirl?.name}:${shout?.name}:${lines}:${dust}:${wired}:${fizz}:${sipping}:${flake?.name}:${pose}:${facing}:${speaking}:${loved}:${dizzy?.name}:${zzz?.name}:${Boolean(sheltered)}:${declining}:${popup?.text}:${rise}:${treat?.kind}:${snack?.frame}:${snack?.onGround}:${snack?.puff}:${snack?.rise}:${newspaper}:${JSON.stringify(cup)}:${talk?.notebook}:${canopy?.name}`
   if (key === page.lastKey) return
@@ -625,9 +630,11 @@ export function render(page: DuckPage): void {
   }
   if (cup) {
     const drink = treat?.kind === 'quack' ? 'quack' : 'coffee'
-    place(props.snacks[drink], cup.mug, SNACK_SPOTS[drink][cup.at])
+    // 1.3.0: December's hot chocolate: its own mug, and a calm duck after it (no sparks).
+    const cocoa = drink === 'coffee' && isCocoaSeason(new Date())
+    place(cocoa ? props.hotCocoa : props.snacks[drink], cup.mug, SNACK_SPOTS[drink][cup.at])
     place(props.steam, cup.steam, STEAM_SPOT)
-    place(props.buzz, cup.buzz, BUZZ_SPOT)
+    if (!cocoa) place(props.buzz, cup.buzz, BUZZ_SPOT)
   }
   place(props.buzz, fizz, BUZZ_SPOT)
   if (bloomed) place(props.flower, 'flower', FLOWER_SPOT)
@@ -647,6 +654,9 @@ export function render(page: DuckPage): void {
     if (fishing.hanging) place(props.catches, fishing.hanging, CATCH_SPOT)
   }
   if (dot && props.laserDot) front(props.laserDot, LASER_DOT_SPOT)
+  // 1.3.0: the snowball it is pushing, while it is on its feet.
+  if (page.snowball > 0 && calm && !NO_OUTFIT_POSES.has(pose))
+    place(props.snowball, `snowball-${page.snowball}`, SNOWBALL_SPOT)
   if (chasing?.dust) place(props.dust, 'dust-1', DUST_SPOT)
   if (mug) place(mug.pair, mug.name, CUP_SPOT[mug.at as 'held' | 'sip'])
   if (mug && mug.at === 'held' && machine.state === 'cocoa')

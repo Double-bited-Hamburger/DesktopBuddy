@@ -490,6 +490,8 @@ export class BehaviorMachine {
   private elapsedMs = 0
   /** The machine's own running time, and when each state was last entered (for cooldowns). */
   private ageMs = 0
+  /** The drink going on is December's hot chocolate (see `drink`). */
+  private cozyDrink = false
   private readonly enteredAt = new Map<BehaviorState, number>()
 
   constructor(rng: Rng, config: BehaviorConfig = DEFAULT_BEHAVIOR_CONFIG) {
@@ -538,6 +540,11 @@ export class BehaviorMachine {
     // After the sugar crash it only naps for a moment.
     if (before === 'crash' && this.current === 'sleep')
       this.remainingMs = Math.min(this.remainingMs, POWER_NAP_MS)
+    // 1.3.0: after a hot chocolate, a cozy loaf instead of the sofa or a sprint.
+    if (before === 'drink' && this.cozyDrink) {
+      this.cozyDrink = false
+      this.enter('loaf')
+    }
     return this.current !== before
   }
 
@@ -584,9 +591,13 @@ export class BehaviorMachine {
     this.enter('refuse')
   }
 
-  /** Fed a coffee: the duck sips it (see core/toys/coffee.ts), then reads or zooms around. */
-  drink(): void {
+  /**
+   * Fed a coffee: the duck sips it (see core/toys/coffee.ts), then reads or zooms around. In
+   * December the mug is hot chocolate (1.3.0, `cozy`): afterwards it settles into a cozy loaf.
+   */
+  drink(cozy = false): void {
     this.enter('drink')
+    this.cozyDrink = cozy
   }
 
   /** Fed a QUACK can: the duck chugs it (see core/toys/quack.ts), races around, then crashes. */
@@ -654,6 +665,12 @@ export class BehaviorMachine {
   stayBy(direction: Direction): void {
     this.enter('idle')
     this.facing = direction
+  }
+
+  /** 1.3.0: a Christmas carol: the song pose (rising notes) for exactly `ms`. */
+  carol(ms: number): void {
+    this.enter('song')
+    this.remainingMs = Math.max(0, ms)
   }
 
   /** A half-eaten snack picked up again: the eating state lasts only for what is left of it. */

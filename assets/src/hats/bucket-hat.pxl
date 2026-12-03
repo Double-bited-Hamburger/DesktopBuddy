@@ -1,8 +1,9 @@
-# A black bucket hat worn low, the brim just over the eyes, with two white stripes round the crown.
-# Our own stripes: never a real brand's logo or three slanted stripes.
+# A black bucket hat worn snug, the brim resting just above the eye (never over it), with two
+# white stripes round the crown. Our own stripes: never a real brand's logo or three slanted
+# stripes. Anchor: the top of the head; the brim's lowest row sits one row above the duck's eye.
 name: bucket-hat
-size: 18x9
-anchor: head 9 4
+size: 18x8
+anchor: head 9 6
 palette:
   K #2a1f2d
   E #17171d
@@ -11,11 +12,10 @@ palette:
 
 @frame bucket-hat
 .....KKKKKKKK.....
-....KEEEEEEEEK....
+....KEGGEEEEEK....
 ...KEGEEEEEEEEK...
 ...KEWWWWWWWWEK...
 ...KEEEEEEEEEEK...
 ..KEEWWWWWWWWEEK..
-..KEEEEEEEEEEEEK..
 .KEGGEEEEEEEEGGEK.
 KEGGGGGGGGGGGGGGEK

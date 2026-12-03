@@ -1,0 +1,15 @@
+# Christmas: a thrown snowball, 4x4. White highlight top-left, pale snow, blue-grey shade
+# bottom-right. Prop: no anchor.
+name: snowball
+size: 4x4
+palette:
+  K #2a1f2d
+  H #ffffff
+  M #e6f2fa
+  S #a9c3d6
+
+@frame snowball
+.KK.
+KHMK
+KMSK
+.KK.

@@ -39,6 +39,7 @@ import type { BallPlay } from './ball-play'
 import type { BreakBuddy } from './break-buddy'
 import type { BubbleWindow } from './bubble-window'
 import type { DuckWindow } from './duck-window'
+import type { FloorService } from './floor'
 import type { FriendWindow } from './friend-window'
 import type { FriendsService } from './friends'
 import type { PanelWindow } from './panel-window'
@@ -94,6 +95,8 @@ interface IpcDeps {
   readonly blowBubbles: () => Promise<SoapResult>
   /** The soap bubbles' session: its page, its pops (main/soap-play.ts checks each one). */
   readonly soap: SoapPlay
+  /** 1.3.0: the floor strip on the taskbar (its page hovers and pops snowmen). */
+  readonly floor: FloorService
   /** How full the smoke bar is, for the Bag. */
   readonly smokeBar: () => SmokeBarView
   readonly ate: () => void
@@ -176,6 +179,7 @@ export function registerIpc({
   friendOf,
   play,
   duckMenu,
+  floor,
 }: IpcDeps): void {
   const fromDuck = (sender: WebContents) => sender === duck.window.webContents
   const fromPanel = (sender: WebContents) => sender === panel.webContents
@@ -278,6 +282,9 @@ export function registerIpc({
   ipcMain.on(IPC.soapPop, (event, index: unknown) => soap.pop(event.sender, index))
   ipcMain.on(IPC.soapHover, (event, over: unknown) => soap.hover(event.sender, over))
   ipcMain.on(IPC.soapShape, (event, rects: unknown) => soap.setShape(event.sender, rects))
+  // The floor strip (1.3.0): FloorService checks the sender is its own page.
+  ipcMain.on(IPC.floorHover, (event, over: unknown) => floor.hover(event.sender, over))
+  ipcMain.on(IPC.floorPop, (event, index: unknown) => floor.pop(event.sender, index))
 
   ipcMain.handle(IPC.smokeBar, (event): SmokeBarView => {
     if (!fromPanel(event.sender)) throw new Error('Unknown sender')

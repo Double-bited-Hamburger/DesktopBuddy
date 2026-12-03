@@ -2,7 +2,7 @@ import { render } from 'preact'
 import { useEffect, useState } from 'preact/hooks'
 import en from '../../../assets/i18n/en.json'
 import it from '../../../assets/i18n/it.json'
-import { dailyPick } from '../../core/care/day'
+import { dailyPick, isCocoaSeason } from '../../core/care/day'
 import type { Slot } from '../../core/catalog/catalog'
 import type { Translator } from '../../core/i18n/i18n'
 import { createTranslator } from '../../core/i18n/i18n'
@@ -97,7 +97,13 @@ function FeedMenu({ t, dark }: { t: Translator; dark: boolean }) {
         <div class="feed-menu" role="menu">
           {SNACKS.map((snack) => (
             <button key={snack} type="button" role="menuitem" onClick={() => give(snack)}>
-              {t(snack === 'cigar' && noCigar ? 'snack.cigarNo' : `snack.${snack}`)}
+              {t(
+                snack === 'cigar' && noCigar
+                  ? 'snack.cigarNo'
+                  : snack === 'coffee' && isCocoaSeason(new Date())
+                    ? 'snack.cocoa'
+                    : `snack.${snack}`,
+              )}
             </button>
           ))}
           <button type="button" role="menuitem" onClick={handful}>

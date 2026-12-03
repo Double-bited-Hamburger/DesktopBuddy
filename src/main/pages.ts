@@ -13,6 +13,8 @@ export type Page =
   | 'visitor'
   | 'soap'
   | 'reel'
+  | 'floor'
+  | 'snowball'
 
 /** Security baseline for every window: isolated, sandboxed, no Node in the renderer. */
 export const webPreferences: WebPreferences = {

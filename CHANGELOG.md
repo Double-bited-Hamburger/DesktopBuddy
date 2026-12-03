@@ -4,6 +4,31 @@ Every DesktopBuddy release, newest first. Downloads are on the
 [releases page](https://github.com/Double-bited-Hamburger/DesktopBuddy/releases). Updating always
 keeps your points, items and settings.
 
+## Unreleased — 1.3.0 Christmas
+
+- ☕→🍫 **Hot chocolate in December:** the coffee button gives a Christmas mug of cocoa instead
+  (cream and a marshmallow, no buzz), and the duck settles into a cozy loaf under a blanket after.
+- ❄️ **Snow on the taskbar:** in December a thin layer of fallen snow lies along the taskbar. The
+  duck leaves a trail where it walks, a little deeper where it walks most (never more than a few
+  pixels), and it settles back slowly. Settings → "snow on the taskbar, with a trail" turns it
+  off (it is one more small window).
+- ⛄ **Snowmen:** now and then the duck rolls a snowball along the snow; it grows as it rolls and
+  becomes a little snowman that waves when the duck walks by. Click it for a puff of snow. Up to
+  3 at a time; they melt after a couple of hours.
+- 🎄 **Christmas carols:** now and then in December the duck sings a public-domain carol (Jingle
+  Bells, We Wish You a Merry Christmas, Deck the Halls, Silent Night) in chip sound, with a note
+  and the words in a bubble. "Sing a carol" in the Play menu; Settings → "Christmas carols in
+  December" turns it off.
+- ⚪ **Snowball fight** (Play menu, December): for 20 s the duck throws snowballs at your cursor;
+  they burst into flakes where they land.
+- 🔴 **The laser dot is always visible** while the duck chases it, not only once it gets there.
+- 🎩 **Hats no longer cover the duck's eye:** the bucket hat, fishing hat, Santa hat, Viking
+  helmet and studio headphones were redrawn or moved, and a test now checks every hat on every
+  frame.
+- 🎁 **7 Christmas items:** reindeer antlers, elf hat, fairy lights, candy cane (back), gingerbread
+  and Christmas jumper skins, and a gingerbread mini friend. New album set **Christmas Eve**
+  (antlers, fairy lights, candy cane, gingerbread) → star box.
+
 ## 1.2.1 — Bug fixes (2026-12-01)
 
 - 🎣 **Fishing actually catches fish now.** Pressing the duck counted as picking it up, and picking

@@ -1,0 +1,29 @@
+# Christmas: two branching brown antlers on a little red headband, a gold jingle bell at the front
+# end of the band. Antler tips and the beam tops catch the light (top-left); the far (right)
+# antler is a shade darker. Anchor: the top of the head; the band sits on the crown, one row
+# clear of the eye. Our own design.
+name: reindeer-antlers
+size: 21x10
+anchor: head 10 8
+palette:
+  K #2a1f2d
+  L #c99a6b
+  B #8d5b34
+  b #5c3a21
+  R #c8323a
+  r #8a1f2a
+  S #fff3a8
+  Y #f2c230
+  y #b8861b
+
+@frame reindeer-antlers
+..K..K.........K..K..
+.KLKKLK.......KLKKLK.
+.KBKKBK.K...K.KBKKBK.
+.KBKKBKKLK.KLKKBKKBK.
+.KLLLLKKBK.KBKKBBBBK.
+..KBBBBBbK.KbbbbbbK..
+...KKKKBbKKKbbKKKK...
+.....KRRRRRRRRRSYK...
+......KrrrrrrrKYyK...
+.......KKKKKKK.KK....

@@ -1518,6 +1518,73 @@
       "slot": "friend",
       "rarity": "common",
       "sprite": "companions/mini-bath-duck"
+    },
+    {
+      "id": "reindeer-antlers",
+      "slot": "hat",
+      "rarity": "uncommon",
+      "sprite": "hats/reindeer-antlers"
+    },
+    {
+      "id": "elf-hat",
+      "slot": "hat",
+      "rarity": "common",
+      "sprite": "hats/elf-hat"
+    },
+    {
+      "id": "fairy-lights",
+      "slot": "neck",
+      "rarity": "rare",
+      "sprite": "neck/fairy-lights"
+    },
+    {
+      "id": "candy-cane",
+      "slot": "back",
+      "rarity": "uncommon",
+      "sprite": "back/candy-cane"
+    },
+    {
+      "id": "gingerbread",
+      "slot": "skin",
+      "rarity": "rare",
+      "sprite": "ducks/duck",
+      "palette": {
+        "K": "#4a2a14",
+        "W": "#b8743e",
+        "S": "#8e5428",
+        "H": "#d6995c",
+        "A": "#c07f45",
+        "C": "#ecd6b4",
+        "G": "#a8652f",
+        "V": "#fff4e6",
+        "T": "#b06c38"
+      }
+    },
+    {
+      "id": "christmas-jumper",
+      "slot": "skin",
+      "rarity": "uncommon",
+      "sprite": "ducks/duck",
+      "palette": {
+        "W": "#c8323c",
+        "S": "#921f2b",
+        "A": "#f3e8d0",
+        "C": "#f4efe6",
+        "G": "#2f8a46",
+        "V": "#1d5c2e",
+        "T": "#39985a"
+      }
+    },
+    {
+      "id": "mini-gingerbread",
+      "slot": "friend",
+      "rarity": "uncommon",
+      "sprite": "companions/mini-duck",
+      "palette": {
+        "W": "#b8743e",
+        "S": "#8e5428",
+        "H": "#d6995c"
+      }
     }
   ]
 }

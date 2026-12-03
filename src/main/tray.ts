@@ -1,5 +1,6 @@
 import { Menu, nativeImage, Tray } from 'electron'
 import trayHead from '../../assets/baked/ui/tray-head/sheet.png?asset'
+import { isCocoaSeason } from '../core/care/day'
 import type { Translator } from '../core/i18n/i18n'
 import type { Snack } from '../core/toys/snacks'
 import type { PlayMenuActions } from './duck-menu'
@@ -78,7 +79,10 @@ export function createTray(t: Translator, actions: TrayActions): Tray {
       { label: t('tray.handful'), click: actions.feedHandful },
       { label: t('tray.seeds'), click: () => actions.feed('seeds') },
       { label: t('tray.cigar'), click: () => actions.feed('cigar') },
-      { label: t('tray.coffee'), click: () => actions.feed('coffee') },
+      {
+        label: t(isCocoaSeason(new Date()) ? 'tray.cocoa' : 'tray.coffee'),
+        click: () => actions.feed('coffee'),
+      },
       { label: t('tray.quack'), click: () => actions.feed('quack') },
       { label: t('tray.ball'), click: actions.throwBall },
       { label: t('tray.bubbles'), click: actions.blowBubbles },

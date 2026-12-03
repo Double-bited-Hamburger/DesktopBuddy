@@ -15,7 +15,7 @@ import {
   WAG_MS,
   WAKE_MS,
 } from '../../src/core/behavior/machine'
-import { dayBehaviorConfig } from '../../src/core/care/day'
+import { dayBehaviorConfig, isCocoaSeason } from '../../src/core/care/day'
 import { LISTEN_MAX_MS } from '../../src/core/care/listen'
 import { DRINK_MS } from '../../src/core/toys/coffee'
 import { sequence } from '../helpers'
@@ -268,6 +268,21 @@ describe('coffee', () => {
     zooms.drink()
     zooms.update(DRINK_MS)
     expect(zooms.state).toBe('zoom')
+  })
+
+  it('settles into a cozy loaf after a December hot chocolate, then drinks coffee as usual', () => {
+    const machine = new BehaviorMachine(sequence([0.5, 0.1]))
+    machine.drink(true)
+    machine.update(DRINK_MS)
+    expect(machine.state).toBe('loaf')
+    machine.drink()
+    machine.update(DRINK_MS)
+    expect(machine.state).toBe('read')
+  })
+
+  it('knows that December is hot chocolate season', () => {
+    expect(isCocoaSeason(new Date(2026, 11, 3))).toBe(true)
+    expect(isCocoaSeason(new Date(2026, 10, 30))).toBe(false)
   })
 
   it('gets back to idling after reading or zooming', () => {

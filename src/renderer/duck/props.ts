@@ -15,6 +15,8 @@ export interface Props {
   readonly heart: Frame | undefined
   readonly digits: Sprite
   readonly snacks: Readonly<Record<Snack, FramePair>>
+  /** 1.3.0: December's hot chocolate mug, drawn in place of the coffee (same frame names). */
+  readonly hotCocoa: FramePair
   readonly espresso: FramePair
   readonly headphones: FramePair
   readonly steam: FramePair
@@ -63,6 +65,8 @@ export interface Props {
   readonly cup: FramePair
   readonly blanket: FramePair
   readonly laserDot: Frame | undefined
+  /** 1.3.0: the snowball it pushes along the snow, growing (snowball-1…4). */
+  readonly snowball: FramePair
   readonly beakNote: FramePair
   readonly question: Frame | undefined // a glyph: never mirrored
   readonly exclaim: Frame | undefined
@@ -96,6 +100,10 @@ export async function loadProps(): Promise<Props> {
       quack: withMirrored(await frames('toys', 'quack')),
       seeds: withMirrored(await frames('toys', 'seeds')),
     },
+    hotCocoa: withMirrored([
+      ...(await frames('toys', 'hot-cocoa')),
+      ...(await frames('toys', 'hot-cocoa-sip')),
+    ]),
     espresso: withMirrored(await frames('toys', 'espresso')),
     headphones: withMirrored(await frames('toys', 'headphones')),
     steam: withMirrored(await frames('emotes', 'steam')),
@@ -139,6 +147,7 @@ export async function loadProps(): Promise<Props> {
     cup: withMirrored(await frames('toys', 'water-cup')),
     blanket: withMirrored(await frames('toys', 'blanket')),
     laserDot: (await frames('toys', 'laser-dot'))[0],
+    snowball: withMirrored(await frames('toys', 'snowball-roll')),
     beakNote: withMirrored(await frames('toys', 'beak-note')),
     question: (await frames('emotes', 'question'))[0],
     exclaim: (await frames('emotes', 'exclaim'))[0],

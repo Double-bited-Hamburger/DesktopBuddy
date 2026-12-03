@@ -9,6 +9,13 @@ export interface PlayMenuActions {
   readonly jam: boolean
   /** A note is in its beak now. */
   readonly note: boolean
+  /** 1.3.0: in December (with the switch on), "Sing a carol" is offered. */
+  readonly carols: boolean
+  sing(): void
+  /** 1.3.0: in December, a snowball fight (on now, or not). */
+  readonly snowballs: boolean
+  readonly snowballsOn: boolean
+  toggleSnowballs(): void
   toggleFishing(): void
   toggleLaser(): void
   toggleJam(): void
@@ -25,6 +32,15 @@ export function playMenuItems(t: Translator, play: PlayMenuActions): MenuItemCon
     { label: t(play.laser ? 'action.laserStop' : 'action.laser'), click: play.toggleLaser },
     { label: t(play.jam ? 'action.jamStop' : 'action.jam'), click: play.toggleJam },
     { label: t('action.askDuck'), click: play.ask },
+    ...(play.carols ? [{ label: t('action.carol'), click: play.sing }] : []),
+    ...(play.snowballs
+      ? [
+          {
+            label: t(play.snowballsOn ? 'action.snowballsStop' : 'action.snowballs'),
+            click: play.toggleSnowballs,
+          },
+        ]
+      : []),
     play.note
       ? { label: t('action.clearNote'), click: play.clearNote }
       : { label: t('action.holdNote'), click: play.holdNote },

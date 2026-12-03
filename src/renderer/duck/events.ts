@@ -1,6 +1,6 @@
 import { FLAME_STEP_MS, GLINT_STEP_MS, PARASOL_STEP_MS } from '../../core/anim/spots'
 import { trickOf } from '../../core/behavior/machine'
-import { isDecember, msUntilNextPart } from '../../core/care/day'
+import { isCocoaSeason, isDecember, msUntilNextPart } from '../../core/care/day'
 import { TIRED_MS } from '../../core/toys/coffee'
 import { treatLength } from '../../core/toys/meal'
 import { BOOM_STEP_MS } from '../../core/toys/rocket'
@@ -117,7 +117,7 @@ export function listen(page: DuckPage): void {
       machine.eat()
       sound.play('chomp')
     } else if (kind === 'coffee') {
-      machine.drink()
+      machine.drink(isCocoaSeason(new Date()))
       sound.play('chirp')
     } else if (kind === 'quack') {
       machine.chug()

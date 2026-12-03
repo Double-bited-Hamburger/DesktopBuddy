@@ -1,7 +1,8 @@
-# A floppy Christmas hat: the tip droops back to a pompom, a fluffy white brim. Anchor: top of the head.
+# A floppy Christmas hat: the tip droops back to a pompom, a fluffy white brim that rests just
+# above the eye (never over it). Anchor: top of the head.
 name: santa-hat
-size: 18x12
-anchor: head 10 8
+size: 18x11
+anchor: head 10 9
 palette:
   K #2a1f2d
   R #d23a3a
@@ -20,6 +21,5 @@ palette:
 KPPPKrRRRRRRRRRK..
 KPwPKKrRRRRRRRRRK.
 .KwKKPPPPPPPPPPPPK
-..KKPPPPPPPPPPPPwK
-...KPwPPwPPwPPwwK.
+..KKPwPPwPPwPPwwK.
 ....KKKKKKKKKKKK..

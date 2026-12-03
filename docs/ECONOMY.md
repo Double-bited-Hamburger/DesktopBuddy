@@ -480,6 +480,21 @@ fishing and with the laser: casual 4, normal 8, grinder 30):
 The normal player stays inside the owner's "about a month" target (25–35). Without the new toys
 the extra 32 box items would have pushed it to ~38 days.
 
+### 1.3.0 (Christmas)
+
+**7 new items** (140 in all), all in boxes, eggs and on the shelf like the rest: `reindeer-antlers`
+(hat, uncommon), `elf-hat` (hat, common), `fairy-lights` (neck, rare), `candy-cane` (back,
+uncommon), `gingerbread` (skin, rare), `christmas-jumper` (skin, uncommon), `mini-gingerbread`
+(mini, uncommon). No new sources, caps or quests: the snowman, carols and snowball fight pay
+nothing (they are just for fun), and the December cocoa is the coffee button with a new look.
+
+**1 album set**, `christmas-eve` (reindeer-antlers, fairy-lights, candy-cane, gingerbread) → star
+box. Not seasonal: it can be finished any time of year. Names: `set.christmas-eve` in both
+language files.
+
+**Simulation** (same tool and profiles): casual 53 days (41–63), normal 33.5 (29–39), grinder 25
+(21–29): unchanged medians, still inside the 25–35 target.
+
 ## Saves and data safety
 
 Only main writes saves. The duck page may only _ask_ for `click` and `pet`; play, snacks and

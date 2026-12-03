@@ -96,6 +96,13 @@ export const SettingsSchema = z.object({
   muted: z.boolean().default(false),
   /** Snow falls around the duck in December (1.0.0). */
   snow: z.boolean().default(true),
+  /**
+   * 1.3.0: fallen snow along the taskbar in December, with the duck's trail in it. Its own
+   * window, so it can be switched off on its own (it costs a little more than the duck alone).
+   */
+  taskbarSnow: z.boolean().default(true),
+  /** 1.3.0: now and then in December the duck sings a Christmas carol, words and all. */
+  carols: z.boolean().default(true),
   /** The small points pill near the system tray. Off by default to stay unobtrusive. */
   showPointsPill: z.boolean().default(false),
   /** Panel colors; `system` follows the OS light/dark setting. */
@@ -233,6 +240,8 @@ export const SettingsPatchSchema = z.strictObject({
   volume: SettingsSchema.shape.volume.unwrap().optional(),
   muted: SettingsSchema.shape.muted.unwrap().optional(),
   snow: SettingsSchema.shape.snow.unwrap().optional(),
+  taskbarSnow: SettingsSchema.shape.taskbarSnow.unwrap().optional(),
+  carols: SettingsSchema.shape.carols.unwrap().optional(),
   showPointsPill: SettingsSchema.shape.showPointsPill.unwrap().optional(),
   theme: SettingsSchema.shape.theme.unwrap().optional(),
   duck: z

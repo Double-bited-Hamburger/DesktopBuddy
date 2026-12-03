@@ -424,6 +424,26 @@ profile showed someone right-clicking the test duck during the first. Not a clea
 - Still owed: a quiet run (PC left alone) for idle, walk and the free mix, compared with the
   1.1.x baseline (idle 0.55%, walk 2.39%).
 
+### Quick RAM check of the taskbar snow strip (1.3.0, 2026-12-03, owner's PC in light use)
+
+Production build (`electron-vite preview`), `BUDDY_SNOW=1`, a throwaway data folder each run
+(muted, carols off), private working set (as `npm run perf` reads it), 3 samples ~30 s after start:
+
+| | Processes | Snow-strip renderer | Whole app |
+| --- | ---: | ---: | ---: |
+| `taskbarSnow` off | 4 | — | 97–104 MB |
+| `taskbarSnow` on (December default) | 5 | **19.9 MB** | 117.2–117.6 MB |
+
+- The strip is one more small click-through window that stays open all December while the duck
+  is shown (closed when it is switched off or it isn't December). It costs ~20 MB: the app stays
+  under the 120 MB budget for the duck alone, **but with only ~2.5 MB to spare**. A mini friend
+  out, or a soap/snowball window, goes past 120 for a while (still under the 140 MB "with minis"
+  budget). That's why it is a Settings switch.
+- It redraws only when its view changes (at most every 150 ms while the duck walks on the snow, or
+  a snowman waves/bursts), and nothing while the duck sits still. CPU: not measured (no perf run).
+- The snowball fight opens one more ~11×11-stage window for its 20 s, moved at 30 fps; carols use
+  the duck page's chip player and close the AudioContext after. Neither was measured.
+
 ### Quick RAM check of a soap bubbles session (1.1.0, 2026-11-17, owner's PC in light use)
 
 Production build (`electron-vite preview`), throwaway data folder, `BUDDY_BUBBLES=12` (a session

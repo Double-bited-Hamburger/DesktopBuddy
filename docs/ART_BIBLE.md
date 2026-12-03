@@ -48,6 +48,14 @@ A hat or face declares the **same-named** anchor for _its own_ attachment point.
 places the accessory at `duckAnchor - accessoryAnchor` (`attachOffset`). If a duck frame moves its
 head (a bob, a hop), override the anchor on that frame.
 
+**Hats never cover the eye (1.3.0).** No opaque hat pixel may land on an `E` or `I` pixel of
+any duck frame the hat is worn on (`tests/tools/hat-eye.test.ts` checks every hat on every
+frame, with each frame's own head anchor). In practice a hat's lowest row in front of the head
+sits at most one row below the head anchor (`head y + 1`); only the back of a brim may droop
+lower. The big-eye frames lift the hat instead of every hat being redrawn: `stare` `head 20 4`,
+`bulge` `head 19 3`, `jitter` `head 18 3`, `tilt` `head 19 4`, `bow` `head 23 9`.
+`demon-hunter-helmet` and `stealth-box` hide the face on purpose and are exempt.
+
 Current slots: `head` (hats), `face` (glasses/masks), `neck` (neckwear) and, since 1.2.0, the
 **back** slot (`assets/src/back/`): the duck has no back anchor, so back items declare the `neck`
 anchor and put what shows behind the body in a `<frame>-back` frame. More slots are added as
@@ -214,3 +222,25 @@ the art was drawn against; they live in `src/core/anim/spots.ts` once wired.
 - Checked by eye at 6–8× on a dark and a light background (and once at 3×) in a throwaway
   compositor that draws the prop over the source frames; not checked in the running app, and
   not checked mirrored on screen. Original: drawn for this project.
+
+## Christmas items and props added in 1.3.0
+
+Outline `#2a1f2d` like everything else; snow is white `#ffffff` highlight, `#e6f2fa` body,
+`#a9c3d6` shade (bottom-right). Props have no anchors (top-left at a stage spot, mirrored with
+the duck unless noted).
+
+| Sprite | Size | Frames | Notes |
+| --- | --- | --- | --- |
+| `hats/reindeer-antlers` | 21×10 | `reindeer-antlers` | `head 10 8`; red band, gold jingle bell at its front end |
+| `hats/elf-hat` | 17×12 | `elf-hat` | `head 9 10`; tip curls back (away from the beak) to a gold bell |
+| `neck/fairy-lights` | 13×7 | `fairy-lights` | `neck 10 2`; one frame, no flutter |
+| `back/candy-cane` | 27×23 | `candy-cane` (empty), `candy-cane-back` | `neck 26 15`, same convention as `giant-pencil` |
+| `toys/snowball-roll` | 8×8 | `snowball-1..4` (≈3, 4, 6, 8 px) | ball **bottom-left** aligned in every frame |
+| `toys/snowman` | 12×16 | `snowman`, `snowman-wave` (front twig arm up) | bottom row = the ground; carrot points right |
+| `toys/snowball` | 4×4 | `snowball` | thrown |
+| `emotes/snow-burst` | 11×11 | `snow-burst-1..3` | centred on the hit (5, 5); flakes unoutlined like `emotes/snow`; never mirrored |
+
+1.3.0 also raised `bucket-hat`, `fishing-hat`, `santa-hat` and `viking-helmet` (they sat over
+the eye) and moved the `studio-headphones` cup up the head. Checked by eye at 5–10× on a light
+and a dark background in a throwaway compositor over the source frames; not checked in the
+running app or mirrored on screen. Original: drawn for this project.

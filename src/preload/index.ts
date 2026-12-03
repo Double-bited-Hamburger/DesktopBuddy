@@ -9,6 +9,7 @@ import type {
   BuyResult,
   ClaimResult,
   DuckLivePrefs,
+  FloorView,
   FriendsResult,
   FriendsView,
   GiftResult,
@@ -367,6 +368,22 @@ const api: BuddyApi = {
   },
   snack: {
     click: () => ipcRenderer.send(IPC.snackClick),
+  },
+  floor: {
+    onView: (listener) => {
+      const handler = (_event: unknown, view: FloorView) => listener(view)
+      ipcRenderer.on(IPC.floorView, handler)
+      return () => ipcRenderer.off(IPC.floorView, handler)
+    },
+    hover: (over) => ipcRenderer.send(IPC.floorHover, over === true),
+    pop: (index) => ipcRenderer.send(IPC.floorPop, index),
+  },
+  snowball: {
+    onBurst: (listener) => {
+      const handler = (_event: unknown, burst: unknown) => listener(burst === true)
+      ipcRenderer.on(IPC.snowballBurst, handler)
+      return () => ipcRenderer.off(IPC.snowballBurst, handler)
+    },
   },
 }
 

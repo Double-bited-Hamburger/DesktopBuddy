@@ -1,7 +1,8 @@
-# A round iron helmet with a brass band and two cream horns curling up.
+# A round iron helmet with a brass band and two cream horns curling up. The band rests just above
+# the eye (never over it). Anchor: top of the head.
 name: viking-helmet
 size: 19x9
-anchor: head 9 5
+anchor: head 9 7
 palette:
   K #2a1f2d
   G #8a8f99

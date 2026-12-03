@@ -18,6 +18,13 @@ history: `git show v1.2.0:docs/ROADMAP.md`.
 Each release was tested with `npm run check`, the smoke check and a dev build on a throwaway data
 folder. These still need a person, a real mouse, ears or another machine:
 
+- **1.3.0 (Christmas):** seen in a dev build over CDP only (snow strip and trail, a snowman being
+  built, a carol bubble, a laser pounce). Not yet: the laser dot following a real moving cursor;
+  the snowball fight (only reachable from the native menus); clicking a snowman; the carols and
+  the cocoa by ear; the new items and redrawn hats at 3× on a real desktop; the two Settings
+  switches by hand; the snow strip on a second monitor, at other DPI scales and on Linux
+  (click-through). Perf: the snow strip is one more always-open window in December; its RAM and
+  CPU have not been measured on the build yet.
 - **1.2.x:** the 35 new items and 15 new moments at 3× on a real desktop; every new sound by ear;
   fishing (and its catch button), the laser, keepy-uppy and the hover bubbles with a real mouse;
   the right-click menu and the tray's Play submenu by hand; edge-peek on real monitors; app-aware

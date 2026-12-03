@@ -61,4 +61,14 @@ export class ChipPlayer {
       this.quietAt - performance.now() + IDLE_CLOSE_MS,
     )
   }
+
+  /** Cuts everything still playing (1.3.0: a carol stopped half way) and lets the device go. */
+  stop(): void {
+    clearTimeout(this.closeTimer)
+    this.closeTimer = undefined
+    const context = this.context
+    this.context = undefined
+    this.quietAt = 0
+    context?.close().catch(() => undefined)
+  }
 }

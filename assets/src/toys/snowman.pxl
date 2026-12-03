@@ -1,0 +1,56 @@
+# Christmas: a small snowman that stays on the taskbar. Three stacked snowballs lit from the
+# top-left (white highlight, pale snow, blue-grey shade bottom-right), coal eyes and buttons, a
+# little carrot nose pointing right, a red scarf with its tail down the back, twig arms.
+# snowman-wave: the front twig arm raised. The bottom row is the ground. Prop: no anchor; the
+# code places its top-left and mirrors it with the scene.
+name: snowman
+size: 12x16
+palette:
+  K #2a1f2d
+  H #ffffff
+  M #e6f2fa
+  S #a9c3d6
+  E #1e1620
+  O #f2872b
+  D #b8561a
+  L #f0776a
+  R #d23a3a
+  r #8e2a2a
+  T #8a5a32
+  t #5e3a1e
+
+@frame snowman
+....KKKK....
+...KHHMMK...
+...KHEMEKK..
+...KMMMMODK.
+...KMMMSKK..
+..KLRRRRrK.t
+t.KRHMMMSK.T
+.TKrMMEMSKT.
+..KMMMMSSK..
+..KKMMSSK...
+.KHHMMMMMK..
+KHMMMEMMMSK.
+KMMMMMMMSSK.
+KMMMMMMSSSK.
+.KSMMMSSSK..
+..KKKKKKK...
+
+@frame snowman-wave
+....KKKK....
+...KHHMMK...
+...KHEMEKK..
+...KMMMMODKt
+...KMMMSKK.T
+..KLRRRRrK.T
+t.KRHMMMSKT.
+.TKrMMEMSK..
+..KMMMMSSK..
+..KKMMSSK...
+.KHHMMMMMK..
+KHMMMEMMMSK.
+KMMMMMMMSSK.
+KMMMMMMSSSK.
+.KSMMMSSSK..
+..KKKKKKK...

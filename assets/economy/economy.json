@@ -1168,6 +1168,13 @@
       }
     },
     {
+      "id": "christmas-eve",
+      "items": ["reindeer-antlers", "fairy-lights", "candy-cane", "gingerbread"],
+      "reward": {
+        "box": "star"
+      }
+    },
+    {
       "id": "court",
       "items": ["crown", "golden", "viking-helmet", "wizard-hat"],
       "reward": {

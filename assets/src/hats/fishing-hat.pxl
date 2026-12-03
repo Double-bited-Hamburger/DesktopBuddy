@@ -1,8 +1,9 @@
-# A slouchy olive fisherman's hat, the brim drooping lower at the back, with a tiny red-and-white
-# fishing lure hooked on the band. Anchor: where the top of the head sits.
+# A slouchy olive fisherman's hat, the brim drooping lower at the back (never over the eye),
+# with a tiny red-and-white fishing lure hooked on the band. Anchor: the top of the head; the
+# front of the brim sits one row above the duck's eye.
 name: fishing-hat
-size: 18x10
-anchor: head 9 5
+size: 18x9
+anchor: head 9 6
 palette:
   K #2a1f2d
   D #5f6b3a
@@ -17,7 +18,6 @@ palette:
 ......KKKKKK......
 .....KLLMMMMK.....
 ....KLMMMMMMDK....
-....KMMMMMMMDK....
 ....KBBBBBBBgBK...
 ..KKLLMMMMMKRWKK..
 .KLMMMMMMMMKWRDDK.

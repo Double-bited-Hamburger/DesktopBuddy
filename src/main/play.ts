@@ -87,6 +87,8 @@ export interface PlayDeps {
   readonly plantSeed: (raining: boolean) => void
   /** Snacks, the ball and soap bubbles go away (one toy at a time). */
   readonly clearToys: () => void
+  /** 1.3.0: the laser dot on the floor strip at screen x, or none. */
+  readonly laserDot?: (screenX: number | undefined) => void
   readonly closePanel: () => void
   /** The panel's view changed (if it is open). */
   readonly panelChanged: (view: PlayView) => void
@@ -309,6 +311,7 @@ export class PlayService {
     clearInterval(this.laserTimer)
     this.laserTimer = undefined
     this.laserPose = undefined
+    this.deps.laserDot?.(undefined)
     this.send({ kind: 'laser-off' })
     this.changed()
   }
@@ -347,6 +350,8 @@ export class PlayService {
     })
     this.laserVx = out.vx
     duck.laserMove(out.x * scale)
+    // 1.3.0: the dot is always on the floor where the cursor points, not only once it's reached.
+    this.deps.laserDot?.(out.showDot ? undefined : target)
     if (out.pounced) {
       this.pounceUntil = now + POUNCE_MS
       this.laserSteady = 0

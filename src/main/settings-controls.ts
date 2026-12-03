@@ -43,6 +43,8 @@ export class SettingsControls {
       volume: s.volume,
       muted: s.muted,
       snow: s.snow,
+      taskbarSnow: s.taskbarSnow,
+      carols: s.carols,
       showPointsPill: s.showPointsPill,
       theme: s.theme,
       duck: s.duck,

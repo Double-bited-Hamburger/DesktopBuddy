@@ -1,0 +1,26 @@
+# Christmas: a string of tiny fairy lights looped round the neck. A dark green wire runs from the
+# nape down to the chest with four little bulbs hanging off it (red, green, gold, blue), each lit
+# on its top-left. One frame (no flutter). Anchor: the duck's neck point.
+name: fairy-lights
+size: 13x7
+anchor: neck 10 2
+palette:
+  K #2a1f2d
+  w #2e5e3a
+  r #ff9a8a
+  R #e0382f
+  g #a6f08f
+  G #2fb34a
+  y #fff3a8
+  Y #f2b318
+  b #9fd0ff
+  B #2f6fd6
+
+@frame fairy-lights
+wwww.........
+KrRKww.......
+KRRKgGww.....
+.KKKGGKyYw...
+....KKKYYKbBK
+.......KKKBBK
+..........KK.

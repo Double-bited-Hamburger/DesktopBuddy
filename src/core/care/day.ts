@@ -19,6 +19,11 @@ export function isDecember(now: Date): boolean {
   return now.getMonth() === 11
 }
 
+/** 1.3.0: in December the coffee is hot chocolate (its mug, its label, a cozy loaf after it). */
+export function isCocoaSeason(now: Date): boolean {
+  return isDecember(now)
+}
+
 /** The local date as "2026-11-05" (sortable; the forecast's days use the same form). */
 export function localDate(now: Date): string {
   const pad = (n: number) => String(n).padStart(2, '0')

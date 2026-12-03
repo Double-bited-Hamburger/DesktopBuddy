@@ -1,3 +1,4 @@
+import { isCocoaSeason } from '../../core/care/day'
 import { isResumeOffset, pieceFrame } from '../../core/toys/meal'
 import { isSnack } from '../../core/toys/snacks'
 import { loadSprite } from '../shared/sprites'
@@ -23,7 +24,9 @@ async function main(): Promise<void> {
   const offset = Number(at)
   const shown =
     snack !== 'ball' && isResumeOffset(snack, offset) ? pieceFrame(snack, offset) : FRAMES[snack]
-  const frame = (await loadSprite('toys', snack)).frames.find((f) => f.name === shown)
+  // 1.3.0: in December the coffee is hot chocolate (same frame names, its own mug).
+  const sprite = snack === 'coffee' && isCocoaSeason(new Date()) ? 'hot-cocoa' : snack
+  const frame = (await loadSprite('toys', sprite)).frames.find((f) => f.name === shown)
   const canvas = document.getElementById('snack') as HTMLCanvasElement
   canvas.width = STAGE
   canvas.height = STAGE
