@@ -1,7 +1,7 @@
 import type { Tone } from './chip'
 
 /**
- * Christmas carols (1.3.0): now and then in December the duck sings one, the words shown line by
+ * Christmas carols (1.2.5): now and then in December the duck sings one, the words shown line by
  * line in its speech bubble and the tune played as chip notes (when sounds are on). Only songs in
  * the public domain, tune and words: traditional carols and 19th-century ones. The words stay in
  * the language they were written in (they are songs, not UI text).

@@ -39,7 +39,7 @@ describe('mute and December snow (1.0.0)', () => {
   })
 })
 
-describe('taskbar snow and carols (1.3.0)', () => {
+describe('taskbar snow and carols (1.2.5)', () => {
   it('are on by default and load from an older file', () => {
     expect(DEFAULT_SETTINGS.taskbarSnow).toBe(true)
     expect(DEFAULT_SETTINGS.carols).toBe(true)

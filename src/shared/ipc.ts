@@ -126,7 +126,7 @@ export const IPC = {
   soapPop: 'soap:pop',
   soapHover: 'soap:hover',
   soapShape: 'soap:shape',
-  // 1.3.0 (Christmas): the floor strip along the taskbar (snow, the laser dot, snowmen).
+  // 1.2.5 (Christmas): the floor strip along the taskbar (snow, the laser dot, snowmen).
   /** Main → floor page: what to draw (FloorView). */
   floorView: 'floor:view',
   /** Floor page → main: the cursor is over a snowman (true) or left it. */
@@ -193,15 +193,15 @@ export type PlayEvent =
   | { readonly kind: 'sparkles' }
   /** Prefs from Settings that only the page uses. */
   | { readonly kind: 'curiosity'; readonly on: boolean }
-  /** 1.3.0: a snowball thrown towards `facing` (the duck winds up and throws), and its splat. */
+  /** 1.2.5: a snowball thrown towards `facing` (the duck winds up and throws), and its splat. */
   | { readonly kind: 'throw'; readonly facing: 1 | -1 }
   | { readonly kind: 'snowball-hit' }
-  /** 1.3.0: a Christmas carol starts (its id in core/sound/carols.ts), or stops (null). */
+  /** 1.2.5: a Christmas carol starts (its id in core/sound/carols.ts), or stops (null). */
   | { readonly kind: 'carol'; readonly id: string | null }
-  /** 1.3.0: the snowball it pushes along the snow (1–4, growing), or none (0). */
+  /** 1.2.5: the snowball it pushes along the snow (1–4, growing), or none (0). */
   | { readonly kind: 'snowball'; readonly size: 0 | 1 | 2 | 3 | 4 }
 
-/** 1.3.0: what the floor strip along the taskbar draws (all in logical px from its left). */
+/** 1.2.5: what the floor strip along the taskbar draws (all in logical px from its left). */
 export interface FloorView {
   /** The duck's pixel scale (the strip is drawn at it). */
   readonly scale: number
@@ -604,9 +604,9 @@ export interface SettingsView {
   readonly volume: number
   readonly muted: boolean
   readonly snow: boolean
-  /** 1.3.0: fallen snow along the taskbar in December, with the duck's trail. */
+  /** 1.2.5: fallen snow along the taskbar in December, with the duck's trail. */
   readonly taskbarSnow: boolean
-  /** 1.3.0: Christmas carols now and then in December. */
+  /** 1.2.5: Christmas carols now and then in December. */
   readonly carols: boolean
   readonly showPointsPill: boolean
   readonly theme: Theme
@@ -1059,7 +1059,7 @@ export interface BuddyApi {
     /** The carried snack was clicked: drop/throw it, or pick it up again if it lies around. */
     click(): void
   }
-  /** 1.3.0: the floor strip along the taskbar (snow, the laser dot, snowmen). */
+  /** 1.2.5: the floor strip along the taskbar (snow, the laser dot, snowmen). */
   floor: {
     onView(listener: (view: FloorView) => void): () => void
     /** The cursor is over a snowman (true) or left them: only then the strip takes clicks. */
@@ -1067,7 +1067,7 @@ export interface BuddyApi {
     /** A snowman was clicked. */
     pop(index: number): void
   }
-  /** 1.3.0: a thrown snowball's page. */
+  /** 1.2.5: a thrown snowball's page. */
   snowball: {
     onBurst(listener: (burst: boolean) => void): () => void
   }

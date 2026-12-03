@@ -53,7 +53,7 @@ interface Roll {
 }
 
 /**
- * The floor strip on the taskbar (1.3.0): December's fallen snow with the duck's trail in it, the
+ * The floor strip on the taskbar (1.2.5): December's fallen snow with the duck's trail in it, the
  * snowmen it builds there, and the laser dot during a laser game. Main owns all of it; the strip
  * window only draws what it is sent, and only exists while there is something to draw. Nothing
  * runs on a timer: the snow changes when the duck moves (DuckWindow.onPlaced), and a change is

@@ -483,7 +483,7 @@ export function render(page: DuckPage): void {
         : pose === 'loaf-2'
           ? 'blanket-2'
           : undefined
-      : // 1.3.0: the cozy December loaf (after a hot chocolate) is under the blanket too.
+      : // 1.2.5: the cozy December loaf (after a hot chocolate) is under the blanket too.
         calm && page.december && (pose === 'loaf' || pose === 'loaf-blink')
         ? 'blanket-1'
         : undefined
@@ -630,7 +630,7 @@ export function render(page: DuckPage): void {
   }
   if (cup) {
     const drink = treat?.kind === 'quack' ? 'quack' : 'coffee'
-    // 1.3.0: December's hot chocolate: its own mug, and a calm duck after it (no sparks).
+    // 1.2.5: December's hot chocolate: its own mug, and a calm duck after it (no sparks).
     const cocoa = drink === 'coffee' && isCocoaSeason(new Date())
     place(cocoa ? props.hotCocoa : props.snacks[drink], cup.mug, SNACK_SPOTS[drink][cup.at])
     place(props.steam, cup.steam, STEAM_SPOT)
@@ -654,7 +654,7 @@ export function render(page: DuckPage): void {
     if (fishing.hanging) place(props.catches, fishing.hanging, CATCH_SPOT)
   }
   if (dot && props.laserDot) front(props.laserDot, LASER_DOT_SPOT)
-  // 1.3.0: the snowball it is pushing, while it is on its feet.
+  // 1.2.5: the snowball it is pushing, while it is on its feet.
   if (page.snowball > 0 && calm && !NO_OUTFIT_POSES.has(pose))
     place(props.snowball, `snowball-${page.snowball}`, SNOWBALL_SPOT)
   if (chasing?.dust) place(props.dust, 'dust-1', DUST_SPOT)

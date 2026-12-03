@@ -277,6 +277,11 @@ Jam, a sticky note, outfit presets with Auto-Dress, and gentle water and stretch
 **1.2.1 (bug fixes):** fishing really catches fish now, with a **Catch this mf!** button over
 the duck, a tidier Play Pond and Bag, and a quit that always finishes on Linux.
 
+**1.2.5 — Christmas update 🎄:** in December the duck sips hot chocolate, walks a trail into
+fallen snow along the taskbar, rolls snowballs into little snowmen, sings public-domain carols
+(words and all) and starts snowball fights with your cursor. Plus 7 Christmas items, hats that no
+longer cover the eye, and a laser dot you can always see.
+
 Every release: [CHANGELOG.md](CHANGELOG.md) · what's next and what still needs testing:
 [docs/ROADMAP.md](docs/ROADMAP.md).
 

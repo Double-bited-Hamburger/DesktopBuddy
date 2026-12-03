@@ -540,7 +540,7 @@ export class BehaviorMachine {
     // After the sugar crash it only naps for a moment.
     if (before === 'crash' && this.current === 'sleep')
       this.remainingMs = Math.min(this.remainingMs, POWER_NAP_MS)
-    // 1.3.0: after a hot chocolate, a cozy loaf instead of the sofa or a sprint.
+    // 1.2.5: after a hot chocolate, a cozy loaf instead of the sofa or a sprint.
     if (before === 'drink' && this.cozyDrink) {
       this.cozyDrink = false
       this.enter('loaf')
@@ -593,7 +593,7 @@ export class BehaviorMachine {
 
   /**
    * Fed a coffee: the duck sips it (see core/toys/coffee.ts), then reads or zooms around. In
-   * December the mug is hot chocolate (1.3.0, `cozy`): afterwards it settles into a cozy loaf.
+   * December the mug is hot chocolate (1.2.5, `cozy`): afterwards it settles into a cozy loaf.
    */
   drink(cozy = false): void {
     this.enter('drink')
@@ -667,7 +667,7 @@ export class BehaviorMachine {
     this.facing = direction
   }
 
-  /** 1.3.0: a Christmas carol: the song pose (rising notes) for exactly `ms`. */
+  /** 1.2.5: a Christmas carol: the song pose (rising notes) for exactly `ms`. */
   carol(ms: number): void {
     this.enter('song')
     this.remainingMs = Math.max(0, ms)

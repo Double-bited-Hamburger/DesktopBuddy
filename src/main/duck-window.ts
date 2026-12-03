@@ -124,7 +124,7 @@ export class DuckWindow {
    * seam between monitors); true lets it step past and peek back in.
    */
   mayPeek: () => boolean = () => false
-  /** 1.3.0: the window was moved (the taskbar snow follows the duck's feet). */
+  /** 1.2.5: the window was moved (the taskbar snow follows the duck's feet). */
   onPlaced: () => void = () => undefined
   /** This press has moved the duck (a real pick-up, not a click). */
   private grabbed = false
@@ -422,7 +422,7 @@ export class DuckWindow {
     return duckCenterX(this.x, this.scale)
   }
 
-  /** 1.3.0: on its feet on the floor (not held, flying, lying or on the rocket). */
+  /** 1.2.5: on its feet on the floor (not held, flying, lying or on the rocket). */
   get standing(): boolean {
     return (
       this.drag === undefined &&
@@ -433,7 +433,7 @@ export class DuckWindow {
     )
   }
 
-  /** 1.3.0: main's walk timer is running (it is walking along the floor now). */
+  /** 1.2.5: main's walk timer is running (it is walking along the floor now). */
   get walking(): boolean {
     return this.walkTimer !== undefined
   }

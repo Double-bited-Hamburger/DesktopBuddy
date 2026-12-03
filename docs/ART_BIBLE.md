@@ -48,7 +48,7 @@ A hat or face declares the **same-named** anchor for _its own_ attachment point.
 places the accessory at `duckAnchor - accessoryAnchor` (`attachOffset`). If a duck frame moves its
 head (a bob, a hop), override the anchor on that frame.
 
-**Hats never cover the eye (1.3.0).** No opaque hat pixel may land on an `E` or `I` pixel of
+**Hats never cover the eye (1.2.5).** No opaque hat pixel may land on an `E` or `I` pixel of
 any duck frame the hat is worn on (`tests/tools/hat-eye.test.ts` checks every hat on every
 frame, with each frame's own head anchor). In practice a hat's lowest row in front of the head
 sits at most one row below the head anchor (`head y + 1`); only the back of a brim may droop
@@ -223,7 +223,7 @@ the art was drawn against; they live in `src/core/anim/spots.ts` once wired.
   compositor that draws the prop over the source frames; not checked in the running app, and
   not checked mirrored on screen. Original: drawn for this project.
 
-## Christmas items and props added in 1.3.0
+## Christmas items and props added in 1.2.5
 
 Outline `#2a1f2d` like everything else; snow is white `#ffffff` highlight, `#e6f2fa` body,
 `#a9c3d6` shade (bottom-right). Props have no anchors (top-left at a stage spot, mirrored with
@@ -240,7 +240,7 @@ the duck unless noted).
 | `toys/snowball` | 4×4 | `snowball` | thrown |
 | `emotes/snow-burst` | 11×11 | `snow-burst-1..3` | centred on the hit (5, 5); flakes unoutlined like `emotes/snow`; never mirrored |
 
-1.3.0 also raised `bucket-hat`, `fishing-hat`, `santa-hat` and `viking-helmet` (they sat over
+1.2.5 also raised `bucket-hat`, `fishing-hat`, `santa-hat` and `viking-helmet` (they sat over
 the eye) and moved the `studio-headphones` cup up the head. Checked by eye at 5–10× on a light
 and a dark background in a throwaway compositor over the source frames; not checked in the
 running app or mirrored on screen. Original: drawn for this project.

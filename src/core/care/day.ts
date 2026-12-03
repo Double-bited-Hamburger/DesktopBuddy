@@ -19,7 +19,7 @@ export function isDecember(now: Date): boolean {
   return now.getMonth() === 11
 }
 
-/** 1.3.0: in December the coffee is hot chocolate (its mug, its label, a cozy loaf after it). */
+/** 1.2.5: in December the coffee is hot chocolate (its mug, its label, a cozy loaf after it). */
 export function isCocoaSeason(now: Date): boolean {
   return isDecember(now)
 }

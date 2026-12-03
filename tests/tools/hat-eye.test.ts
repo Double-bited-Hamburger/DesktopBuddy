@@ -5,7 +5,7 @@ import { NO_OUTFIT_POSES } from '../../src/core/anim/clips'
 import { parsePxl } from '../../src/core/sprite/pxl'
 
 /**
- * 1.3.0: hats sat over the duck's eye (the owner noticed). No hat may paint over an eye pixel
+ * 1.2.5: hats sat over the duck's eye (the owner noticed). No hat may paint over an eye pixel
  * (E or I) on any duck frame it is worn on, except the ones that hide the whole head on purpose.
  */
 const COVERS_EYE_ON_PURPOSE = new Set(['demon-hunter-helmet', 'stealth-box'])

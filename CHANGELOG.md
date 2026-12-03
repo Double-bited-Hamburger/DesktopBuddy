@@ -4,7 +4,7 @@ Every DesktopBuddy release, newest first. Downloads are on the
 [releases page](https://github.com/Double-bited-Hamburger/DesktopBuddy/releases). Updating always
 keeps your points, items and settings.
 
-## Unreleased — 1.3.0 Christmas
+## 1.2.5 — Christmas update (2026-12-03)
 
 - ☕→🍫 **Hot chocolate in December:** the coffee button gives a Christmas mug of cocoa instead
   (cream and a marshmallow, no buzz), and the duck settles into a cozy loaf under a blanket after.

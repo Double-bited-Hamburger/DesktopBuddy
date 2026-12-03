@@ -1,7 +1,7 @@
 import type { Rng } from '../types'
 
 /**
- * Snow on the taskbar (1.3.0): a strip of fallen snow along the whole floor, a column of logical
+ * Snow on the taskbar (1.2.5): a strip of fallen snow along the whole floor, a column of logical
  * (sprite) px each. It is already there (a thin, uneven layer), and the duck leaves a trail of
  * fresh snow behind it as it walks, the way a snow golem does: the more it walks over a spot, the
  * deeper the snow there, up to SNOW_MAX_PX. Left alone, a deep trail settles back towards the

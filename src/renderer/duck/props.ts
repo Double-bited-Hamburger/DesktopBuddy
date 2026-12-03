@@ -15,7 +15,7 @@ export interface Props {
   readonly heart: Frame | undefined
   readonly digits: Sprite
   readonly snacks: Readonly<Record<Snack, FramePair>>
-  /** 1.3.0: December's hot chocolate mug, drawn in place of the coffee (same frame names). */
+  /** 1.2.5: December's hot chocolate mug, drawn in place of the coffee (same frame names). */
   readonly hotCocoa: FramePair
   readonly espresso: FramePair
   readonly headphones: FramePair
@@ -65,7 +65,7 @@ export interface Props {
   readonly cup: FramePair
   readonly blanket: FramePair
   readonly laserDot: Frame | undefined
-  /** 1.3.0: the snowball it pushes along the snow, growing (snowball-1…4). */
+  /** 1.2.5: the snowball it pushes along the snow, growing (snowball-1…4). */
   readonly snowball: FramePair
   readonly beakNote: FramePair
   readonly question: Frame | undefined // a glyph: never mirrored

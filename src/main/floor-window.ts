@@ -5,7 +5,7 @@ import { IPC } from '../shared/ipc'
 import { loadPage, webPreferences } from './pages'
 
 /**
- * The floor strip's window (1.3.0): as wide as the duck's screen, FLOOR_STRIP_PX logical px tall,
+ * The floor strip's window (1.2.5): as wide as the duck's screen, FLOOR_STRIP_PX logical px tall,
  * sitting on the taskbar. Transparent, never focused, click-through (except over a snowman, which
  * the page reports). It only exists while there is something to draw: December's taskbar snow,
  * or the laser dot during a game. The last view is kept and re-sent when the page (re)loads.

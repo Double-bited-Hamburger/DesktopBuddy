@@ -409,11 +409,11 @@ async function start(): Promise<void> {
   }
   /** 1.2.0's toys and keepsakes: set once everything they need exists (further down). */
   let play: PlayService | undefined
-  /** 1.3.0: the floor strip on the taskbar (set up with the 1.2.0 toys, below). */
+  /** 1.2.5: the floor strip on the taskbar (set up with the 1.2.0 toys, below). */
   let floorStrip: FloorService | undefined
-  /** 1.3.0: Christmas carols (set up with the floor strip). */
+  /** 1.2.5: Christmas carols (set up with the floor strip). */
   let carols: CarolService | undefined
-  /** 1.3.0: the snowball fight (December). */
+  /** 1.2.5: the snowball fight (December). */
   let snowballs: SnowballFight | undefined
   duck.onThrown = () => progress.record('throw')
   // A throw pays for each screen edge the duck hits (economy.json `bounce`, `throws`).
@@ -1315,7 +1315,7 @@ async function start(): Promise<void> {
     log: (text, error) => logWarn(`${text}: ${String(error)}`),
   })
   friendsNetChanged = () => friendsNet.localChanged()
-  // 1.3.0 (Christmas): the floor strip on the taskbar: snow with the duck's trail, snowmen, the
+  // 1.2.5 (Christmas): the floor strip on the taskbar: snow with the duck's trail, snowmen, the
   // laser dot (main/floor.ts). Its window exists only while there is something to draw.
   const floor = new FloorService({
     duck,

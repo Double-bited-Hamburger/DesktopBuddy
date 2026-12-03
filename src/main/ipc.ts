@@ -95,7 +95,7 @@ interface IpcDeps {
   readonly blowBubbles: () => Promise<SoapResult>
   /** The soap bubbles' session: its page, its pops (main/soap-play.ts checks each one). */
   readonly soap: SoapPlay
-  /** 1.3.0: the floor strip on the taskbar (its page hovers and pops snowmen). */
+  /** 1.2.5: the floor strip on the taskbar (its page hovers and pops snowmen). */
   readonly floor: FloorService
   /** How full the smoke bar is, for the Bag. */
   readonly smokeBar: () => SmokeBarView
@@ -282,7 +282,7 @@ export function registerIpc({
   ipcMain.on(IPC.soapPop, (event, index: unknown) => soap.pop(event.sender, index))
   ipcMain.on(IPC.soapHover, (event, over: unknown) => soap.hover(event.sender, over))
   ipcMain.on(IPC.soapShape, (event, rects: unknown) => soap.setShape(event.sender, rects))
-  // The floor strip (1.3.0): FloorService checks the sender is its own page.
+  // The floor strip (1.2.5): FloorService checks the sender is its own page.
   ipcMain.on(IPC.floorHover, (event, over: unknown) => floor.hover(event.sender, over))
   ipcMain.on(IPC.floorPop, (event, index: unknown) => floor.pop(event.sender, index))
 

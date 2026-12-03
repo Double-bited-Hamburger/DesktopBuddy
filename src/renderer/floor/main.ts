@@ -18,7 +18,7 @@ async function frames(category: string, name: string): Promise<readonly Frame[]>
   }
 }
 
-// The floor strip (1.3.0): a wide, short window along the bottom of the duck's screen, on the
+// The floor strip (1.2.5): a wide, short window along the bottom of the duck's screen, on the
 // taskbar. It draws what main sends (the snow, the laser dot, snowmen) and nothing else: no
 // timers, no animation of its own except a snowman's short burst. Click-through, except that the
 // cursor over a snowman makes main let it take clicks (Windows and macOS forward mouse moves).

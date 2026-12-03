@@ -10,7 +10,7 @@ async function frames(category: string, name: string): Promise<readonly Frame[]>
   }
 }
 
-// One thrown snowball (1.3.0, see src/main/snowball-fight.ts): main moves this little window
+// One thrown snowball (1.2.5, see src/main/snowball-fight.ts): main moves this little window
 // along the arc; the page draws the ball, then the splat when main says it landed. Click-through.
 async function main(): Promise<void> {
   const canvas = document.getElementById('snowball') as HTMLCanvasElement

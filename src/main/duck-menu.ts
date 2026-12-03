@@ -9,10 +9,10 @@ export interface PlayMenuActions {
   readonly jam: boolean
   /** A note is in its beak now. */
   readonly note: boolean
-  /** 1.3.0: in December (with the switch on), "Sing a carol" is offered. */
+  /** 1.2.5: in December (with the switch on), "Sing a carol" is offered. */
   readonly carols: boolean
   sing(): void
-  /** 1.3.0: in December, a snowball fight (on now, or not). */
+  /** 1.2.5: in December, a snowball fight (on now, or not). */
   readonly snowballs: boolean
   readonly snowballsOn: boolean
   toggleSnowballs(): void

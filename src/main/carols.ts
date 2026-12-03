@@ -23,7 +23,7 @@ export interface CarolDeps {
 }
 
 /**
- * Christmas carols (1.3.0): in December, with the switch on, the duck sings one now and then
+ * Christmas carols (1.2.5): in December, with the switch on, the duck sings one now and then
  * (CAROL_EVERY_MS), or when asked from the menus. The duck page plays the tune; main shows the
  * words a line at a time in the speech bubble. One timer waits for the next song; a song has a
  * timer per line while it lasts, and nothing else runs.

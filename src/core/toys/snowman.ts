@@ -1,7 +1,7 @@
 import type { Rng } from '../types'
 
 /**
- * The snowman (1.3.0): with snow on the taskbar, now and then the duck pushes a snowball along
+ * The snowman (1.2.5): with snow on the taskbar, now and then the duck pushes a snowball along
  * it while it walks. The ball grows with the distance; once it is big enough a little snowman
  * stands on the snow there, until it is clicked (a puff of snow) or it melts hours later. Pure:
  * main feeds it distances and the time.

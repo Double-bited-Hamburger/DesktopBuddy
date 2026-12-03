@@ -31,7 +31,7 @@ export interface SnowballDeps {
 }
 
 /**
- * Snowball fight (1.3.0, December only): for FIGHT_MS the duck throws a snowball at the cursor
+ * Snowball fight (1.2.5, December only): for FIGHT_MS the duck throws a snowball at the cursor
  * every THROW_EVERY_MS. The ball is one tiny click-through window for the whole fight: moved
  * along the arc at 30 fps for FLIGHT_MS, it bursts where the cursor was, then hides until the
  * next throw. It is closed when the fight ends; nothing runs outside a fight.

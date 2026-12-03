@@ -75,7 +75,7 @@ export const GLINT_SPOT: Point = { x: 29, y: 13 }
 export const SNOW_SPOT: Point = { x: 4, y: 0 }
 export const DRIFT_SPOT: Point = { x: 4, y: 35 }
 /**
- * 1.3.0: the snowball it pushes along the taskbar snow (toys/snowball-roll, 8×8, the ball on its
+ * 1.2.5: the snowball it pushes along the taskbar snow (toys/snowball-roll, 8×8, the ball on its
  * bottom row): just in front of the beak, resting on the floor.
  */
 export const SNOWBALL_SPOT: Point = { x: 32, y: 31 }

@@ -97,11 +97,11 @@ export const SettingsSchema = z.object({
   /** Snow falls around the duck in December (1.0.0). */
   snow: z.boolean().default(true),
   /**
-   * 1.3.0: fallen snow along the taskbar in December, with the duck's trail in it. Its own
+   * 1.2.5: fallen snow along the taskbar in December, with the duck's trail in it. Its own
    * window, so it can be switched off on its own (it costs a little more than the duck alone).
    */
   taskbarSnow: z.boolean().default(true),
-  /** 1.3.0: now and then in December the duck sings a Christmas carol, words and all. */
+  /** 1.2.5: now and then in December the duck sings a Christmas carol, words and all. */
   carols: z.boolean().default(true),
   /** The small points pill near the system tray. Off by default to stay unobtrusive. */
   showPointsPill: z.boolean().default(false),

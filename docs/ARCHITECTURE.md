@@ -424,7 +424,7 @@ profile showed someone right-clicking the test duck during the first. Not a clea
 - Still owed: a quiet run (PC left alone) for idle, walk and the free mix, compared with the
   1.1.x baseline (idle 0.55%, walk 2.39%).
 
-### Quick RAM check of the taskbar snow strip (1.3.0, 2026-12-03, owner's PC in light use)
+### Quick RAM check of the taskbar snow strip (1.2.5, 2026-12-03, owner's PC in light use)
 
 Production build (`electron-vite preview`), `BUDDY_SNOW=1`, a throwaway data folder each run
 (muted, carols off), private working set (as `npm run perf` reads it), 3 samples ~30 s after start:

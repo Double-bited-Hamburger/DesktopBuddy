@@ -24,7 +24,7 @@ async function main(): Promise<void> {
   const offset = Number(at)
   const shown =
     snack !== 'ball' && isResumeOffset(snack, offset) ? pieceFrame(snack, offset) : FRAMES[snack]
-  // 1.3.0: in December the coffee is hot chocolate (same frame names, its own mug).
+  // 1.2.5: in December the coffee is hot chocolate (same frame names, its own mug).
   const sprite = snack === 'coffee' && isCocoaSeason(new Date()) ? 'hot-cocoa' : snack
   const frame = (await loadSprite('toys', sprite)).frames.find((f) => f.name === shown)
   const canvas = document.getElementById('snack') as HTMLCanvasElement

@@ -1,5 +1,5 @@
 /**
- * Snowball fight (1.3.0, December): for FIGHT_MS the duck throws a snowball at the cursor every
+ * Snowball fight (1.2.5, December): for FIGHT_MS the duck throws a snowball at the cursor every
  * THROW_EVERY_MS. Each one flies in an arc from its beak to where the cursor was, then bursts
  * into a puff of flakes there. Click-through all the way: it never gets in the way. Pure timing
  * and geometry; main moves the ball's little window.

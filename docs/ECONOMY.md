@@ -480,7 +480,7 @@ fishing and with the laser: casual 4, normal 8, grinder 30):
 The normal player stays inside the owner's "about a month" target (25–35). Without the new toys
 the extra 32 box items would have pushed it to ~38 days.
 
-### 1.3.0 (Christmas)
+### 1.2.5 (Christmas)
 
 **7 new items** (140 in all), all in boxes, eggs and on the shelf like the rest: `reindeer-antlers`
 (hat, uncommon), `elf-hat` (hat, common), `fairy-lights` (neck, rare), `candy-cane` (back,

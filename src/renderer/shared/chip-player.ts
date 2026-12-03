@@ -62,7 +62,7 @@ export class ChipPlayer {
     )
   }
 
-  /** Cuts everything still playing (1.3.0: a carol stopped half way) and lets the device go. */
+  /** Cuts everything still playing (1.2.5: a carol stopped half way) and lets the device go. */
   stop(): void {
     clearTimeout(this.closeTimer)
     this.closeTimer = undefined
