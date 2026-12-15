@@ -1,0 +1,28 @@
+# New Year: a thin gold tiara whose band hugs the crown of the head, one bright five-point star
+# standing up in the middle and two little twinkles floating beside it. Lit from the top-left
+# (pale gold on the upper-left faces, dark gold underneath). Anchor: the top of the head; the band
+# ends curl down the sides of the crown and stop one row below the anchor, clear of the eye.
+# Our own design.
+name: star-tiara
+size: 15x12
+anchor: head 7 10
+palette:
+  K #2a1f2d
+  W #fffaf0
+  L #fff3a8
+  Y #f2c230
+  y #b8861b
+
+@frame star-tiara
+.......K.....Y.
+.Y....KWK...YWY
+YWY.KKKWKKK..Y.
+.Y.KLLLLYYyK...
+....KLYYYyK....
+.....KYYyK.....
+....KYyKYyK....
+.....KKKKK.....
+....KLYYYyK....
+...KL.....yK...
+..KY.......yK..
+...K.......K...

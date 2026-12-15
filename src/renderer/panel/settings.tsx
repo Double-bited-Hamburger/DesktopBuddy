@@ -64,6 +64,7 @@ const SEARCH_KEYS: Readonly<Record<GroupId, readonly string[]>> = {
     'settings.snow',
     'settings.taskbarSnow',
     'settings.carols',
+    'settings.newYear',
   ],
   cozy: [
     'settings.careNudges',
@@ -402,6 +403,14 @@ export function Settings({ t, onChange }: SettingsProps) {
             type="checkbox"
             checked={view.carols}
             onChange={(e) => set({ carols: e.currentTarget.checked })}
+          />
+        </label>
+        <label class="row">
+          <span>{t('settings.newYear')}</span>
+          <input
+            type="checkbox"
+            checked={view.newYear}
+            onChange={(e) => set({ newYear: e.currentTarget.checked })}
           />
         </label>
       </Group>

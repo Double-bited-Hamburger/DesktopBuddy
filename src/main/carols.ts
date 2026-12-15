@@ -58,6 +58,13 @@ export class CarolService {
     return true
   }
 
+  /** Sings this song now, whatever the month (New Year: Auld Lang Syne). False when it can't. */
+  singThis(song: Carol): boolean {
+    if (this.singing || !this.deps.canSing()) return false
+    this.sing(song)
+    return true
+  }
+
   /** Stops a song (the duck was picked up, the app is closing). */
   stop(): void {
     for (const timer of this.lineTimers) clearTimeout(timer)

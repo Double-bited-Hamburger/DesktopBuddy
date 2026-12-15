@@ -5,6 +5,7 @@ import type { Loadout, SettingsView, StoreView, WeatherView } from '../../shared
 import { HomePoints, useDashboard } from './home-points'
 import type { Screen } from './menu'
 import { DuckPreview, SpriteIcon } from './widgets'
+import { YearRecapCard } from './year-recap'
 
 interface HomeProps {
   t: Translator
@@ -93,6 +94,14 @@ export function Home({ t, language, loadout, store, onGo }: HomeProps) {
           </span>
         )}
       </div>
+      {dashboard?.recap && (
+        <YearRecapCard
+          t={t}
+          language={language}
+          recap={dashboard.recap}
+          name={view?.names.duck || t('talk.duck')}
+        />
+      )}
       {dashboard && (
         <HomePoints t={t} language={language} view={dashboard} store={store} onGo={onGo} />
       )}

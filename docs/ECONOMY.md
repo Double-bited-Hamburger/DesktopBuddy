@@ -495,6 +495,20 @@ language files.
 **Simulation** (same tool and profiles): casual 53 days (41–63), normal 33.5 (29–39), grinder 25
 (21–29): unchanged medians, still inside the 25–35 target.
 
+### New Year update (unreleased)
+
+**4 new items** (144 in all), in boxes, eggs and on the shelf like the rest: `star-tiara` (hat,
+uncommon), `party-horn` (face, common), `streamers` (neck, common), `sparkler` (back,
+uncommon). No new sources, caps or quests: the countdown, fireworks and Auld Lang Syne pay nothing.
+The year recap on Home only reads the ledger (points earned leave out spending and `*refund`
+sources; pets, fish and quests count paid entries).
+
+**1 album set**, `new-years-eve` (star-tiara, party-horn, streamers, sparkler) → star box. Not
+seasonal. Names: `set.new-years-eve` in both language files.
+
+**Simulation** (same tool and profiles): casual 51 days (45–63), normal 32 (28–39), grinder 23.5
+(20–31). The normal player stays inside the 25–35 target.
+
 ## Saves and data safety
 
 Only main writes saves. The duck page may only _ask_ for `click` and `pet`; play, snacks and

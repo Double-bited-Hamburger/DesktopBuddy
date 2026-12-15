@@ -1585,6 +1585,30 @@
         "S": "#8e5428",
         "H": "#d6995c"
       }
+    },
+    {
+      "id": "star-tiara",
+      "slot": "hat",
+      "rarity": "uncommon",
+      "sprite": "hats/star-tiara"
+    },
+    {
+      "id": "party-horn",
+      "slot": "face",
+      "rarity": "common",
+      "sprite": "faces/party-horn"
+    },
+    {
+      "id": "streamers",
+      "slot": "neck",
+      "rarity": "common",
+      "sprite": "neck/streamers"
+    },
+    {
+      "id": "sparkler",
+      "slot": "back",
+      "rarity": "uncommon",
+      "sprite": "back/sparkler"
     }
   ]
 }

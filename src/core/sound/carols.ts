@@ -93,6 +93,35 @@ export const CAROLS: readonly Carol[] = [
   },
 ]
 
+/**
+ * New Year update: Auld Lang Syne, sung after the midnight countdown (not one of December's
+ * carols, so it never comes up at random). Words by Robert Burns (1788), traditional Scots tune.
+ */
+export const AULD_LANG_SYNE: Carol = {
+  id: 'auld-lang-syne',
+  title: 'Auld Lang Syne',
+  bpm: 100,
+  tune: [
+    'G3:1',
+    'C4:1.5 C4:0.5 C4:1 E4:1 D4:1.5 C4:0.5 D4:1 E4:1',
+    'C4:1.5 C4:0.5 E4:1 G4:1 A4:3 A4:1',
+    'G4:1.5 E4:0.5 E4:1 C4:1 D4:1.5 C4:0.5 D4:1 E4:0.5 D4:0.5',
+    'C4:1.5 A3:0.5 A3:1 G3:1 C4:3',
+  ].join(' '),
+  lines: [
+    { at: 0, text: 'Should auld acquaintance be forgot,' },
+    { at: 9, text: 'And never brought to mind?' },
+    { at: 16, text: 'Should auld acquaintance be forgot,' },
+    { at: 25, text: 'And auld lang syne!' },
+  ],
+}
+
+/** Any song the duck can sing: December's carols and Auld Lang Syne. */
+export function findSong(id: string | null): Carol | undefined {
+  if (id === AULD_LANG_SYNE.id) return AULD_LANG_SYNE
+  return CAROLS.find((carol) => carol.id === id)
+}
+
 const SEMITONES: Readonly<Record<string, number>> = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }
 
 /** "A4" → 440 Hz, "F#4", "Bb3"…; undefined for anything else. */

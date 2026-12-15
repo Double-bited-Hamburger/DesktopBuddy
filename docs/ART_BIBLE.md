@@ -244,3 +244,21 @@ the duck unless noted).
 the eye) and moved the `studio-headphones` cup up the head. Checked by eye at 5–10× on a light
 and a dark background in a throwaway compositor over the source frames; not checked in the
 running app or mirrored on screen. Original: drawn for this project.
+
+## New Year items
+
+Outline `#2a1f2d`; shared festive colors: gold `#fff3a8` / `#f2c230` / `#b8861b`, magenta
+`#ff8ac8` / `#e0408a` / `#9c2463`, teal and blue for small accents. Sparks are light, so they
+have no outline (like `emotes/snow`); orange and red spark tips keep them readable on a light
+desktop.
+
+| Sprite | Size | Frames | Notes |
+| --- | --- | --- | --- |
+| `hats/star-tiara` | 15×12 | `star-tiara` | `head 7 10`; a thin gold band hugging the crown, ends one row below the anchor; one star in the middle, two twinkles beside it |
+| `faces/party-horn` | 14×12 | `party-horn` | `face 0 2`; mouthpiece at the beak tip, a 2 px striped tube that turns down and curls back (a J), a teal/blue fringe on top; the curl ends at the stage edge (duck x 35), so on `bow`/`peck` it is cut off like other beak items |
+| `neck/streamers` | 16×11 | `streamers` | `neck 12 2`; one frame, no flutter; gold, magenta, teal, blue twists from the nape to the chest, curly tails down the back and off the chest |
+| `back/sparkler` | 27×23 | `sparkler` (empty), `sparkler-back` | `neck 26 15`, same convention as `candy-cane`; one frame (a flicker would need a cosmetic-synergy line in code) |
+
+Checked by eye at 3× and 8–10× on a light and a dark background in a throwaway compositor over
+the source frames (and mirrored at 3×); not checked in the running app. Original: drawn for this
+project.

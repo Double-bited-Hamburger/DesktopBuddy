@@ -45,6 +45,7 @@ export class SettingsControls {
       snow: s.snow,
       taskbarSnow: s.taskbarSnow,
       carols: s.carols,
+      newYear: s.newYear,
       showPointsPill: s.showPointsPill,
       theme: s.theme,
       duck: s.duck,

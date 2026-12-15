@@ -825,5 +825,20 @@
   "item.mini-paper-plane": "Aeroplanino",
   "item.mini-roomba": "Robot Aspirapolvere",
   "item.mini-bath-duck": "Paperella Bagno",
-  "stat.debug": "Finisci un debug col papero"
+  "stat.debug": "Finisci un debug col papero",
+  "settings.newYear": "conto alla rovescia e fuochi d'artificio a Capodanno",
+  "action.fireworks": "🎆 Fuochi d'artificio",
+  "newYear.cheer": "🎉 Buon anno! Benvenuto, {year}!",
+  "recap.title": "Il tuo {year} con {name}",
+  "recap.days": "Giorni insieme",
+  "recap.points": "Punti guadagnati",
+  "recap.pets": "Carezze",
+  "recap.fish": "Pesci pescati",
+  "recap.quests": "Missioni completate",
+  "recap.favourite": "Passatempo preferito",
+  "set.new-years-eve": "San Silvestro",
+  "item.star-tiara": "Diadema Stellato",
+  "item.party-horn": "Trombetta da Festa",
+  "item.streamers": "Stelle Filanti",
+  "item.sparkler": "Stellina"
 }

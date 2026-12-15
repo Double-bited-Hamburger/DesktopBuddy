@@ -16,6 +16,7 @@ import type { LevelProgress } from '../core/economy/levels'
 import type { QuestView } from '../core/economy/quests'
 import type { Reward } from '../core/economy/rewards'
 import type { AlbumSetView } from '../core/economy/sets'
+import type { YearRecap } from '../core/economy/year-recap'
 import type { FriendsAction } from '../core/friends/actions'
 import type {
   Breaks,
@@ -26,6 +27,7 @@ import type {
   Theme,
 } from '../core/settings/settings'
 import type { BubblePlan } from '../core/toys/bubbles'
+import type { ShowKind } from '../core/toys/fireworks'
 import type { Snack } from '../core/toys/snacks'
 import type { AppHistory, ScreenTimeDay } from '../core/tracker/screen-time'
 import type { Category, DaySummary, Streak } from '../core/tracker/summary'
@@ -200,6 +202,9 @@ export type PlayEvent =
   | { readonly kind: 'carol'; readonly id: string | null }
   /** 1.2.5: the snowball it pushes along the snow (1–4, growing), or none (0). */
   | { readonly kind: 'snowball'; readonly size: 0 | 1 | 2 | 3 | 4 }
+  /** New Year update: fireworks start over the duck (the pops follow the seed), or stop early. */
+  | { readonly kind: 'fireworks'; readonly seed: number; readonly show: ShowKind }
+  | { readonly kind: 'fireworks-off' }
 
 /** 1.2.5: what the floor strip along the taskbar draws (all in logical px from its left). */
 export interface FloorView {
@@ -376,6 +381,8 @@ export interface DashboardView {
   /** Time at the PC before the next break sign (ms); absent when breaks are off. */
   readonly untilBreak?: number
   readonly mood: 'happy' | 'sleepy' | 'peckish' | 'hungry'
+  /** New Year update: the year with the duck, from 26 December to 7 January (if it had any). */
+  readonly recap?: YearRecap
 }
 
 /** Points news: `granted` points just came from `source`; `balance` is the new total. */
@@ -608,6 +615,8 @@ export interface SettingsView {
   readonly taskbarSnow: boolean
   /** 1.2.5: Christmas carols now and then in December. */
   readonly carols: boolean
+  /** New Year update: the midnight countdown, fireworks and Auld Lang Syne. */
+  readonly newYear: boolean
   readonly showPointsPill: boolean
   readonly theme: Theme
   readonly duck: DuckPrefs

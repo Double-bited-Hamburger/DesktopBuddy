@@ -15,6 +15,7 @@ export type Page =
   | 'reel'
   | 'floor'
   | 'snowball'
+  | 'fireworks'
 
 /** Security baseline for every window: isolated, sandboxed, no Node in the renderer. */
 export const webPreferences: WebPreferences = {

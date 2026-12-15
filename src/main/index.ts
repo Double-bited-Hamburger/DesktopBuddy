@@ -45,12 +45,14 @@ import type { EarnResult } from '../core/economy/ledger'
 import { localDayKey } from '../core/economy/ledger'
 import { questFeatures } from '../core/economy/quests'
 import { parseEconomy } from '../core/economy/save'
+import { recapYear, yearRecap } from '../core/economy/year-recap'
 import type { Listening } from '../core/friends/music'
 import { listeningTo } from '../core/friends/music'
 import { createTranslator } from '../core/i18n/i18n'
 import { pageOfUrl } from '../core/log/log'
 import type { Settings } from '../core/settings/settings'
 import { loadSettings, SETTINGS_KEY, saveSettings, soundVolume } from '../core/settings/settings'
+import { AULD_LANG_SYNE } from '../core/sound/carols'
 import { FLOOR_INSET, STAGE_SIZE } from '../core/stage'
 import { COMBO_JETPACK, COMBO_PARTY_FROM } from '../core/toys/ball'
 import { soapBounds } from '../core/toys/bubbles'
@@ -91,6 +93,7 @@ import { CarolService } from './carols'
 import { showDuckMenu } from './duck-menu'
 import { DuckWindow, SHAPED } from './duck-window'
 import { FileStorage } from './file-storage'
+import { FireworksShow } from './fireworks'
 import { FloorService } from './floor'
 import { windowsForeground } from './foreground-windows'
 import { FriendWindow } from './friend-window'
@@ -98,6 +101,7 @@ import { FriendsService } from './friends'
 import { GardenService } from './garden'
 import { registerIpc } from './ipc'
 import { eraseLog, initLog, logError, logInfo, logPath, logWarn } from './log'
+import { NewYearService } from './new-year'
 import { windowsNowPlaying } from './now-playing'
 import { PanelWindow } from './panel-window'
 import { PillWindow } from './pill-window'
@@ -415,6 +419,9 @@ async function start(): Promise<void> {
   let carols: CarolService | undefined
   /** 1.2.5: the snowball fight (December). */
   let snowballs: SnowballFight | undefined
+  /** New Year update: fireworks over the duck, and the midnight countdown. */
+  let fireworks: FireworksShow | undefined
+  let newYear: NewYearService | undefined
   duck.onThrown = () => progress.record('throw')
   // A throw pays for each screen edge the duck hits (economy.json `bounce`, `throws`).
   duck.maxHits = economy.throws.maxHitsPerThrow
@@ -1067,6 +1074,7 @@ async function start(): Promise<void> {
       bubble.close()
       soap.end()
       play?.stopToys()
+      fireworks?.stop()
       duck.setAway(true)
       snacks.setHidden(true)
       ball.setHidden(true)
@@ -1092,6 +1100,10 @@ async function start(): Promise<void> {
     carols: carols?.season ?? false,
     snowballs: snowballs?.season ?? false,
     snowballsOn: snowballs?.on ?? false,
+    fireworks: fireworks?.season ?? false,
+    showFireworks: () => {
+      if (fireworks && !fireworks.on && !fireworks.start('short')) sayBusy()
+    },
     toggleSnowballs: () => {
       if (snowballs?.on) snowballs.stop()
       else if (snowballs && !snowballs.start()) sayBusy()
@@ -1239,6 +1251,11 @@ async function start(): Promise<void> {
     weather: () => weather.view(),
     saveDialog: (options) => panel.showSaveDialog(options),
   })
+  /** New Year update: the year with the duck, from the points history (26 Dec – 7 Jan). */
+  const recapOf = (now: Date) => {
+    const year = recapYear(now)
+    return year === undefined ? undefined : yearRecap(points.entries, year)
+  }
   const dashboard = (): DashboardView => {
     const now = Date.now()
     const earned = earnedOn(points.entries, now)
@@ -1257,6 +1274,7 @@ async function start(): Promise<void> {
       maxMinis: economy.companions.max,
       untilBreak: breaks.untilBreak,
       mood: duckAsleep ? 'sleepy' : level === 'fine' ? 'happy' : level,
+      recap: recapOf(new Date(now)),
     }
   }
   // Friends over the relay (docs/FRIENDS.md): off, no socket, until the user turns it on.
@@ -1360,6 +1378,37 @@ async function start(): Promise<void> {
     },
     soon: !app.isPackaged && process.env.BUDDY_CAROL === '1',
   })
+  // New Year update: fireworks over the duck (Play menu on 31 Dec and 1 Jan) and the countdown
+  // to midnight on New Year's Eve, then Auld Lang Syne (main/fireworks.ts, main/new-year.ts).
+  const devNewYear = !app.isPackaged && process.env.BUDDY_NEWYEAR === '1'
+  const show = new FireworksShow({
+    duck,
+    devNewYear,
+    sendDuck: (event) => {
+      const contents = duck.window.webContents
+      if (!contents.isDestroyed()) contents.send(IPC.play, event)
+    },
+    quiet: () => fullscreen !== 'normal' || busyNow() || breaks.busy || talk.isOpen,
+  })
+  fireworks = show
+  const songs = carols
+  newYear = new NewYearService({
+    settings: () => settings,
+    canCheer: () =>
+      duck.window.isVisible() &&
+      fullscreen === 'normal' &&
+      !busyNow() &&
+      !breaks.busy &&
+      !talk.isOpen &&
+      !bubble.asking &&
+      !tracker.focusing,
+    say: (text) => bubble.say(text, settings.names.duck, duck.window.getBounds(), settings.scale),
+    cheer: (year) => t('newYear.cheer', { year }),
+    fireworks: (after) => show.start('midnight', after),
+    sing: () => void songs.singThis(AULD_LANG_SYNE),
+    soon: devNewYear,
+    log: logInfo,
+  })
   // 1.2.0 ("Cozy & Playful"): fishing, the laser, the jam, Ask the Duck, the note, presets and
   // Auto-Dress, care nudges, the Cozy Streak (main/play.ts). Main owns every roll and cap.
   const playService = new PlayService({
@@ -1419,6 +1468,7 @@ async function start(): Promise<void> {
     grabbed()
     carols?.stop()
     snowballs?.stop()
+    fireworks?.stop()
   }
   ball.bestCombo = progression.bestKeepyUppy
   // Keepy-uppy: every airborne hit counts (main/ball-play.ts); the duck shows the combo.
@@ -1538,6 +1588,8 @@ async function start(): Promise<void> {
       () => floor.close(),
       () => carols?.close(),
       () => snowballs?.stop(),
+      () => fireworks?.stop(),
+      () => newYear?.close(),
       () => play?.stop(),
       () => weather.stop(),
       () => progression.stop(),

@@ -4,6 +4,22 @@ Every DesktopBuddy release, newest first. Downloads are on the
 [releases page](https://github.com/Double-bited-Hamburger/DesktopBuddy/releases). Updating always
 keeps your points, items and settings.
 
+## Unreleased — New Year update
+
+- ⏳ **Countdown to midnight:** on New Year's Eve the duck counts down the last ten seconds in its
+  speech bubble, then wishes you a happy new year. Not during a call, a fullscreen app or when
+  nobody's there. Settings → "New Year's Eve countdown and fireworks" turns it off.
+- 🎆 **Fireworks:** at midnight a show goes up over the duck (rings, sparkles and willows in
+  chip-tune whistles and crackles) while it dances in the confetti. "Fireworks" is in the Play
+  menu on New Year's Eve and New Year's Day. Click-through, and the window is gone after the show.
+- 🎶 **Auld Lang Syne:** after the midnight fireworks the duck sings it (Robert Burns's words,
+  the traditional tune) with the words in its bubble.
+- 📜 **Your year with the duck:** from 26 December to 7 January, Home shows a little card: days
+  together, points earned, pets, fish caught, quests done and its favourite pastime. Made from
+  the points history on your PC; nothing new is saved or sent.
+- 🎁 **4 New Year items:** star tiara, party horn, streamers and a sparkler. New album set
+  **New Year's Eve** (all four) → star box.
+
 ## 1.2.5 — Christmas update (2026-12-03)
 
 - ☕→🍫 **Hot chocolate in December:** the coffee button gives a Christmas mug of cocoa instead

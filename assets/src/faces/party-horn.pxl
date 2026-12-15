@@ -1,0 +1,33 @@
+# New Year: a paper party blower held in the tip of the beak. A white mouthpiece, a short run of
+# magenta-and-gold striped paper (2 px wide) that turns down and curls back on itself, the rest
+# still rolled up, and a little teal-and-blue paper fringe on top where the paper meets the
+# mouthpiece. Lit from the top-left. Anchor: the eye (like clown-nose); the curl stays inside the
+# stage (its right edge is duck x 35). Our own design.
+name: party-horn
+size: 14x12
+anchor: face 0 2
+palette:
+  K #2a1f2d
+  W #fffaf0
+  w #d9cdd3
+  P #ff8ac8
+  M #e0408a
+  m #9c2463
+  Y #f2c230
+  y #b8861b
+  T #3cc4b4
+  B #2f6fd6
+
+@frame party-horn
+.........B.T.T
+..........BTT.
+.........KKKK.
+.........WWPMK
+.........wwMmK
+.........KKYyK
+.......KKKKYyK
+......KPMKKMmK
+......KMmKKMmK
+......KYYMMYyK
+.......KymmyK.
+........KKKK..

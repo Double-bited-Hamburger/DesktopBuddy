@@ -16,6 +16,9 @@ export interface PlayMenuActions {
   readonly snowballs: boolean
   readonly snowballsOn: boolean
   toggleSnowballs(): void
+  /** New Year update: fireworks on New Year's Eve and Day. */
+  readonly fireworks: boolean
+  showFireworks(): void
   toggleFishing(): void
   toggleLaser(): void
   toggleJam(): void
@@ -33,6 +36,7 @@ export function playMenuItems(t: Translator, play: PlayMenuActions): MenuItemCon
     { label: t(play.jam ? 'action.jamStop' : 'action.jam'), click: play.toggleJam },
     { label: t('action.askDuck'), click: play.ask },
     ...(play.carols ? [{ label: t('action.carol'), click: play.sing }] : []),
+    ...(play.fireworks ? [{ label: t('action.fireworks'), click: play.showFireworks }] : []),
     ...(play.snowballs
       ? [
           {

@@ -52,6 +52,7 @@ describe('settings', () => {
       snow: true,
       taskbarSnow: true,
       carols: true,
+      newYear: true,
       // Friends: off, no relay, no room; the song is never shared unless switched on.
       friends: {
         enabled: false,

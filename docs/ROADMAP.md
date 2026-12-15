@@ -18,6 +18,12 @@ history: `git show v1.2.0:docs/ROADMAP.md`.
 Each release was tested with `npm run check`, the smoke check and a dev build on a throwaway data
 folder. These still need a person, a real mouse, ears or another machine:
 
+- **New Year update (unreleased):** tested by `npm run check` and a dev build with
+  `BUDDY_NEWYEAR=1` (countdown 15 s after start). Not yet: a real midnight on 31 December (the
+  timer waiting all evening, a PC that slept through it); the fireworks and Auld Lang Syne by ear;
+  the fireworks window on a second monitor, at other DPI scales, near the top of the screen and on
+  Linux (click-through); the 4 new items at 3× on a real desktop; the recap card with a real
+  year of history and in Italian. Perf: the fireworks window was not measured.
 - **1.2.5 (Christmas):** seen in a dev build over CDP only (snow strip and trail, a snowman being
   built, a carol bubble, a laser pounce). Not yet: the laser dot following a real moving cursor;
   the snowball fight (only reachable from the native menus); clicking a snowman; the carols and

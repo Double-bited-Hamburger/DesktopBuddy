@@ -1175,6 +1175,13 @@
       }
     },
     {
+      "id": "new-years-eve",
+      "items": ["star-tiara", "party-horn", "streamers", "sparkler"],
+      "reward": {
+        "box": "star"
+      }
+    },
+    {
       "id": "court",
       "items": ["crown", "golden", "viking-helmet", "wizard-hat"],
       "reward": {

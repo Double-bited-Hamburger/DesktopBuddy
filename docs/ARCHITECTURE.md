@@ -443,6 +443,13 @@ Production build (`electron-vite preview`), `BUDDY_SNOW=1`, a throwaway data fol
   a snowman waves/bursts), and nothing while the duck sits still. CPU: not measured (no perf run).
 - The snowball fight opens one more ~11×11-stage window for its 20 s, moved at 30 fps; carols use
   the duck page's chip player and close the AudioContext after. Neither was measured.
+- **New Year update (unreleased): fireworks.** A show opens one more click-through window
+  (72×56 stage px, 216×168 at 3×) for ~12 s from the Play menu or ~20 s at midnight, redrawn at
+  12 fps (FIREWORKS_STEP_MS) from a seeded plan, then destroyed; nothing of it exists between
+  shows. The duck page plays the show's whistles and crackles from the same seed. On 31 December
+  the snow strip is open too, so the app likely goes past 120 MB for the show (expect ~135 MB,
+  like a snowball window: still under 140). The midnight countdown is one timer in main that
+  checks the clock at most hourly. **Not measured** (no RAM or CPU run).
 
 ### Quick RAM check of a soap bubbles session (1.1.0, 2026-11-17, owner's PC in light use)
 

@@ -103,6 +103,11 @@ export const SettingsSchema = z.object({
   taskbarSnow: z.boolean().default(true),
   /** 1.2.5: now and then in December the duck sings a Christmas carol, words and all. */
   carols: z.boolean().default(true),
+  /**
+   * New Year update: on New Year's Eve the duck counts down to midnight, then fireworks and Auld
+   * Lang Syne. Fireworks stay in the Play menu either way.
+   */
+  newYear: z.boolean().default(true),
   /** The small points pill near the system tray. Off by default to stay unobtrusive. */
   showPointsPill: z.boolean().default(false),
   /** Panel colors; `system` follows the OS light/dark setting. */
@@ -242,6 +247,7 @@ export const SettingsPatchSchema = z.strictObject({
   snow: SettingsSchema.shape.snow.unwrap().optional(),
   taskbarSnow: SettingsSchema.shape.taskbarSnow.unwrap().optional(),
   carols: SettingsSchema.shape.carols.unwrap().optional(),
+  newYear: SettingsSchema.shape.newYear.unwrap().optional(),
   showPointsPill: SettingsSchema.shape.showPointsPill.unwrap().optional(),
   theme: SettingsSchema.shape.theme.unwrap().optional(),
   duck: z

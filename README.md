@@ -57,7 +57,7 @@ throw it, dress it up. Free and open source, with no paywalls.
 
 <div align="center">
 <img src="docs/media/wardrobe.svg" alt="Every duck skin, hat, pair of glasses and mini friend in the game" width="720">
-<br><sub>59 skins · 37 hats · 14 glasses · 12 neckwear · 6 back items · 12 mini friends, all original pixel art, all earnable in play</sub>
+<br><sub>59 skins · 38 hats · 15 glasses · 13 neckwear · 7 back items · 12 mini friends, all original pixel art, all earnable in play</sub>
 </div>
 
 Every source has a **cooldown and a daily cap**, so mashing an auto-clicker gets you nowhere:

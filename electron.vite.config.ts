@@ -22,7 +22,7 @@ function cspPlugin(): Plugin {
 // Renderer pages: the always-on duck, the on-demand panel, the optional pill, a carried snack
 // the break sign, the duck's speech bubble, the talk box (rubber-duck mode), the minis, a
 // friend's visiting duck, the soap bubbles (one short session at a time), the fishing button and
-// the floor strip on the taskbar (1.2.5: snow, the laser dot, snowmen) and a thrown snowball.
+// the floor strip on the taskbar (1.2.5: snow, the laser dot, snowmen), a thrown snowball and New Year fireworks.
 export default defineConfig({
   main: {},
   preload: {},
@@ -47,6 +47,7 @@ export default defineConfig({
           reel: resolve('src/renderer/reel/index.html'),
           floor: resolve('src/renderer/floor/index.html'),
           snowball: resolve('src/renderer/snowball/index.html'),
+          fireworks: resolve('src/renderer/fireworks/index.html'),
         },
       },
     },

@@ -1,6 +1,8 @@
 import { headbobAllowed, mayInterrupt } from '../../core/behavior/priority'
-import { CAROLS, carolMs, carolTones } from '../../core/sound/carols'
+import { seeded } from '../../core/economy/quests'
+import { carolMs, carolTones, findSong } from '../../core/sound/carols'
 import { comboTones, jamPipTones, jamQuackTones, noteForClickRatio } from '../../core/sound/jam'
+import { fireworkSounds, planShow } from '../../core/toys/fireworks'
 import type { PlayEvent } from '../../shared/ipc'
 import { wake } from './loop'
 import type { DuckPage } from './page'
@@ -83,7 +85,7 @@ export function listenPlay(page: DuckPage): void {
         }
         break
       case 'carol': {
-        const carol = CAROLS.find((c) => c.id === event.id)
+        const carol = findSong(event.id)
         page.carol = carol?.id
         if (carol && !busy(page) && !page.treat) {
           wake(page)
@@ -106,6 +108,19 @@ export function listenPlay(page: DuckPage): void {
         break
       case 'snowball':
         page.snowball = event.size
+        break
+      case 'fireworks':
+        // New Year: confetti and a happy dance, and every whistle and crackle of the show.
+        page.partySince = now
+        if (!busy(page) && !page.treat && mayInterrupt('dance', machine.state)) {
+          wake(page)
+          machine.dance()
+        }
+        for (const pop of fireworkSounds(planShow(seeded(event.seed), event.show)))
+          sound.playTones([{ rest: pop.at }, ...pop.tones])
+        break
+      case 'fireworks-off':
+        sound.stop()
         break
       case 'laser-off':
         page.laser = undefined

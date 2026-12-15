@@ -825,5 +825,20 @@
   "item.mini-paper-plane": "Paper Plane",
   "item.mini-roomba": "Robo-Vac",
   "item.mini-bath-duck": "Bath Duck",
-  "stat.debug": "Finish a rubber-duck debug walkthrough"
+  "stat.debug": "Finish a rubber-duck debug walkthrough",
+  "settings.newYear": "New Year's Eve countdown and fireworks",
+  "action.fireworks": "🎆 Fireworks",
+  "newYear.cheer": "🎉 Happy New Year! Welcome, {year}!",
+  "recap.title": "Your {year} with {name}",
+  "recap.days": "Days together",
+  "recap.points": "Points earned",
+  "recap.pets": "Pets",
+  "recap.fish": "Fish caught",
+  "recap.quests": "Quests done",
+  "recap.favourite": "Favourite pastime",
+  "set.new-years-eve": "New Year's Eve",
+  "item.star-tiara": "Star Tiara",
+  "item.party-horn": "Party Horn",
+  "item.streamers": "Streamers",
+  "item.sparkler": "Sparkler"
 }
