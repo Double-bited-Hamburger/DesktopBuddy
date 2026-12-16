@@ -443,13 +443,23 @@ Production build (`electron-vite preview`), `BUDDY_SNOW=1`, a throwaway data fol
   a snowman waves/bursts), and nothing while the duck sits still. CPU: not measured (no perf run).
 - The snowball fight opens one more ~11×11-stage window for its 20 s, moved at 30 fps; carols use
   the duck page's chip player and close the AudioContext after. Neither was measured.
-- **New Year update (unreleased): fireworks.** A show opens one more click-through window
+- **1.2.6 (New Year): fireworks.** A show opens one more click-through window
   (72×56 stage px, 216×168 at 3×) for ~12 s from the Play menu or ~20 s at midnight, redrawn at
   12 fps (FIREWORKS_STEP_MS) from a seeded plan, then destroyed; nothing of it exists between
   shows. The duck page plays the show's whistles and crackles from the same seed. On 31 December
-  the snow strip is open too, so the app likely goes past 120 MB for the show (expect ~135 MB,
-  like a snowball window: still under 140). The midnight countdown is one timer in main that
-  checks the clock at most hourly. **Not measured** (no RAM or CPU run).
+  the snow strip is open too. The midnight countdown is one timer in main that checks the clock
+  at most hourly.
+- **Quick RAM check of the midnight show (1.2.6, 2026-12-16):** production build
+  (`electron-vite preview`), `BUDDY_NEWYEAR=1`, a throwaway data folder (muted), snow strip on,
+  private working set of all the app's processes, sampled every 1.5 s. First run: the "Happy New
+  Year" bubble and the fireworks were open together, **~180 MB** (7 processes). So the cheer now
+  stays up CHEER_MS (3 s), then the bubble closes and the show starts: one window at a time.
+  Second run: ~135 MB before the countdown (5 processes), ~158 MB with a countdown bubble,
+  155–164 MB during the show (6), ~151 MB for Auld Lang Syne's bubble. **Peak 164 MB, still over
+  the 140 MB budget** for the ~20 s of the show; every extra renderer costs ~20–25 MB. The
+  ~135 MB start is above the 117 MB measured on 2026-12-03 (not looked into: a different day and
+  load, one run each). Going under 140 would mean drawing the show in a window that is already
+  open. CPU not measured.
 
 ### Quick RAM check of a soap bubbles session (1.1.0, 2026-11-17, owner's PC in light use)
 

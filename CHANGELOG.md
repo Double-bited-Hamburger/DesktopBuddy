@@ -4,7 +4,7 @@ Every DesktopBuddy release, newest first. Downloads are on the
 [releases page](https://github.com/Double-bited-Hamburger/DesktopBuddy/releases). Updating always
 keeps your points, items and settings.
 
-## Unreleased — New Year update
+## 1.2.6 — New Year update (2026-12-16)
 
 - ⏳ **Countdown to midnight:** on New Year's Eve the duck counts down the last ten seconds in its
   speech bubble, then wishes you a happy new year. Not during a call, a fullscreen app or when

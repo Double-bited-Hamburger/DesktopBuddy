@@ -9,6 +9,11 @@
 export const COUNTDOWN_S = 10
 /** Started a little late (the PC woke up just after midnight): still cheer, for this long. */
 export const CHEER_GRACE_MS = 60_000
+/**
+ * "Happy New Year!" stays up this long, then the bubble closes and the fireworks go up: the two
+ * windows are never open together (1.2.6: together they took the app to ~180 MB).
+ */
+export const CHEER_MS = 3000
 /** Waiting for the night, main checks the clock at least this often (sleep can skew a timer). */
 export const NEW_YEAR_CHECK_MS = 60 * 60_000
 

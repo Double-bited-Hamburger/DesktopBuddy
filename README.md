@@ -282,6 +282,10 @@ fallen snow along the taskbar, rolls snowballs into little snowmen, sings public
 (words and all) and starts snowball fights with your cursor. Plus 7 Christmas items, hats that no
 longer cover the eye, and a laser dot you can always see.
 
+**1.2.6 — New Year update 🎆:** on New Year's Eve the duck counts down to midnight, cheers the
+new year in with fireworks and sings Auld Lang Syne. Fireworks are in the Play menu on 31 December
+and 1 January, and Home shows your year with the duck. Plus 4 New Year items.
+
 Every release: [CHANGELOG.md](CHANGELOG.md) · what's next and what still needs testing:
 [docs/ROADMAP.md](docs/ROADMAP.md).
 

@@ -245,7 +245,7 @@ the eye) and moved the `studio-headphones` cup up the head. Checked by eye at 5â
 and a dark background in a throwaway compositor over the source frames; not checked in the
 running app or mirrored on screen. Original: drawn for this project.
 
-## New Year items
+## New Year items added in 1.2.6
 
 Outline `#2a1f2d`; shared festive colors: gold `#fff3a8` / `#f2c230` / `#b8861b`, magenta
 `#ff8ac8` / `#e0408a` / `#9c2463`, teal and blue for small accents. Sparks are light, so they

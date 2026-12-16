@@ -495,7 +495,7 @@ language files.
 **Simulation** (same tool and profiles): casual 53 days (41–63), normal 33.5 (29–39), grinder 25
 (21–29): unchanged medians, still inside the 25–35 target.
 
-### New Year update (unreleased)
+### 1.2.6 (New Year)
 
 **4 new items** (144 in all), in boxes, eggs and on the shelf like the rest: `star-tiara` (hat,
 uncommon), `party-horn` (face, common), `streamers` (neck, common), `sparkler` (back,

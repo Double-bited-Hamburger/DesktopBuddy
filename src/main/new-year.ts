@@ -2,6 +2,7 @@ import type { Settings } from '../core/settings/settings'
 import type { CountdownStep } from '../core/toys/new-year'
 import {
   CHEER_GRACE_MS,
+  CHEER_MS,
   COUNTDOWN_S,
   countdownSteps,
   msUntilCountdown,
@@ -15,6 +16,8 @@ export interface NewYearDeps {
   readonly canCheer: () => boolean
   /** A line in the speech bubble over the duck. */
   readonly say: (text: string) => void
+  /** Closes the speech bubble. */
+  readonly hush: () => void
   /** "Happy New Year!" for the year starting. */
   readonly cheer: (year: number) => string
   /** The midnight fireworks; `after` runs when they are over. False when they can't now. */
@@ -84,8 +87,16 @@ export class NewYearService {
     this.stepTimers = []
     this.deps.say(this.deps.cheer(year))
     this.deps.log?.(`New Year: welcome, ${year}`)
-    this.deps.fireworks(() => {
-      if (this.deps.canCheer()) this.deps.sing()
-    })
+    // The cheer first, then the fireworks once its bubble is closed (one window at a time).
+    this.stepTimers = [
+      setTimeout(() => {
+        this.stepTimers = []
+        if (!this.deps.canCheer()) return
+        this.deps.hush()
+        this.deps.fireworks(() => {
+          if (this.deps.canCheer()) this.deps.sing()
+        })
+      }, CHEER_MS),
+    ]
   }
 }

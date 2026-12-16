@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { BUBBLE_MS } from '../../src/core/care/welcome'
 import { seeded } from '../../src/core/economy/quests'
 import { recapYear, yearRecap } from '../../src/core/economy/year-recap'
 import {
@@ -19,6 +20,7 @@ import {
   RISE_MS,
 } from '../../src/core/toys/fireworks'
 import {
+  CHEER_MS,
   COUNTDOWN_S,
   countdownSteps,
   isNewYearSeason,
@@ -67,6 +69,11 @@ describe('New Year countdown', () => {
     expect(steps[0]?.at).toBe(0)
     expect(steps.at(-1)?.at).toBe(3600)
     expect(countdownSteps(at(2027, 1, 1, 0, 0, 20))).toEqual([{ at: 0, n: 0 }])
+  })
+
+  it('lets the cheer be read, then closes it for the fireworks (one window at a time)', () => {
+    expect(CHEER_MS).toBeGreaterThanOrEqual(2000)
+    expect(CHEER_MS).toBeLessThan(BUBBLE_MS)
   })
 
   it('wishes the year that is starting', () => {

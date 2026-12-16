@@ -8,6 +8,8 @@ history: `git show v1.2.0:docs/ROADMAP.md`.
 
 - **Player feedback first:** issues from Windows and Linux players decide what comes next.
 - **Friends between two real PCs** (only tried against a local relay so far).
+- **Fireworks under the 140 MB budget:** draw the show in a window that is already open
+  (1.2.6 peaks at 164 MB for ~20 s).
 - **Walking under 3% CPU again** (last quick check: 3.13%), with fewer redraws while walking.
 - **One window for a pile of bread or seeds** instead of one per snack (asked to wait).
 - **Code-signing** for Windows, so SmartScreen stops asking (the owner's call: it costs money).
@@ -18,12 +20,13 @@ history: `git show v1.2.0:docs/ROADMAP.md`.
 Each release was tested with `npm run check`, the smoke check and a dev build on a throwaway data
 folder. These still need a person, a real mouse, ears or another machine:
 
-- **New Year update (unreleased):** tested by `npm run check` and a dev build with
+- **1.2.6 (New Year):** tested by `npm run check` and a dev build with
   `BUDDY_NEWYEAR=1` (countdown 15 s after start). Not yet: a real midnight on 31 December (the
   timer waiting all evening, a PC that slept through it); the fireworks and Auld Lang Syne by ear;
   the fireworks window on a second monitor, at other DPI scales, near the top of the screen and on
   Linux (click-through); the 4 new items at 3× on a real desktop; the recap card with a real
-  year of history and in Italian. Perf: the fireworks window was not measured.
+  year of history and in Italian. Perf: a quick RAM run peaks at 164 MB during the show, over the
+  140 MB budget (docs/ARCHITECTURE.md); CPU not measured.
 - **1.2.5 (Christmas):** seen in a dev build over CDP only (snow strip and trail, a snowman being
   built, a carol bubble, a laser pounce). Not yet: the laser dot following a real moving cursor;
   the snowball fight (only reachable from the native menus); clicking a snowman; the carols and

@@ -1403,6 +1403,7 @@ async function start(): Promise<void> {
       !bubble.asking &&
       !tracker.focusing,
     say: (text) => bubble.say(text, settings.names.duck, duck.window.getBounds(), settings.scale),
+    hush: () => bubble.close(),
     cheer: (year) => t('newYear.cheer', { year }),
     fireworks: (after) => show.start('midnight', after),
     sing: () => void songs.singThis(AULD_LANG_SYNE),
