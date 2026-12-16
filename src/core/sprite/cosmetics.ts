@@ -8,6 +8,8 @@ import type { BehaviorState } from '../behavior/machine'
  */
 export interface CosmeticContext {
   readonly state: BehaviorState
+  /** The duck frame being drawn (its pose), when known. */
+  readonly pose?: string
   /** A steady time base (ms), e.g. performance.now(). */
   readonly nowMs: number
   /** Standing, walking, or racing (run, zoom, turbo, laser chase, zoomies). */
@@ -38,6 +40,11 @@ export interface CosmeticOverlays {
 const SLEEPING: ReadonlySet<BehaviorState> = new Set(['sleep', 'crash'])
 /** Racing, the jetpack's flames come on. */
 const BLAZING: ReadonlySet<BehaviorState> = new Set(['zoom', 'turbo', 'zoomies', 'hop', 'laser'])
+/**
+ * Head down, beak to the floor (pecking, the bow): the beak points down at the stage's edge, so
+ * something held in it can't stick out. The party horn is taken out for these frames.
+ */
+export const BEAK_DOWN_POSES: ReadonlySet<string> = new Set(['peck', 'peck-fast', 'bow'])
 /** After a nap the wind-up key winds fast for this long. */
 export const WIND_UP_MS = 800
 
@@ -51,6 +58,9 @@ export function resolveCosmeticOverlays(ctx: CosmeticContext): CosmeticOverlays 
   // 1. The sleep mask slides down over the eyes for a nap, and sits up on the forehead otherwise.
   if (items.face === 'sleep-mask')
     out.face = SLEEPING.has(ctx.state) ? 'sleep-mask-down' : 'sleep-mask-up'
+  // New Year: the party horn comes out of the beak to peck or bow, and goes back in after.
+  if (items.face === 'party-horn' && ctx.pose !== undefined && BEAK_DOWN_POSES.has(ctx.pose))
+    out.face = 'party-horn-away'
   if (items.face === 'googly-eyes' && moving && step(nowMs, 150, 2) === 1)
     out.face = 'googly-eyes-wobble'
   // 2. The wind-up key turns while it walks, winds fast on waking, and rests when it does.

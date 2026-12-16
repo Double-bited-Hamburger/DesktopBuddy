@@ -103,6 +103,16 @@ describe('cosmetic synergies', () => {
     raining: false,
     sinceWakeMs: -1,
   }
+  it('takes the party horn out of the beak to peck or bow (New Year update)', () => {
+    const horn = (pose?: string) =>
+      resolveCosmeticOverlays({ ...base, state: 'idle', pose, items: { face: 'party-horn' } }).face
+    expect(horn('peck')).toBe('party-horn-away')
+    expect(horn('peck-fast')).toBe('party-horn-away')
+    expect(horn('bow')).toBe('party-horn-away')
+    expect(horn('idle')).toBeUndefined()
+    expect(horn()).toBeUndefined()
+  })
+
   it('slides the mask down to sleep, flutters the scarf in the rain, flames the jetpack', () => {
     expect(
       resolveCosmeticOverlays({ ...base, state: 'sleep', items: { face: 'sleep-mask' } }).face,

@@ -517,6 +517,7 @@ export function render(page: DuckPage): void {
       : -1
   const overlays = resolveCosmeticOverlays({
     state: machine.state,
+    pose,
     nowMs: now,
     moving:
       machine.state === 'walk' || machine.state === 'turn'

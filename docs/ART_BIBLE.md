@@ -255,7 +255,7 @@ desktop.
 | Sprite | Size | Frames | Notes |
 | --- | --- | --- | --- |
 | `hats/star-tiara` | 15×12 | `star-tiara` | `head 7 10`; a thin gold band hugging the crown, ends one row below the anchor; one star in the middle, two twinkles beside it |
-| `faces/party-horn` | 14×12 | `party-horn` | `face 0 2`; mouthpiece at the beak tip, a 2 px striped tube that turns down and curls back (a J), a teal/blue fringe on top; the curl ends at the stage edge (duck x 35), so on `bow`/`peck` it is cut off like other beak items |
+| `faces/party-horn` | 14×12 | `party-horn`, `party-horn-away` | `face 0 2`; mouthpiece at the beak tip, a 2 px striped tube that turns down and curls back (a J), a teal/blue fringe on top; the curl ends at the stage edge (duck x 35). On `peck`, `peck-fast` and `bow` the beak points down and the horn could not fit, so it is taken out (the empty `party-horn-away` frame, picked in core/sprite/cosmetics.ts); tests/tools/face-stage.test.ts keeps every face item on the stage |
 | `neck/streamers` | 16×11 | `streamers` | `neck 12 2`; one frame, no flutter; gold, magenta, teal, blue twists from the nape to the chest, curly tails down the back and off the chest |
 | `back/sparkler` | 27×23 | `sparkler` (empty), `sparkler-back` | `neck 26 15`, same convention as `candy-cane`; one frame (a flicker would need a cosmetic-synergy line in code) |
 
