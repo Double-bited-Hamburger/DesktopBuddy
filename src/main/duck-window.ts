@@ -412,6 +412,11 @@ export class DuckWindow {
     return this.floor
   }
 
+  /** Every display's work area, as last read (no display query). */
+  get displayAreas(): readonly Rect[] {
+    return this.areas
+  }
+
   /** The way it last walked (or is walking): the minis line up behind it in a parade. */
   get facing(): 1 | -1 {
     return this.walkDirection

@@ -2,6 +2,7 @@ import type { Rectangle, WebContents } from 'electron'
 import { BrowserWindow, screen } from 'electron'
 import { STAGE_SIZE } from '../core/stage'
 import { loadPage, webPreferences } from './pages'
+import { closeOnCrash } from './revive'
 
 /** The wooden plank next to the duck (DIP). The sign page lays itself out to match. */
 export const PLANK = { width: 300, height: 184 } as const
@@ -50,6 +51,7 @@ export class SignWindow {
       this.win = null
       this.onClosed()
     })
+    closeOnCrash(win, () => win.destroy()) // 'closed' answers "later"
     void loadPage(win, 'sign', String(scale))
     this.win = win
   }

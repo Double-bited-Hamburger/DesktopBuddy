@@ -4,6 +4,21 @@ Every DesktopBuddy release, newest first. Downloads are on the
 [releases page](https://github.com/Double-bited-Hamburger/DesktopBuddy/releases). Updating always
 keeps your points, items and settings.
 
+## 1.2.7 — Snow fix and less memory (2026-12-19)
+
+- ❄️ **Snow at the right height on every screen:** with two monitors the snow was one long strip at
+  the height of the taskbar the duck was on, so on the other screen it floated above the taskbar
+  (or was hidden below the edge). Now each screen has its own strip on its own taskbar, at its own
+  display scale. The laser dot and the snowmen follow the same rule.
+- 🪶 **Less memory with more windows open:** all the duck's windows now share one process instead of
+  one each. With snow on two screens that's about 110 MB instead of 141 MB; with two minis and the
+  points pill out too, 125 MB instead of 209 MB.
+- 🩹 **A crashed page no longer leaves a blank window:** the snow and a visiting friend come back by
+  themselves, and bubbles, the break sign, the notebook and games close cleanly. Fishing can start
+  again afterwards.
+- 🎆 **Lighter midnight show:** the New Year countdown uses one speech bubble instead of opening
+  eleven. The night now peaks at about 142 MB instead of 165.
+
 ## 1.2.6 — New Year update (2026-12-16)
 
 - ⏳ **Countdown to midnight:** on New Year's Eve the duck counts down the last ten seconds in its

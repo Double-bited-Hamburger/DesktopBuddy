@@ -3,6 +3,7 @@ import { BrowserWindow, screen } from 'electron'
 import { TYPING_EVERY_MS } from '../core/care/listen'
 import type { CareEvent } from '../shared/ipc'
 import { loadPage, webPreferences } from './pages'
+import { closeOnCrash } from './revive'
 
 /** The talk box (DIP): a little notebook page. The page lays itself out to match. */
 const SIZE = { width: 320, height: 260 } as const
@@ -82,6 +83,7 @@ export class TalkWindow {
       this.win = null
       this.tell('listened')
     })
+    closeOnCrash(win, () => win.destroy()) // 'closed' tells the duck
     void loadPage(win, 'talk', encodeURIComponent(name))
     this.win = win
     this.tell('listen')

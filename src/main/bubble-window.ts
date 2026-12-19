@@ -2,6 +2,7 @@ import type { Rectangle, WebContents } from 'electron'
 import { BrowserWindow, screen } from 'electron'
 import { BUBBLE_MS } from '../core/care/welcome'
 import { loadPage, webPreferences } from './pages'
+import { closeOnCrash } from './revive'
 
 /** The bubble window (DIP); the text wraps inside it. A question has room for its buttons. */
 const SIZE = { width: 240, height: 84 } as const
@@ -17,11 +18,14 @@ const HEAD_TOP_PX = 10
 /**
  * A speech bubble over the duck's head ("Welcome back, Ada!"). Created when the duck speaks and
  * closed after BUBBLE_MS, so it costs nothing the rest of the time. Click-through, never
- * focused, and only plain text reaches the page.
+ * focused, and only plain text reaches the page. Lines said one after another (the New Year
+ * countdown says eleven) change the open bubble instead of opening a window each.
  */
 export class BubbleWindow {
   private win: BrowserWindow | null = null
   private timer: ReturnType<typeof setTimeout> | undefined
+  /** The open bubble is loaded and has no buttons: the next line can go in the same window. */
+  private reusable = false
   /** An open question: called with the button picked, or undefined when it went unanswered. */
   private answer: ((choice: number | undefined) => void) | undefined
 
@@ -75,7 +79,6 @@ export class BubbleWindow {
     scale: number,
     choices: readonly string[],
   ): void {
-    this.close()
     const size = choices.length > 0 ? ASK_SIZE : SIZE
     const area = screen.getDisplayMatching(duck).workArea
     const headX = duck.x + duck.width / 2
@@ -83,6 +86,18 @@ export class BubbleWindow {
       Math.min(Math.max(headX - size.width / 2, area.x), area.x + area.width - size.width),
     )
     const y = Math.round(Math.max(area.y, duck.y + HEAD_TOP_PX * scale - size.height))
+    const buttons = choices.map((label) => label.slice(0, LABEL_MAX))
+    const hash = encodeURIComponent(
+      JSON.stringify({ text, name, tail: Math.round(headX - x), buttons }),
+    )
+    const open = this.win
+    if (this.reusable && buttons.length === 0 && open && !open.isDestroyed()) {
+      clearTimeout(this.timer)
+      open.setBounds({ x, y, ...size })
+      void loadPage(open, 'bubble', hash) // only the hash changes: the page stays and redraws
+      return
+    }
+    this.close()
     const win = new BrowserWindow({
       x,
       y,
@@ -104,13 +119,15 @@ export class BubbleWindow {
     })
     if (choices.length === 0) win.setIgnoreMouseEvents(true)
     win.once('ready-to-show', () => win.showInactive())
+    win.webContents.once('did-finish-load', () => {
+      if (this.win === win) this.reusable = buttons.length === 0
+    })
     win.on('closed', () => {
       if (this.win === win) this.win = null
     })
-    const buttons = choices.map((label) => label.slice(0, LABEL_MAX))
-    const hash = encodeURIComponent(
-      JSON.stringify({ text, name, tail: Math.round(headX - x), buttons }),
-    )
+    closeOnCrash(win, () => {
+      if (this.win === win) this.close() // an open question counts as unanswered
+    })
     void loadPage(win, 'bubble', hash)
     this.win = win
   }
@@ -118,6 +135,7 @@ export class BubbleWindow {
   close(): void {
     clearTimeout(this.timer)
     this.timer = undefined
+    this.reusable = false
     const unanswered = this.answer
     this.answer = undefined
     unanswered?.(undefined)

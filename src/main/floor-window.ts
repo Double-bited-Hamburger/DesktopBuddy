@@ -3,10 +3,11 @@ import { BrowserWindow } from 'electron'
 import type { FloorView } from '../shared/ipc'
 import { IPC } from '../shared/ipc'
 import { loadPage, webPreferences } from './pages'
+import { reviveOnCrash } from './revive'
 
 /**
- * The floor strip's window (1.2.5): as wide as the duck's screen, FLOOR_STRIP_PX logical px tall,
- * sitting on the taskbar. Transparent, never focused, click-through (except over a snowman, which
+ * A floor strip's window (1.2.5), one per screen: as wide as that screen, FLOOR_STRIP_PX logical px tall,
+ * sitting on its taskbar. Transparent, never focused, click-through (except over a snowman, which
  * the page reports). It only exists while there is something to draw: December's taskbar snow,
  * or the laser dot during a game. The last view is kept and re-sent when the page (re)loads.
  */
@@ -15,6 +16,8 @@ export class FloorWindow {
   private view: FloorView | undefined
   private ready = false
   private hidden = false
+  /** The page died with the cursor maybe over a snowman: clicks go through again. */
+  onCrash: () => void = () => undefined
 
   constructor(bounds: Rectangle, visible: boolean) {
     this.hidden = !visible
@@ -43,6 +46,12 @@ export class FloorWindow {
       this.ready = true
       if (this.view) win.webContents.send(IPC.floorView, this.view)
     })
+    win.webContents.on('render-process-gone', () => {
+      this.ready = false
+      this.takeClicks(false)
+      this.onCrash()
+    })
+    reviveOnCrash(win, 'floor') // it loads again and gets the last view (above)
     win.on('closed', () => {
       if (this.win === win) this.win = null
     })
@@ -56,11 +65,6 @@ export class FloorWindow {
 
   get alive(): boolean {
     return this.win !== null && !this.win.isDestroyed()
-  }
-
-  /** Moves the strip (another screen, a new scale). Always the full size, as for the duck. */
-  place(bounds: Rectangle): void {
-    if (this.win && !this.win.isDestroyed()) this.win.setBounds(bounds)
   }
 
   show(visible: boolean): void {
@@ -79,7 +83,7 @@ export class FloorWindow {
   }
 
   send(view: FloorView): void {
-    this.view = view
+    this.view = { ...view, burst: null } // a reload must not replay a snowman's burst
     const win = this.win
     if (this.ready && win && !win.isDestroyed()) win.webContents.send(IPC.floorView, view)
   }

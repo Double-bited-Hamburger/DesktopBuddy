@@ -8,9 +8,8 @@ history: `git show v1.2.0:docs/ROADMAP.md`.
 
 - **Player feedback first:** issues from Windows and Linux players decide what comes next.
 - **Friends between two real PCs** (only tried against a local relay so far).
-- **Fireworks under the 140 MB budget:** draw the show in a window that is already open
-  (1.2.6 peaks at 164 MB for ~20 s).
-- **Walking under 3% CPU again** (last quick check: 3.13%), with fewer redraws while walking.
+- **Walking under 3% CPU again** (last quick check: 3.13%; ~4% on snow), with fewer redraws while
+  walking. Idle with snow sits around 1%: measure it alone on a quiet PC.
 - **One window for a pile of bread or seeds** instead of one per snack (asked to wait).
 - **Code-signing** for Windows, so SmartScreen stops asking (the owner's call: it costs money).
 - **A README trailer** (a short GIF of the duck).
@@ -20,6 +19,16 @@ history: `git show v1.2.0:docs/ROADMAP.md`.
 Each release was tested with `npm run check`, the smoke check and a dev build on a throwaway data
 folder. These still need a person, a real mouse, ears or another machine:
 
+- **1.2.7 (snow on two screens):** seen on the owner's desk (a 100% monitor and a 150% laptop
+  screen, both taskbars at the bottom), with a test duck walking from one to the other. Not yet:
+  stacked screens, a taskbar that hides itself, plugging a monitor in or out while it snows, the
+  laser dot and a snowman click on the second screen with a real mouse, Linux.
+- **1.2.7 (one process for every page):** checked on Windows with built copies: all pages in
+  one process, and that process crashed on purpose with the panel and notebook, the fireworks, the
+  break sign, the fishing button and a snowball fight open (a visiting friend only in a unit test).
+  Not yet: updating an installed copy from 1.2.6, Linux beyond the CI start-up test, hours of real
+  use. Known cost: text being typed in the
+  notebook or the panel is lost if any page crashes.
 - **1.2.6 (New Year):** tested by `npm run check` and a dev build with
   `BUDDY_NEWYEAR=1` (countdown 15 s after start). Not yet: a real midnight on 31 December (the
   timer waiting all evening, a PC that slept through it); the fireworks and Auld Lang Syne by ear;
@@ -31,8 +40,7 @@ folder. These still need a person, a real mouse, ears or another machine:
   built, a carol bubble, a laser pounce). Not yet: the laser dot following a real moving cursor;
   the snowball fight (only reachable from the native menus); clicking a snowman; the carols and
   the cocoa by ear; the new items and redrawn hats at 3× on a real desktop; the two Settings
-  switches by hand; the snow strip on a second monitor, at other DPI scales and on Linux
-  (click-through). Perf: the snow strip is one more always-open window in December: ~20 MB (app
+  switches by hand; the snow strip on Linux (click-through). Perf: the snow strip is one more always-open window in December: ~20 MB (app
   117 MB, quick check); its CPU has not been measured.
 - **1.2.x:** the 35 new items and 15 new moments at 3× on a real desktop; every new sound by ear;
   fishing (and its catch button), the laser, keepy-uppy and the hover bubbles with a real mouse;

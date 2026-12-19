@@ -94,7 +94,7 @@ check('duck canvas has drawn pixels', state.opaque > 0, `${state.opaque} opaque 
 check(
   'window.buddy exposes exactly the known surfaces',
   state.api.join() ===
-    'bubble,duck,friend,getConfig,onPoints,panel,reel,sign,snack,soap,talk,visitor',
+    'bubble,duck,floor,friend,getConfig,onPoints,panel,reel,sign,snack,snowball,soap,talk,visitor',
   state.api.join(),
 )
 check(

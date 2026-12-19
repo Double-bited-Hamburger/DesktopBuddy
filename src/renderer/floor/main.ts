@@ -26,6 +26,13 @@ async function main(): Promise<void> {
   const canvas = document.getElementById('floor') as HTMLCanvasElement
   const ctx = canvas.getContext('2d')
   if (!ctx) throw new Error('2D canvas is unavailable')
+  // Listen before loading anything: main sends the first view as soon as the page has loaded, and
+  // on a screen without the duck the next one may be a minute away.
+  let early: FloorView | undefined
+  let show = (next: FloorView) => {
+    early = next
+  }
+  window.buddy.floor.onView((next) => show(next))
   const [dotFrames, snowmanFrames, burstFrames] = await Promise.all([
     frames('toys', 'laser-dot'),
     frames('toys', 'snowman'),
@@ -103,7 +110,7 @@ async function main(): Promise<void> {
     burstTimer = burst ? setTimeout(nextBurst, BURST_STEP_MS) : undefined
   }
 
-  window.buddy.floor.onView((next) => {
+  show = (next) => {
     view = next
     if (next.burst !== null && burstFrames.length > 0) {
       clearTimeout(burstTimer)
@@ -112,7 +119,7 @@ async function main(): Promise<void> {
     }
     if (view.snowmen.length === 0) setOver(false)
     draw()
-  })
+  }
 
   /** The snowman under a window point, by its box. */
   const snowmanAt = (clientX: number, clientY: number): number => {
@@ -145,7 +152,8 @@ async function main(): Promise<void> {
     if (index >= 0) window.buddy.floor.pop(index)
   })
   window.addEventListener('resize', draw)
-  draw()
+  if (early) show(early)
+  else draw()
 }
 
 main().catch((error) => console.error('Floor failed to start', error))

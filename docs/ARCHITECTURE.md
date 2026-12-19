@@ -443,6 +443,39 @@ Production build (`electron-vite preview`), `BUDDY_SNOW=1`, a throwaway data fol
   a snowman waves/bursts), and nothing while the duck sits still. CPU: not measured (no perf run).
 - The snowball fight opens one more ~11×11-stage window for its 20 s, moved at 30 fps; carols use
   the duck page's chip player and close the AudioContext after. Neither was measured.
+- **One strip per screen (1.2.7, 2026-12-19):** the snow used to be one window across every
+  joined screen at the height of the duck's taskbar, wrong on any screen with another taskbar
+  height or DPI. Now `FloorService` keeps one window per screen the duck can walk to
+  (`floorStrips` in core/floor.ts). Quick RAM check on the owner's two screens (built app,
+  `BUDDY_SNOW=1`, throwaway folders, test copies side by side, 15–60 s after start): no snow
+  95 MB, **two strips 144–155 MB**, over the 120 MB budget with a process per page; hence the next
+  point.
+- **One renderer process for every page (1.2.7, 2026-12-19):** main appends Chromium's
+  `process-per-site` switch. (`renderer-process-limit` only works on the real command line: Chromium
+  reads it before the main script runs.) The pages stay sandboxed and context-isolated; they are all
+  our own local files. Since one crash now takes every page, each window reloads (`reviveOnCrash`) or
+  closes (`closeOnCrash`, main/revive.ts), and main ends any running game when the duck page comes
+  back. `BUDDY_MANY_PROCESSES=1` (dev) goes back to a process per page. Built app, owner's two
+  screens, scale 2, test copies side by side, one run each unless noted:
+
+  | | One process | One per page |
+  | --- | ---: | ---: |
+  | Two snow strips, 30 s after start | **110 MB** | 141 MB |
+  | + two minis and the points pill | **125 MB** | 209 MB |
+  | Two strips, panel open | 133 MB | 188 MB |
+  | Two strips, 10 s after closing the panel | 132 MB | 151 MB |
+  | No snow, duck alone | 105 MB | 109 MB |
+  | No snow, 10 s after closing the panel | **114 MB** | 101 MB |
+  | CPU walking on snow | 4.09% | 6.18% |
+  | CPU idle with snow (2 runs, 45 s warm-up) | 0.97 / 1.22% | 0.92 / 0.78% |
+
+  Closing the panel leaves ~10–16 MB in the shared process until its next garbage collection; it
+  doesn't pile up (86 MB after 13 opens fell to 47 MB within seconds). The CPU figures had four
+  copies running at once, so read them as a comparison only; walking on snow is over the 3% budget
+  either way. The midnight show peaked at
+  160–167 MB with two strips, because the countdown opened a new bubble window every second (pages:
+  37 → 66 MB before the first rocket). The bubble now keeps its window from one line to the next:
+  **142 MB for a moment** as the show opens, ~126 MB during it.
 - **1.2.6 (New Year): fireworks.** A show opens one more click-through window
   (72×56 stage px, 216×168 at 3×) for ~12 s from the Play menu or ~20 s at midnight, redrawn at
   12 fps (FIREWORKS_STEP_MS) from a seeded plan, then destroyed; nothing of it exists between

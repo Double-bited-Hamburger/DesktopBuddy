@@ -6,15 +6,15 @@ points when you pet and play with it or finish quests, and spends them in a stor
 focus tracking (Today/Stats), Settings with chip sounds, and a Windows installer. Friends comes
 last. It must stay **cheap on CPU and RAM**.
 
-Repo: <https://github.com/Double-bited-Hamburger/DesktopBuddy> (branch `main`). Version **1.2.6** (New Year update, released 2026-12-16: midnight countdown, fireworks, Auld Lang Syne, year recap on Home, 4 New Year items; 1.2.5 Christmas update, released 2026-12-03: hot chocolate, taskbar snow with a trail, snowmen, carols, snowball fight, visible laser dot, hats off the eye, 7 Christmas items; 1.2.1 bug fixes, released 2026-12-01: fishing fix + catch button, panel styling, safer quit; 1.2.0 "Cozy & Playful", released 2026-11-20: 35 items, a back slot, fishing, laser, keepy-uppy, Quack Jam, note, outfit presets, care nudges; 1.1.1 released 2026-11-19: the flower is bigger, announced, and stays until clicked; 1.1.0 released 2026-11-17: 27 new items, tricks, flowers, soap bubbles; 1.0.1 Linux startup fix and 1.0.0 released 2026-11-12).
+Repo: <https://github.com/Double-bited-Hamburger/DesktopBuddy> (branch `main`). Version **1.2.7** (snow at the right height on every screen, one renderer process for all pages, released 2026-12-19; 1.2.6 New Year update, released 2026-12-16: midnight countdown, fireworks, Auld Lang Syne, year recap on Home, 4 New Year items; 1.2.5 Christmas update, released 2026-12-03: hot chocolate, taskbar snow with a trail, snowmen, carols, snowball fight, visible laser dot, hats off the eye, 7 Christmas items; 1.2.1 bug fixes, released 2026-12-01: fishing fix + catch button, panel styling, safer quit; 1.2.0 "Cozy & Playful", released 2026-11-20: 35 items, a back slot, fishing, laser, keepy-uppy, Quack Jam, note, outfit presets, care nudges; 1.1.1 released 2026-11-19: the flower is bigger, announced, and stays until clicked; 1.1.0 released 2026-11-17: 27 new items, tricks, flowers, soap bubbles; 1.0.1 Linux startup fix and 1.0.0 released 2026-11-12).
 
 **Non-goals:** no paywalls or locked "wishlist" features, no real-money anything, no telemetry, no
 network unless the user asks (Check for updates, the opt-in daily check, or later Friends), no dark
 patterns (pressure timers, hidden odds).
 
-## Where things stand (2026-12-16)
+## Where things stand (2026-12-19)
 
-Released: 0.2.0 → 1.2.6 (latest, 2026-12-16). Every release, in plain words, is in
+Released: 0.2.0 → 1.2.7 (latest, 2026-12-19). Every release, in plain words, is in
 [CHANGELOG.md](CHANGELOG.md); what's next and what **no human has verified yet** is in
 [docs/ROADMAP.md](docs/ROADMAP.md). The old phase-by-phase build log is in git history
 (`git show v1.2.0:docs/ROADMAP.md`). We don't plan in "phases" any more: work is described by
@@ -29,6 +29,7 @@ version.
 | 1.2.1 | Fishing fix (a press no longer stops it) + "Catch this mf!" button, Play/Bag styling, quit hardening for issue #5 | ✅ 2026-12-01 |
 | 1.2.5 | Christmas update: December hot chocolate, taskbar snow strip (own window, Settings switch) with a trail, snowmen, public-domain carols, snowball fight, laser dot always shown, hats off the eye, 7 items + Christmas Eve set | ✅ 2026-12-03 |
 | 1.2.6 | New Year update: midnight countdown in the bubble, fireworks (own on-demand window, Play menu 31 Dec–1 Jan), Auld Lang Syne, "your year with the duck" card on Home (26 Dec–7 Jan), 4 items + New Year's Eve set, Settings switch | ✅ 2026-12-16 |
+| 1.2.7 | Snow: one strip per screen (height, DPI); every page in one renderer process (`process-per-site`, main/index.ts) so every window must revive or close on a crash (main/revive.ts); the bubble reuses its window | ✅ 2026-12-19 |
 
 New fun features are cosmetic and kind: no penalties, the duck never gets sick or dies, care
 features can be switched off and never lock the PC or interrupt fullscreen apps and calls.
@@ -165,6 +166,8 @@ electron-builder.yml   installer config (per-user NSIS, koffi unpacked from asar
 - **Changing the duck size** resizes the window around the duck's middle and takes away a snack
   that's out (`DuckWindow.setScale`, `SnackWindow.setScale`); the canvas stretches, the page only
   updates its hit-test scale.
+- **Chromium switches from `app.commandLine`:** `renderer-process-limit` is read before our main script
+  runs, so it silently does nothing there; `process-per-site` works. Check `getOSProcessId()`.
 - **koffi in a packaged build** must be unpacked from asar (`asarUnpack` in electron-builder.yml).
 - **PowerShell `Get-Content`/`Set-Content` corrupt UTF-8** (BOM + mojibake on é, →, emoji). Edit
   files with the Edit/Write tools or Node, never Set-Content.

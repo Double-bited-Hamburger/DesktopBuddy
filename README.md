@@ -286,6 +286,9 @@ longer cover the eye, and a laser dot you can always see.
 new year in with fireworks and sings Auld Lang Syne. Fireworks are in the Play menu on 31 December
 and 1 January, and Home shows your year with the duck. Plus 4 New Year items.
 
+**1.2.7:** the taskbar snow sits at the right height on every screen, and the duck needs less
+memory, most of all with minis out or two monitors.
+
 Every release: [CHANGELOG.md](CHANGELOG.md) · what's next and what still needs testing:
 [docs/ROADMAP.md](docs/ROADMAP.md).
 

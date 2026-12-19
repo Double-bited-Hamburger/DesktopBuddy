@@ -4,6 +4,7 @@ import { STAGE_SIZE } from '../core/stage'
 import type { FriendView, VisitorView } from '../shared/ipc'
 import { IPC } from '../shared/ipc'
 import { loadPage, webPreferences } from './pages'
+import { reviveOnCrash } from './revive'
 
 /** Room above the duck for the name tag and a one-line bubble (DIP). */
 const TOP_PX = 64
@@ -108,6 +109,9 @@ export class VisitorWindow {
     })
     this.window = window
     this.ready = false
+    reviveOnCrash(window, 'visitor', () => {
+      if (this.window === window) this.send()
+    })
     loadPage(window, 'visitor')
       .then(() => {
         if (this.window !== window) return

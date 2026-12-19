@@ -1,4 +1,4 @@
-// The duck's speech bubble (see src/main/bubble-window.ts): drawn once from the URL hash, no
+// The duck's speech bubble (see src/main/bubble-window.ts): drawn from the URL hash, no
 // timers. Main closes the window when its time is up. Text only: never parsed as HTML. A question
 // has buttons ("OK", "Download"…); pressing one tells main which, by its index only.
 interface BubbleHash {
@@ -25,28 +25,36 @@ function readHash(): BubbleHash | undefined {
   }
 }
 
-const said = readHash()
-if (said) {
+function show(said: BubbleHash): void {
   const text = document.getElementById('text')
   if (text) text.textContent = said.text
   const name = document.getElementById('name')
-  if (name && said.name) {
+  if (name) {
     name.textContent = said.name
-    name.hidden = false
+    name.hidden = !said.name
   }
   const row = document.getElementById('buttons')
-  if (row && said.buttons.length > 0) {
-    said.buttons.forEach((label, i) => {
+  if (row) {
+    const buttons = said.buttons.map((label, i) => {
       const button = document.createElement('button')
       button.type = 'button'
       button.textContent = label
       if (i === 0) button.className = 'primary'
       button.addEventListener('click', () => window.buddy.bubble.answer(i))
-      row.append(button)
+      return button
     })
-    row.hidden = false
+    row.replaceChildren(...buttons)
+    row.hidden = buttons.length === 0
   }
   const tail = document.getElementById('tail')
   if (tail) tail.style.left = `${Math.max(4, Math.min(window.innerWidth - 16, said.tail - 6))}px`
   document.querySelector('main')?.removeAttribute('hidden')
 }
+
+const update = () => {
+  const said = readHash()
+  if (said) show(said)
+}
+// The duck says the next line in the same bubble: main changes the hash only.
+window.addEventListener('hashchange', update)
+update()

@@ -12,6 +12,40 @@ function overlapsVertically(a: Rect, b: Rect): boolean {
 }
 
 /**
+ * The work areas the duck can walk over from `centerX`, left to right: the one under it (when
+ * displays are stacked, the one whose floor is nearest `nearY`) and every one joined edge to edge.
+ */
+function joinedAreas(
+  areas: readonly Rect[],
+  centerX: number,
+  scale: number,
+  nearY: number,
+): { readonly home: Rect; readonly chain: readonly Rect[] } | undefined {
+  const under = areas.filter((a) => centerX >= a.x && centerX < a.x + a.width)
+  const distance = (a: Rect) => Math.abs(floorBounds(a, scale).y - nearY)
+  const home = under.reduce<Rect | undefined>(
+    (best, a) => (best === undefined || distance(a) < distance(best) ? a : best),
+    undefined,
+  )
+  if (!home) return undefined
+
+  const chain = [home]
+  for (let left = home; ; ) {
+    const next = areas.find((a) => a.x + a.width === left.x && overlapsVertically(a, left))
+    if (!next) break
+    chain.unshift(next)
+    left = next
+  }
+  for (let right = home; ; ) {
+    const next = areas.find((a) => a.x === right.x + right.width && overlapsVertically(a, right))
+    if (!next) break
+    chain.push(next)
+    right = next
+  }
+  return { home, chain }
+}
+
+/**
  * The floor under a duck whose middle is at `centerX`, given every display's work area.
  * `y` is the floor of the work area under the duck (when displays are stacked, the one whose floor
  * is nearest `nearY`). The walkable x range spans every work area joined edge to edge with it, so
@@ -24,31 +58,57 @@ export function floorAt(
   scale: number,
   nearY: number,
 ): FloorBounds | undefined {
-  const under = areas.filter((a) => centerX >= a.x && centerX < a.x + a.width)
-  const distance = (a: Rect) => Math.abs(floorBounds(a, scale).y - nearY)
-  const home = under.reduce<Rect | undefined>(
-    (best, a) => (best === undefined || distance(a) < distance(best) ? a : best),
-    undefined,
-  )
-  if (!home) return undefined
-
-  let left = home
-  let right = home
-  for (;;) {
-    const next = areas.find((a) => a.x + a.width === left.x && overlapsVertically(a, left))
-    if (!next) break
-    left = next
-  }
-  for (;;) {
-    const next = areas.find((a) => a.x === right.x + right.width && overlapsVertically(a, right))
-    if (!next) break
-    right = next
-  }
+  const joined = joinedAreas(areas, centerX, scale, nearY)
+  if (!joined) return undefined
+  const { home, chain } = joined
   return {
-    minX: floorBounds(left, scale).minX,
-    maxX: floorBounds(right, scale).maxX,
+    minX: floorBounds(chain[0] ?? home, scale).minX,
+    maxX: floorBounds(chain.at(-1) ?? home, scale).maxX,
     y: floorBounds(home, scale).y,
   }
+}
+
+/** A strip of floor on one display, sitting on its taskbar (the snow, the laser dot). */
+export interface FloorStrip extends Rect {
+  /** The same display at the same size and duck scale has the same key. */
+  readonly key: string
+  /** Width in whole logical px. */
+  readonly columns: number
+  /** Where the display ends (up to one logical px past the strip's last column). */
+  readonly right: number
+}
+
+/**
+ * One strip per display the duck can walk over from `centerX`, left to right, `rows` logical px
+ * tall. Never one strip across displays: each has its own taskbar height, and its own DPI.
+ */
+export function floorStrips(
+  areas: readonly Rect[],
+  centerX: number,
+  scale: number,
+  nearY: number,
+  rows: number,
+): FloorStrip[] {
+  const chain = joinedAreas(areas, centerX, scale, nearY)?.chain ?? []
+  return chain.map((a) => {
+    const columns = Math.floor(a.width / scale)
+    const height = rows * scale
+    const bottom = a.y + a.height
+    return {
+      key: `${a.x},${bottom},${columns},${scale}`,
+      x: a.x,
+      y: bottom - height,
+      width: columns * scale,
+      height,
+      columns,
+      right: a.x + a.width,
+    }
+  })
+}
+
+/** The strip whose display is at screen x `x`. */
+export function stripUnder(strips: readonly FloorStrip[], x: number): FloorStrip | undefined {
+  return strips.find((s) => x >= s.x && x < s.right)
 }
 
 /**

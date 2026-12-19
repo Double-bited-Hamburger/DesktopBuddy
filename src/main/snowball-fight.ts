@@ -17,6 +17,7 @@ import type { PlayEvent } from '../shared/ipc'
 import { IPC } from '../shared/ipc'
 import type { DuckWindow } from './duck-window'
 import { loadPage, webPreferences } from './pages'
+import { closeOnCrash } from './revive'
 
 const FRAME_MS = 1000 / 30
 /** The beak, in stage px from the duck window's top-left (facing right). */
@@ -112,6 +113,7 @@ export class SnowballFight {
     ball.on('closed', () => {
       if (this.ball === ball) this.stop()
     })
+    closeOnCrash(ball, () => ball.destroy()) // 'closed' ends the fight
     void loadPage(ball, 'snowball')
     this.ball = ball
   }

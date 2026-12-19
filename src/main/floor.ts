@@ -1,7 +1,8 @@
-import type { Rectangle, WebContents } from 'electron'
+import type { WebContents } from 'electron'
 import { isDecember } from '../core/care/day'
+import type { FloorStrip } from '../core/floor'
+import { floorStrips, stripUnder } from '../core/floor'
 import type { Settings } from '../core/settings/settings'
-import { DUCK_FRAME_SIZE, DUCK_ORIGIN, FLOOR_INSET, STAGE_SIZE } from '../core/stage'
 import { FLOOR_STRIP_PX, JUMP_PX, Snowfield } from '../core/toys/snowfield'
 import type { Snowman } from '../core/toys/snowman'
 import {
@@ -37,58 +38,63 @@ export interface FloorDeps {
   readonly rollSoon?: boolean
 }
 
-interface Strip {
+/** A spot on one of the strips (logical px from its left). */
+interface Spot {
   readonly key: string
-  /** Window bounds (screen px), a whole number of logical columns wide. */
-  readonly bounds: Rectangle
-  readonly scale: number
-  readonly columns: number
+  readonly column: number
 }
 
 interface Roll {
   distance: number
   readonly since: number
   last: number
-  size: number
+  size: 1 | 2 | 3 | 4
 }
 
 /**
- * The floor strip on the taskbar (1.2.5): December's fallen snow with the duck's trail in it, the
- * snowmen it builds there, and the laser dot during a laser game. Main owns all of it; the strip
- * window only draws what it is sent, and only exists while there is something to draw. Nothing
- * runs on a timer: the snow changes when the duck moves (DuckWindow.onPlaced), and a change is
- * sent to the page at most every SEND_MS.
+ * The floor strips on the taskbars (1.2.5): December's fallen snow with the duck's trail in it, the
+ * snowmen it builds there, and the laser dot during a laser game. One strip per screen the duck can
+ * walk over: taskbars sit at different heights, and screens can have different DPI. Main owns all
+ * of it; a strip window only draws what it is sent, and only exists while it has something to
+ * draw. Nothing runs on a timer: the snow changes when the duck moves (DuckWindow.onPlaced), and a
+ * change is sent to the page at most every SEND_MS.
  */
 export class FloorService {
   private readonly deps: FloorDeps
   private readonly rng: Rng
-  private win: FloorWindow | undefined
-  private strip: Strip | undefined
+  private readonly wins = new Map<string, FloorWindow>()
+  private strips: readonly FloorStrip[] = []
   private readonly fields = new Map<string, Snowfield>()
   private readonly snowmenOn = new Map<string, Snowman[]>()
   private snowOn = false
   private checkedAt = 0
-  private dot: number | null = null
-  private burst: number | null = null
-  private duckColumn: number | undefined
+  private dot: Spot | undefined
+  private duckAt: Spot | undefined
   private roll: Roll | undefined
   private nextRoll: number
   private sendTimer: ReturnType<typeof setTimeout> | undefined
-  private hovered = false
+  /** The strips that changed since the last send. */
+  private readonly dirty = new Set<string>()
+  /** The strip whose snowman is under the cursor. */
+  private hovered: string | undefined
 
   constructor(deps: FloorDeps) {
     this.deps = deps
     this.rng = deps.rng ?? Math.random
     this.nextRoll = deps.rollSoon ? Date.now() : nextRollAt(Date.now(), this.rng, true)
     deps.duck.onPlaced = () => this.placed()
-    deps.duck.window.on('show', () => this.win?.show(true))
-    deps.duck.window.on('hide', () => this.win?.show(false))
+    deps.duck.window.on('show', () => this.showAll(true))
+    deps.duck.window.on('hide', () => this.showAll(false))
     this.sync()
   }
 
-  /** The strip's page (only it may hover and pop). */
-  owns(sender: WebContents): boolean {
-    return this.win?.contents === sender
+  /** The strip whose page this is (only a strip's page may hover and pop). */
+  private stripOf(sender: WebContents): FloorStrip | undefined {
+    return this.strips.find((s) => this.wins.get(s.key)?.contents === sender)
+  }
+
+  private showAll(visible: boolean): void {
+    for (const win of this.wins.values()) win.show(visible)
   }
 
   /** Settings changed (or the month did): the strip comes or goes. */
@@ -102,77 +108,99 @@ export class FloorService {
 
   /** The laser dot at screen x, or none (the game is off, or the duck is on the dot). */
   setLaserDot(screenX: number | undefined): void {
-    const strip = this.stripNow()
+    const strip = screenX === undefined ? undefined : stripUnder(this.stripsNow(), screenX)
     const next =
-      screenX === undefined || !strip ? null : Math.round((screenX - strip.bounds.x) / strip.scale)
-    if (next === this.dot) return
+      screenX === undefined || !strip
+        ? undefined
+        : { key: strip.key, column: Math.round((screenX - strip.x) / this.deps.duck.pixelScale) }
+    const was = this.dot
+    if (next?.key === was?.key && next?.column === was?.column) return
     this.dot = next
-    this.refresh()
-    this.sendNow()
+    if (next?.key !== was?.key) this.refresh()
+    else if (strip) this.send(strip)
   }
 
   hover(sender: WebContents, over: unknown): void {
-    if (!this.owns(sender) || typeof over !== 'boolean' || over === this.hovered) return
-    this.hovered = over
-    this.win?.takeClicks(over)
+    const key = this.stripOf(sender)?.key
+    if (key === undefined || typeof over !== 'boolean') return
+    if (over === (this.hovered === key)) return
+    if (this.hovered !== undefined) this.wins.get(this.hovered)?.takeClicks(false)
+    this.hovered = over ? key : undefined
+    if (over) this.wins.get(key)?.takeClicks(true)
   }
 
   /** A snowman was clicked: it bursts into a puff of snow. */
   pop(sender: WebContents, index: unknown): void {
-    if (!this.owns(sender) || !Number.isInteger(index) || !this.strip) return
-    const men = this.snowmenOn.get(this.strip.key) ?? []
+    const strip = this.stripOf(sender)
+    if (!strip || !Number.isInteger(index)) return
+    const men = this.snowmenOn.get(strip.key) ?? []
     const man = men[index as number]
     if (!man) return
     this.snowmenOn.set(
-      this.strip.key,
+      strip.key,
       men.filter((m) => m !== man),
     )
-    this.burst = man.x
-    this.hovered = false
-    this.win?.takeClicks(false)
-    this.sendNow()
-    this.burst = null
+    this.hovered = undefined
+    this.wins.get(strip.key)?.takeClicks(false)
+    this.send(strip, man.x)
+  }
+
+  /** The duck page was reloaded after a crash: it hears about the snowball it is pushing again. */
+  duckBack(): void {
+    if (this.roll) this.deps.sendDuck({ kind: 'snowball', size: this.roll.size })
   }
 
   close(): void {
     clearTimeout(this.sendTimer)
-    this.win?.close()
-    this.win = undefined
+    this.sendTimer = undefined
+    this.dirty.clear()
+    for (const key of [...this.wins.keys()]) this.closeStrip(key)
   }
 
-  /** The strip under the duck now, from its cached floor (no display queries). */
-  private stripNow(): Strip | undefined {
+  private closeStrip(key: string): void {
+    this.wins.get(key)?.close()
+    this.wins.delete(key)
+    if (this.hovered === key) this.hovered = undefined
+  }
+
+  /** The strips the duck can walk over now, from its last-read displays (no display queries). */
+  private stripsNow(): readonly FloorStrip[] {
     const { duck } = this.deps
-    const scale = duck.pixelScale
-    const floor = duck.floorNow
-    const left = floor.minX + DUCK_ORIGIN.x * scale
-    const right = floor.maxX + (DUCK_ORIGIN.x + DUCK_FRAME_SIZE) * scale
-    const bottom = floor.y + (STAGE_SIZE - FLOOR_INSET) * scale
-    const columns = Math.floor((right - left) / scale)
-    if (columns <= 0) return undefined
-    const height = FLOOR_STRIP_PX * scale
-    const bounds = { x: left, y: bottom - height, width: columns * scale, height }
-    return { key: `${left},${bottom},${columns},${scale}`, bounds, scale, columns }
+    const strips = floorStrips(
+      duck.displayAreas,
+      duck.middleX,
+      duck.pixelScale,
+      duck.floorNow.y,
+      FLOOR_STRIP_PX,
+    )
+    // Off every display for a moment (a throw over the edge): the floor stays what it was.
+    return strips.length > 0 ? strips : this.strips
   }
 
-  /** Opens, moves or closes the strip for what there is to draw. */
+  /** Opens and closes the strips for what there is to draw, and draws them all. */
   private refresh(): void {
-    const strip = this.stripNow()
-    const needed = strip !== undefined && (this.snowOn || this.dot !== null)
-    if (!needed || !strip) {
-      if (this.win) this.close()
-      this.strip = strip
-      return
+    this.strips = this.stripsNow()
+    const needed = new Set(
+      this.strips.filter((s) => this.snowOn || this.dot?.key === s.key).map((s) => s.key),
+    )
+    for (const key of [...this.wins.keys()]) if (!needed.has(key)) this.closeStrip(key)
+    for (const strip of this.strips) {
+      if (!needed.has(strip.key)) continue
+      if (!this.wins.get(strip.key)?.alive) {
+        const { x, y, width, height } = strip
+        const visible = this.deps.duck.window.isVisible()
+        const win = new FloorWindow({ x, y, width, height }, visible)
+        win.onCrash = () => {
+          if (this.hovered === strip.key) this.hovered = undefined
+        }
+        this.wins.set(strip.key, win)
+        if (this.hovered === strip.key) this.hovered = undefined
+      }
+      this.send(strip)
     }
-    if (!this.win?.alive) {
-      this.win = new FloorWindow(strip.bounds, this.deps.duck.window.isVisible())
-      this.hovered = false
-    } else if (this.strip?.key !== strip.key) this.win.place(strip.bounds)
-    this.strip = strip
-    this.sendNow()
   }
 
-  private field(strip: Strip): Snowfield {
+  private field(strip: FloorStrip): Snowfield {
     let field = this.fields.get(strip.key)
     if (!field) {
       field = new Snowfield(strip.columns, this.rng, Date.now())
@@ -187,30 +215,38 @@ export class FloorService {
     if (now - this.checkedAt > RECHECK_MS) this.sync()
     if (!this.snowOn) return
     const { duck } = this.deps
-    const strip = this.stripNow()
-    if (!strip) return
-    if (strip.key !== this.strip?.key) {
-      this.duckColumn = undefined
-      this.refresh()
-    }
-    const field = this.field(strip)
-    if (!duck.standing) {
-      field.lift()
-      this.duckColumn = undefined
-      return
-    }
-    const column = Math.round((duck.middleX - strip.bounds.x) / strip.scale)
-    const before = this.duckColumn
-    let changed = field.tread(column, now)
+    const strips = this.stripsNow()
+    if (strips.map((s) => s.key).join() !== this.strips.map((s) => s.key).join()) this.refresh()
+    const strip = stripUnder(this.strips, duck.middleX)
+    if (this.duckAt && (!strip || !duck.standing || strip.key !== this.duckAt.key)) this.leave()
+    if (!strip || !duck.standing) return
+    const column = Math.round((duck.middleX - strip.x) / duck.pixelScale)
+    const before = this.duckAt?.column
+    let changed = this.field(strip).tread(column, now)
     const men = this.snowmenOn.get(strip.key) ?? []
     if (men.some((man) => waves(man, before) !== waves(man, column))) changed = true
-    this.duckColumn = column
+    this.duckAt = { key: strip.key, column }
     if (this.rolling(strip, column, before, now)) changed = true
-    if (changed) this.sendSoon()
+    if (changed) this.sendSoon(strip.key)
+  }
+
+  /** The duck left its strip (picked up, in the air, on the next screen): the trail ends there. */
+  private leave(): void {
+    const at = this.duckAt
+    this.duckAt = undefined
+    if (!at) return
+    this.fields.get(at.key)?.lift()
+    // A snowman it was next to stops waving.
+    if (this.snowmenOn.get(at.key)?.some((man) => waves(man, at.column))) this.sendSoon(at.key)
   }
 
   /** The snowball: maybe start one, grow it, build the snowman. True when the strip changed. */
-  private rolling(strip: Strip, column: number, before: number | undefined, now: number): boolean {
+  private rolling(
+    strip: FloorStrip,
+    column: number,
+    before: number | undefined,
+    now: number,
+  ): boolean {
     const { duck } = this.deps
     if (!this.roll) {
       if (now < this.nextRoll || !duck.walking || this.deps.quiet()) return false
@@ -243,31 +279,33 @@ export class FloorService {
     this.nextRoll = nextRollAt(Date.now(), this.rng, !built)
   }
 
-  private sendSoon(): void {
+  private sendSoon(key: string): void {
+    this.dirty.add(key)
     if (this.sendTimer) return
     this.sendTimer = setTimeout(() => {
       this.sendTimer = undefined
-      this.sendNow()
+      for (const strip of this.strips) if (this.dirty.has(strip.key)) this.send(strip)
+      this.dirty.clear()
     }, SEND_MS)
   }
 
-  private sendNow(): void {
-    const strip = this.strip
-    if (!this.win || !strip) return
+  /** Draws one strip as it is now (`burst`: a snowman just knocked over there). */
+  private send(strip: FloorStrip, burst: number | null = null): void {
+    const win = this.wins.get(strip.key)
+    if (!win) return
     const now = Date.now()
     const men = meltSnowmen(this.snowmenOn.get(strip.key) ?? [], now)
     this.snowmenOn.set(strip.key, men)
     const field = this.snowOn ? this.field(strip) : undefined
     field?.settle(now)
+    const duckColumn = this.duckAt?.key === strip.key ? this.duckAt.column : undefined
     const view: FloorView = {
-      scale: strip.scale,
+      scale: this.deps.duck.pixelScale,
       snow: field ? Array.from(field.heights()) : [],
-      dot: this.dot,
-      snowmen: this.snowOn
-        ? men.map((man) => ({ x: man.x, wave: waves(man, this.duckColumn) }))
-        : [],
-      burst: this.burst,
+      dot: this.dot?.key === strip.key ? this.dot.column : null,
+      snowmen: this.snowOn ? men.map((man) => ({ x: man.x, wave: waves(man, duckColumn) })) : [],
+      burst,
     }
-    this.win.send(view)
+    win.send(view)
   }
 }

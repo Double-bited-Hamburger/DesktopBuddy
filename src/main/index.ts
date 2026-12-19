@@ -663,6 +663,14 @@ async function start(): Promise<void> {
   // The duck page came back after a crash (main/revive.ts): it re-read its config; tell it the rest.
   duck.onPageBack = () => {
     duckSleeping(false) // a fresh page starts awake
+    // Games were half on the page that died (and their windows went with it): end them, or main
+    // would think they still run and never start them again.
+    soap.end()
+    play?.stopToys()
+    play?.setJam(false)
+    snowballs?.stop()
+    fireworks?.stop()
+    floorStrip?.duckBack()
     if (tracker.focusing) duck.window.webContents.send(IPC.care, 'focus-on' satisfies CareEvent)
   }
   // A session or cycle that was running when the app closed carries on (once the duck page is
@@ -1651,6 +1659,13 @@ if (!app.isPackaged && process.env.BUDDY_DATA_DIR)
 
 // Dev-only experiment: `BUDDY_NO_GPU=1` draws without the GPU, to measure what the walk costs.
 if (!app.isPackaged && process.env.BUDDY_NO_GPU === '1') app.disableHardwareAcceleration()
+
+// Every page runs in one renderer process instead of one each: a page costs ~20-25 MB less
+// (docs/ARCHITECTURE.md). They are all our own local pages, still sandboxed and isolated from Node.
+// The price: a crash takes every page at once, so every window recovers or closes (main/revive.ts).
+// Dev-only: `BUDDY_MANY_PROCESSES=1` goes back to one each, to compare.
+if (app.isPackaged || process.env.BUDDY_MANY_PROCESSES !== '1')
+  app.commandLine.appendSwitch('process-per-site')
 
 // The local log (main/log.ts): lifecycle and errors only, in <userData>/logs.
 initLog(app.getPath('userData'))

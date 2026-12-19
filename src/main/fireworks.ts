@@ -8,6 +8,7 @@ import type { Rng } from '../core/types'
 import type { PlayEvent } from '../shared/ipc'
 import type { DuckWindow } from './duck-window'
 import { loadPage, webPreferences } from './pages'
+import { closeOnCrash } from './revive'
 
 /** The show's window overlaps the top of the duck's stage by this much (empty headroom). */
 const OVERLAP = 4
@@ -123,6 +124,7 @@ export class FireworksShow {
     win.on('closed', () => {
       if (this.win === win) this.stop()
     })
+    closeOnCrash(win, () => win.destroy()) // 'closed' ends the show
     void loadPage(win, 'fireworks', `${seed}:${kind}`)
     this.win = win
   }

@@ -2,6 +2,7 @@ import type { Rectangle, WebContents } from 'electron'
 import { BrowserWindow, screen } from 'electron'
 import { IPC } from '../shared/ipc'
 import { loadPage, webPreferences } from './pages'
+import { closeOnCrash } from './revive'
 
 /** The button's window (DIP): just big enough for the label in either language. */
 export const REEL_SIZE = { width: 168, height: 40 } as const
@@ -68,6 +69,9 @@ export class ReelWindow {
     })
     win.on('closed', () => {
       if (this.win === win) this.win = null
+    })
+    closeOnCrash(win, () => {
+      if (this.win === win) this.close() // the duck itself still takes the click
     })
     void loadPage(win, 'reel', encodeURIComponent(label.slice(0, LABEL_MAX)))
     this.win = win
