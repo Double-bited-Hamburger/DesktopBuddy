@@ -19,6 +19,9 @@ history: `git show v1.2.0:docs/ROADMAP.md`.
 Each release was tested with `npm run check`, the smoke check and a dev build on a throwaway data
 folder. These still need a person, a real mouse, ears or another machine:
 
+- **1.2.8 (white boxes):** checked on Windows over many starts with snow and two minis, plus the
+  points pill, talk notebook, bubble, break sign and fireworks, and after a page crash. Not yet:
+  snacks, soap bubbles, fishing, the snowball fight and a visiting friend by eye; Linux.
 - **1.2.7 (snow on two screens):** seen on the owner's desk (a 100% monitor and a 150% laptop
   screen, both taskbars at the bottom), with a test duck walking from one to the other. Not yet:
   stacked screens, a taskbar that hides itself, plugging a monitor in or out while it snows, the

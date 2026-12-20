@@ -289,6 +289,9 @@ and 1 January, and Home shows your year with the duck. Plus 4 New Year items.
 **1.2.7:** the taskbar snow sits at the right height on every screen, and the duck needs less
 memory, most of all with minis out or two monitors.
 
+**1.2.8:** no more white boxes behind the snow and the minis (a 1.2.7 bug), and the weather keeps
+updating after a restart.
+
 Every release: [CHANGELOG.md](CHANGELOG.md) · what's next and what still needs testing:
 [docs/ROADMAP.md](docs/ROADMAP.md).
 

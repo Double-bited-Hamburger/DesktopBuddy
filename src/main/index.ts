@@ -243,7 +243,9 @@ async function start(): Promise<void> {
     language: () => settings.language,
     onKind: (kind) => {
       if (duckReady) duck.window.webContents.send(IPC.weather, kind)
-      dressSoon() // rain may call for the rain outfit (Auto-Dress, 1.2.0)
+      // Rain may call for the rain outfit (Auto-Dress, 1.2.0). The saved weather can arrive before
+      // the rest of startup has run; startup ends with a dressSoon() of its own.
+      if (started) dressSoon()
     },
     // "It'll rain in about 5 hours ☂️" [OK], once per rainy spell, when it is a good moment.
     onAlert: (alert) => {

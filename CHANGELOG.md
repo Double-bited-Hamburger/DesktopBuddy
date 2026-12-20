@@ -4,6 +4,14 @@ Every DesktopBuddy release, newest first. Downloads are on the
 [releases page](https://github.com/Double-bited-Hamburger/DesktopBuddy/releases). Updating always
 keeps your points, items and settings.
 
+## 1.2.8 — No more white boxes (2026-12-20)
+
+- 🩹 **No more white boxes:** in 1.2.7 the snow, the minis and other small windows often had a solid
+  white background instead of a see-through one. A side effect of the windows sharing one process.
+- 🌦️ **Weather keeps updating after a restart:** restarting the duck within an hour of its last
+  weather check could stop the hourly checks, so the weather went stale and then disappeared until
+  the PC woke from sleep or the city changed.
+
 ## 1.2.7 — Snow fix and less memory (2026-12-19)
 
 - ❄️ **Snow at the right height on every screen:** with two monitors the snow was one long strip at

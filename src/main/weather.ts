@@ -130,8 +130,8 @@ export class WeatherService {
     if (age >= WEATHER_EVERY_MS || age < 0) await this.check()
     else {
       this.state = 'ok'
+      this.schedule(WEATHER_EVERY_MS - age) // first: a failing listener must not end the checks
       this.publish()
-      this.schedule(WEATHER_EVERY_MS - age)
     }
   }
 
@@ -191,8 +191,8 @@ export class WeatherService {
       this.state = 'offline'
     } finally {
       if (this.deps.city() === city) {
-        this.publish()
         if (this.state !== 'notFound') this.schedule(WEATHER_EVERY_MS)
+        this.publish()
         if (this.state === 'ok') void this.maybeAlert()
       }
     }
