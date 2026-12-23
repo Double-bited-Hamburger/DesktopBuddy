@@ -144,6 +144,7 @@ export function handleInput(page: DuckPage): void {
     if (e.type === 'pointerup' && moved < CLICK_SLOP_PX) {
       // Where across the duck's frame it was clicked (the jam's note).
       const ratio = (stageX(e) - DUCK_ORIGIN.x) / DUCK_FRAME_SIZE
+      if (page.mail) duck.mail() // a waiting message opens; the click still quacks
       if (playClick(page, ratio)) {
         // Fishing: the click reels in (main decides); no quack, no click points.
       } else {

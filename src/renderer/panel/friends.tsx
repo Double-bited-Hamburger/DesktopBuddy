@@ -1,14 +1,50 @@
-import { useEffect, useState } from 'preact/hooks'
+import { useEffect, useRef, useState } from 'preact/hooks'
 import type { FriendsAction } from '../../core/friends/actions'
 import { MESSAGE_MAX } from '../../core/friends/payload'
 import type { Translator } from '../../core/i18n/i18n'
 import type { FriendsView, FriendView } from '../../shared/ipc'
+import { Reactions } from './reactions'
 import { DuckPreview } from './widgets'
 
-const SHARE = ['look', 'presence', 'focus', 'music', 'song', 'messages'] as const
+const SHARE = ['look', 'presence', 'focus', 'music', 'song', 'messages', 'seen'] as const
+
+const clock = (at: number) =>
+  new Date(at).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })
+
+/** Today's messages both ways, newest first; yours say whether they were read. */
+function Today({ t, lines }: { t: Translator; lines: FriendsView['today'] }) {
+  if (lines.length === 0) return null
+  return (
+    <>
+      <h3 class="store-head">{t('friends.today')}</h3>
+      <ul class="card friends-today">
+        {[...lines].reverse().map((line) => (
+          <li key={`${line.mine}-${line.sent}`}>
+            <span class="muted">{clock(line.sent)}</span>
+            <strong>{line.mine ? t('friends.you') : line.name || t('friends.someone')}</strong>
+            <span class="said">{line.text ?? '👋'}</span>
+            {line.mine && (
+              <span class="muted state">
+                {line.seenBy.length > 0
+                  ? t('friends.seenBy', { names: line.seenBy.join(', ') })
+                  : t(
+                      line.delivered
+                        ? 'friends.sent'
+                        : line.later
+                          ? 'friends.waiting'
+                          : 'friends.notDelivered',
+                    )}
+              </span>
+            )}
+          </li>
+        ))}
+      </ul>
+    </>
+  )
+}
 
 /** One line about a friend: at the PC / away / offline, focusing, listening. */
-function statusLine(t: Translator, friend: FriendView): string {
+export function statusLine(t: Translator, friend: FriendView): string {
   const parts = [t(`friends.presence.${friend.presence}`)]
   if (friend.focusing) parts.push(t('friends.focusing'))
   if (friend.music)
@@ -70,7 +106,7 @@ function FriendRow({
  * Friends (docs/FRIENDS.md): turn it on, make or join a group with an invite code, see your
  * friends' ducks live, wave and write, and choose exactly what you share.
  */
-export function Friends({ t }: { t: Translator }) {
+export function Friends({ t, replying = 0 }: { t: Translator; replying?: number }) {
   const [view, setView] = useState<FriendsView | undefined>()
   const [busy, setBusy] = useState(false)
   const [note, setNote] = useState<string | undefined>()
@@ -80,6 +116,15 @@ export function Friends({ t }: { t: Translator }) {
   const [leaving, setLeaving] = useState(false)
   /** The relay field is for people who run their own; it hides under "Advanced". */
   const [advanced, setAdvanced] = useState(false)
+  const message = useRef<HTMLInputElement>(null)
+  const canWrite = Boolean(view?.enabled && view.invite && view.friends.length > 0)
+
+  // Opened to write back ("Reply…" on the visiting duck): straight to the message box.
+  useEffect(() => {
+    if (!replying || !canWrite) return
+    message.current?.scrollIntoView({ block: 'center' })
+    message.current?.focus()
+  }, [replying, canWrite])
 
   useEffect(() => {
     window.buddy.panel.friends.view().then(setView, (error) => {
@@ -247,6 +292,7 @@ export function Friends({ t }: { t: Translator }) {
                   <FriendRow key={friend.member} t={t} friend={friend} busy={busy} act={act} />
                 ))}
               </ul>
+              {view.friends.length > 0 && <Reactions t={t} busy={busy} act={act} />}
               {view.friends.length > 0 && (
                 <form
                   class="card friends-form"
@@ -256,6 +302,7 @@ export function Friends({ t }: { t: Translator }) {
                   }}
                 >
                   <input
+                    ref={message}
                     class="grow"
                     type="text"
                     value={text}
@@ -274,6 +321,8 @@ export function Friends({ t }: { t: Translator }) {
               )}
             </>
           )}
+
+          <Today t={t} lines={view.today} />
 
           <h3 class="store-head">{t('friends.share')}</h3>
           {view.seen && (
@@ -301,6 +350,24 @@ export function Friends({ t }: { t: Translator }) {
                 />
               </label>
             ))}
+            <label class="row">
+              <span>{t('friends.together')}</span>
+              <input
+                type="checkbox"
+                checked={view.together}
+                disabled={busy}
+                onChange={(e) => act({ do: 'together', on: e.currentTarget.checked })}
+              />
+            </label>
+            <label class="row">
+              <span>{t('friends.keepMessages')}</span>
+              <input
+                type="checkbox"
+                checked={view.keepMessages}
+                disabled={busy}
+                onChange={(e) => act({ do: 'letters', keep: e.currentTarget.checked })}
+              />
+            </label>
           </div>
         </>
       )}

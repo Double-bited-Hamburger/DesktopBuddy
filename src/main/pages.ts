@@ -11,6 +11,7 @@ export type Page =
   | 'talk'
   | 'friend'
   | 'visitor'
+  | 'letter'
   | 'soap'
   | 'reel'
   | 'floor'

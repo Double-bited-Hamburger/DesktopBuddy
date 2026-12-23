@@ -207,6 +207,7 @@ const api: BuddyApi = {
     fishingReel: () => ipcRenderer.send(IPC.fishingReel),
     jamTap: () => ipcRenderer.send(IPC.jamTap),
     hover: (over) => ipcRenderer.send(IPC.duckHover, over === true),
+    mail: () => ipcRenderer.send(IPC.duckMail),
   },
   panel: {
     close: () => ipcRenderer.send(IPC.panelClose),
@@ -338,6 +339,10 @@ const api: BuddyApi = {
     line: () => ipcRenderer.send(IPC.talkLine),
     done: () => ipcRenderer.send(IPC.talkDone),
   },
+  letter: {
+    size: (height) => ipcRenderer.send(IPC.letterSize, height),
+    pick: (choice) => ipcRenderer.send(IPC.letterPick, choice),
+  },
   visitor: {
     onShow: (listener) => {
       const handler = (_event: unknown, view: VisitorView, scale: unknown) => {
@@ -346,6 +351,10 @@ const api: BuddyApi = {
       ipcRenderer.on(IPC.visitorShow, handler)
       return () => ipcRenderer.off(IPC.visitorShow, handler)
     },
+    hover: (over) => ipcRenderer.send(IPC.visitorHover, over === true),
+    grab: () => ipcRenderer.send(IPC.visitorGrab),
+    drop: () => ipcRenderer.send(IPC.visitorDrop),
+    menu: () => ipcRenderer.send(IPC.visitorMenu),
   },
   friend: {
     onState: (listener) => {
@@ -359,6 +368,7 @@ const api: BuddyApi = {
     hover: (over) => ipcRenderer.send(IPC.friendHover, over),
     grab: () => ipcRenderer.send(IPC.friendGrab),
     drop: () => ipcRenderer.send(IPC.friendDrop),
+    menu: () => ipcRenderer.send(IPC.friendMenu),
   },
   soap: {
     plan: (): Promise<SoapView> => ipcRenderer.invoke(IPC.soapPlan),

@@ -1,8 +1,9 @@
 # DesktopBuddy Friends relay
 
 The tiny server that lets friends' ducks see each other (see `docs/FRIENDS.md`). It only passes
-encrypted boxes along. It can't read names, outfits, statuses or messages, and it keeps nothing
-except each member's last encrypted status.
+encrypted boxes along. It can't read names, outfits, statuses or messages, and it keeps only each
+member's last encrypted status and the encrypted messages they haven't received yet (7 days at
+most). After changing this folder, run `npm run relay:deploy` again.
 
 ## Put it on Cloudflare (free)
 

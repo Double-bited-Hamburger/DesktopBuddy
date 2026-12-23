@@ -4,6 +4,7 @@ import type { DayForecast } from '../../core/care/forecast'
 import type { Translator } from '../../core/i18n/i18n'
 import type { Loadout, SettingsView, StoreView, WeatherView } from '../../shared/ipc'
 import { FoodPicker } from './feed'
+import { FriendsCard } from './friends-card'
 import { HomePoints, useDashboard } from './home-points'
 import type { Screen, Waiting } from './menu'
 import { MenuIcon } from './menu'
@@ -185,6 +186,7 @@ export function Home({ t, language, loadout, store, waiting, dark, onGo }: HomeP
           name={view?.names.duck || t('talk.duck')}
         />
       )}
+      <FriendsCard t={t} onOpen={() => onGo('friends')} />
       {waiting.gift && (
         <Card title={t('home.gift.title')} sub={t('home.gift.sub')}>
           <button type="button" class="primary" onClick={() => onGo('store')}>

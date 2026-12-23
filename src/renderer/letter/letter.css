@@ -1,0 +1,26 @@
+/* A friend's message: the duck's bubble (bubble.css), sized by its own text, with three buttons. */
+main {
+  position: static;
+}
+
+.bubble {
+  width: calc(100% - 8px);
+}
+
+.name {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.more {
+  color: var(--outline);
+}
+
+p {
+  font-size: 14px;
+}
+
+.buttons {
+  flex-wrap: wrap;
+}

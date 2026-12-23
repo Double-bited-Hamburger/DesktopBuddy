@@ -3,8 +3,8 @@ import trayHead from '../../assets/baked/ui/tray-head/sheet.png?asset'
 import { isCocoaSeason } from '../core/care/day'
 import type { Translator } from '../core/i18n/i18n'
 import type { Snack } from '../core/toys/snacks'
-import type { PlayMenuActions } from './duck-menu'
-import { playMenuItems } from './duck-menu'
+import type { FriendsAway, PlayMenuActions } from './duck-menu'
+import { friendsAwayItem, playMenuItems } from './duck-menu'
 
 interface TrayActions {
   togglePanel(): void
@@ -35,6 +35,8 @@ interface TrayActions {
   duckName?: string
   /** 1.2.0 toys: fishing, laser, jam, Ask the Duck, the note. */
   play: PlayMenuActions
+  /** The visiting duck and the minis, off the screen in one click. */
+  friends: FriendsAway
 }
 
 /** A bitmap (BGRA) blown up `by` times, every pixel a square block: pixel art stays sharp. */
@@ -111,6 +113,7 @@ export function createTray(t: Translator, actions: TrayActions): Tray {
         checked: actions.muted,
         click: (item) => actions.setMuted(item.checked),
       },
+      friendsAwayItem(t, actions.friends),
       {
         label: t(actions.away ? 'tray.comeBack' : 'tray.hideHour'),
         click: () => actions.setAway(!actions.away),

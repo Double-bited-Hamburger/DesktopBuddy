@@ -1,0 +1,17 @@
+# Sits over the duck while a friend's message waits to be read.
+name: envelope
+size: 9x7
+palette:
+  K #2a1f2d
+  W #fdf6e3
+  S #d9c49a
+  R #e8485a
+
+@frame envelope
+KKKKKKKKK
+KKWWWWWKK
+KWKWWWKWK
+KWWKRKWWK
+KWWWRWWWK
+KSSSSSSSK
+KKKKKKKKK

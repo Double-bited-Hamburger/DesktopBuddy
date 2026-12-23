@@ -43,6 +43,7 @@ export default defineConfig({
           talk: resolve('src/renderer/talk/index.html'),
           friend: resolve('src/renderer/friend/index.html'),
           visitor: resolve('src/renderer/visitor/index.html'),
+          letter: resolve('src/renderer/letter/index.html'),
           soap: resolve('src/renderer/soap/index.html'),
           reel: resolve('src/renderer/reel/index.html'),
           floor: resolve('src/renderer/floor/index.html'),

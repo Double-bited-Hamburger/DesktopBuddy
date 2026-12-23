@@ -76,7 +76,22 @@ export const MessageSchema = z.strictObject({
 })
 export type FriendMessage = z.infer<typeof MessageSchema>
 
-export const PayloadSchema = z.discriminatedUnion('kind', [StatusSchema, MessageSchema])
+/**
+ * "I read it", for one message or wave (named by when its sender wrote it). Friends on older
+ * versions drop it, so their messages simply stay "Sent".
+ */
+export const SeenSchema = z.strictObject({
+  v: z.literal(1),
+  kind: z.literal('seen'),
+  from: z.string().max(40),
+  /** Who wrote the message: everyone else in the group ignores this. */
+  to: z.string().max(40),
+  of: z.number().int().nonnegative(),
+  at: z.number().int().nonnegative(),
+})
+export type FriendSeen = z.infer<typeof SeenSchema>
+
+export const PayloadSchema = z.discriminatedUnion('kind', [StatusSchema, MessageSchema, SeenSchema])
 export type FriendPayload = z.infer<typeof PayloadSchema>
 
 /** A decrypted box, checked: undefined when it isn't valid JSON or the schema, or `from` lies. */

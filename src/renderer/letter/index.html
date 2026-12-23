@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="Content-Security-Policy" content="__CSP__" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DesktopBuddy</title>
+    <link rel="stylesheet" href="../bubble/bubble.css" />
+    <link rel="stylesheet" href="./letter.css" />
+  </head>
+  <body>
+    <main class="pop" hidden>
+      <div class="bubble">
+        <span class="name"><span id="name"></span><span id="more" class="more"></span></span>
+        <p id="text"></p>
+        <div class="buttons">
+          <button type="button" data-choice="wave" class="primary"></button>
+          <button type="button" data-choice="reply"></button>
+          <button type="button" data-choice="ok"></button>
+        </div>
+      </div>
+      <div id="tail" class="tail"></div>
+    </main>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

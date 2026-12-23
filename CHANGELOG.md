@@ -6,6 +6,31 @@ keeps your points, items and settings.
 
 ## Unreleased
 
+- 🖐️ **Move your friend's visiting duck:** drag it anywhere and it stays there (click it for Wave,
+  Reply, Send home or Follow my duck). It now leaves the screen for fullscreen videos and games, and
+  whenever your own duck is hidden. Minis let out meanwhile stay hidden too.
+- 🧹 **Friends out of the way:** one tick in the tray or the duck's menu clears the visiting duck and
+  the minis off your screen, without leaving your group. Right-click a mini for **Stay here**: it
+  stays exactly where you put it until **Walk again**.
+- 💌 **Messages wait to be seen:** a friend's message or wave stays on screen, whole, until you
+  click Wave back, Reply or OK. During a fullscreen app, a call or a focus session you only get a
+  small envelope on your duck, and the message shows afterwards.
+- 📬 **Messages reach friends who are offline:** yours waits on the server, encrypted, and shows
+  when they next start the app, with the time you wrote it (7 days at most). Needs the updated
+  relay.
+- ✅ **Sent, then Seen:** the Friends screen lists today's messages, and yours say who has read them,
+  or that it will arrive later. You can switch "tell friends when I've read" off.
+- 🔌 **Friends reconnect after sleep:** a connection that died quietly (sleep, a new Wi-Fi) is now
+  noticed and opened again.
+- 🏠 **Friends on Home:** when a friend is around or wrote today, Home shows them: Visit, the last
+  message and one-tap reactions (👋 ❤️ ☕ 🍞 😂), no need to open More.
+- 🦆🦆 **The two ducks play together:** while a friend's duck visits, both hop and dance when you or
+  they write, and share a snack for 🍞 (also from the visitor's menu). Has its own switch.
+- 🎣 **A livelier duck:** now and then it asks to fish or chase the laser dot (Play / Later), tells a
+  small duck joke, and, with activity tracking on, suggests a stretch after a long while in one app.
+  Three switches in Settings; never during fullscreen apps, calls or focus.
+- 🤫 **Quiet during calls:** while an app is using your microphone, the duck doesn't pop up by
+  itself (Settings, on by default; Windows).
 - 🧭 **A panel that's easier to understand:** plain names (Home, Play, Focus, Wardrobe, Shop,
   Settings…) and named tabs along the bottom instead of the hidden menu; everything else is listed
   under **More**, with a line saying what each thing is.

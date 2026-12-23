@@ -1,3 +1,4 @@
+import { type AppStretch, appStretch } from '../core/care/livelier'
 import { localDayKey } from '../core/economy/ledger'
 import { loadSave } from '../core/economy/save'
 import type { StorageAdapter } from '../core/storage/storage'
@@ -6,6 +7,7 @@ import {
   ACTIVITY_KEY_PATTERN,
   activityKey,
   addDays,
+  bucketsOf,
   DayActivitySchema,
   emptyDay,
   MinuteBucketer,
@@ -342,6 +344,12 @@ export class TrackerService {
   /** The app in front at the last sample (lowercase process name), while tracking is on. */
   get currentApp(): string | undefined {
     return this.settings().enabled ? this.lastApp : undefined
+  }
+
+  /** The app you have been in for a while (core/care/livelier.ts), while tracking is on. */
+  get appStretch(): AppStretch | undefined {
+    if (!this.settings().enabled || !this.today) return undefined
+    return appStretch(bucketsOf(this.today), minuteOfDay(Date.now()))
   }
 
   /** Focus time is running (headphones on). */

@@ -104,9 +104,14 @@ export const IPC = {
   weather: 'duck:weather',
   friendState: 'friend:state',
   visitorShow: 'visitor:show',
+  visitorHover: 'visitor:hover',
+  visitorGrab: 'visitor:grab',
+  visitorDrop: 'visitor:drop',
+  visitorMenu: 'visitor:menu',
   friendHover: 'friend:hover',
   friendGrab: 'friend:grab',
   friendDrop: 'friend:drop',
+  friendMenu: 'friend:menu',
   companions: 'panel:companions',
   dashboard: 'panel:dashboard',
   toggleCompanion: 'panel:toggle-companion',
@@ -161,12 +166,18 @@ export const IPC = {
   panelGo: 'panel:go',
   play: 'duck:play',
   duckHover: 'duck:hover',
+  /** The duck was clicked while a friend's message waits. */
+  duckMail: 'duck:mail',
+  letterSize: 'letter:size',
+  letterPick: 'letter:pick',
   duckMenu: 'duck:menu',
   bubbleHover: 'bubble:hover',
 } as const
 
 /** The toys and moments of 1.2.0, as main tells the duck page (it only draws them). */
 export type PlayEvent =
+  /** A friend's message waits: an envelope on the duck. */
+  | { readonly kind: 'mail'; readonly on: boolean }
   | { readonly kind: 'fish'; readonly phase: FishingPhase; readonly item: string | null }
   | { readonly kind: 'fish-off' }
   | {
@@ -309,6 +320,18 @@ export interface FriendView {
   readonly lastMessage?: { readonly text?: string; readonly wave?: boolean; readonly at: number }
 }
 
+/** One of today's messages (no text = a wave). */
+export type FriendsLine =
+  | {
+      readonly mine: true
+      readonly sent: number
+      readonly text?: string
+      readonly delivered: boolean
+      readonly later?: boolean
+      readonly seenBy: readonly string[]
+    }
+  | { readonly mine: false; readonly sent: number; readonly name: string; readonly text?: string }
+
 export interface FriendsView {
   readonly enabled: boolean
   /** The relay address set by the user (empty = the built-in one). */
@@ -318,8 +341,12 @@ export interface FriendsView {
   readonly invite: string
   readonly connection: FriendsConnection
   readonly share: Settings['friends']['share']
+  readonly keepMessages: boolean
+  readonly together: boolean
   readonly friends: readonly FriendView[]
   readonly maxMembers: number
+  /** Today's messages both ways, oldest first. */
+  readonly today: readonly FriendsLine[]
   /** What friends see of you now (only while connected). */
   readonly seen?: {
     readonly presence?: 'here' | 'away'
@@ -330,6 +357,8 @@ export interface FriendsView {
 
 /** What the visiting duck's page draws. */
 export interface VisitorView {
+  /** Something it does now; `n` changes each time, so the page plays it once. */
+  readonly act?: { readonly kind: 'hop' | 'snack'; readonly n: number }
   readonly name: string
   readonly look: Loadout
   readonly music?: { readonly song?: string }
@@ -337,6 +366,8 @@ export interface VisitorView {
   readonly away: boolean
   /** A message, shown for a few seconds. */
   readonly say?: string
+  /** The duck's offset from the window's middle (px), at a screen's edge. */
+  readonly shift?: number
 }
 
 export type FriendsResult =
@@ -626,6 +657,10 @@ export interface SettingsView {
   readonly updates: Settings['updates']
   readonly names: Names
   readonly welcomeBack: boolean
+  readonly quietInCalls: boolean
+  readonly playInvites: boolean
+  readonly jokes: boolean
+  readonly longAppReminder: boolean
   readonly hungerTalk: boolean
   readonly weather: WeatherView
   /** The duck says when rain or snow is coming. */
@@ -668,6 +703,8 @@ export type CareEvent =
   | 'focus-done'
   | 'hungry'
   | 'friend-dance'
+  /** A snack shared with a friend's visiting duck. */
+  | 'friend-snack'
   | 'ball-kick'
   | 'focus-break'
   | 'focus-back'
@@ -686,6 +723,7 @@ export const CARE_EVENTS: readonly CareEvent[] = [
   'focus-done',
   'hungry',
   'friend-dance',
+  'friend-snack',
   'ball-kick',
   'focus-break',
   'focus-back',
@@ -888,6 +926,8 @@ export interface BuddyApi {
     jamTap(): void
     /** The cursor rests on the duck (true) or left it: the note or focus bubble opens. */
     hover(over: boolean): void
+    /** Clicked while a message waits: open it. */
+    mail(): void
   }
   panel: {
     close(): void
@@ -1048,10 +1088,24 @@ export interface BuddyApi {
     /** Picked up with the mouse, and let go (main moves the window and drops it on a floor). */
     grab(): void
     drop(): void
+    /** Right-clicked: its menu (Stay here / Walk again). */
+    menu(): void
+  }
+  /** A friend's message card (Friends): how tall it is, and the button pressed. */
+  letter: {
+    size(height: number): void
+    pick(choice: 'wave' | 'reply' | 'ok'): void
   }
   /** A friend's visiting duck (Friends): its page draws what main sends. */
   visitor: {
     onShow(listener: (view: VisitorView, scale: number) => void): () => void
+    /** The cursor is over the visiting duck (or its name), or left it. */
+    hover(over: boolean): void
+    /** Picked up with the mouse; `drop` without moving opens its menu. */
+    grab(): void
+    drop(): void
+    /** Right-clicked. */
+    menu(): void
   }
   /** The soap bubbles' page (core/toys/bubbles.ts): one short session at a time. */
   soap: {

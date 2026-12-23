@@ -172,6 +172,12 @@ export function listen(page: DuckPage): void {
         machine.dance()
         if (page.prefs.chatter) sound.play('chirp')
       }
+    } else if (event === 'friend-snack') {
+      // Sharing a snack with the visiting duck: a few pecks, unless busy.
+      if (undisturbed && !page.focusing && machine.state !== 'sleep') {
+        machine.enter('eat')
+        if (page.prefs.chatter) sound.play('chirp')
+      }
     } else if (event === 'focus-break') {
       // A Pomodoro break (headphones already off): a chirp, then a nap.
       if (undisturbed) {

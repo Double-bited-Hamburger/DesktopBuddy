@@ -57,6 +57,7 @@ import {
   LAPTOP_SPOT,
   LASER_DOT_SPOT,
   LOOK_TURN_MS,
+  MAIL_SPOT,
   mirroredX,
   NO_SMOKE_SPOT,
   NOTE_RISE_STEPS,
@@ -535,7 +536,7 @@ export function render(page: DuckPage): void {
       back: page.outfits.dressed.back?.id,
     },
   })
-  const extraKey = `${JSON.stringify(overlays)}:${JSON.stringify(fishing)}:${JSON.stringify(chasing)}:${mug?.name}:${laptop}:${popcorn}:${blanket}:${bobNote?.name}:${asking}:${biting}:${dot}:${noteShown}:${comboShown}:${partyStep}:${sparkleStep}:${page.devSpecs}:${page.snowball}`
+  const extraKey = `${JSON.stringify(overlays)}:${JSON.stringify(fishing)}:${JSON.stringify(chasing)}:${mug?.name}:${laptop}:${popcorn}:${blanket}:${bobNote?.name}:${asking}:${biting}:${dot}:${noteShown}:${comboShown}:${partyStep}:${sparkleStep}:${page.devSpecs}:${page.snowball}:${page.mail}`
   // Everything that changes the picture is in the key: an unchanged key skips the redraw.
   const key = `${extraKey}:${blowing}:${bloomed}:${book}:${sparkle?.name}:${note?.name}:${noteRise}:${page.outfitVersion}:${ox}:${oy}:${move?.flipY}:${move?.turns}:${move?.hatOff}:${dream}:${Boolean(hic)}:${swirl?.name}:${shout?.name}:${lines}:${dust}:${wired}:${fizz}:${sipping}:${flake?.name}:${pose}:${facing}:${speaking}:${loved}:${dizzy?.name}:${zzz?.name}:${Boolean(sheltered)}:${declining}:${popup?.text}:${rise}:${treat?.kind}:${snack?.frame}:${snack?.onGround}:${snack?.puff}:${snack?.rise}:${newspaper}:${JSON.stringify(cup)}:${talk?.notebook}:${canopy?.name}`
   if (key === page.lastKey) return
@@ -705,6 +706,11 @@ export function render(page: DuckPage): void {
         0,
       ),
     )
+  if (page.mail && props.envelope)
+    layers.push({
+      frame: props.envelope,
+      offset: { x: xAt(facing, MAIL_SPOT, props.envelope.width), y: MAIL_SPOT.y },
+    })
   // The QUAAACK! is text: never mirrored, on top of everything.
   if (shout) layers.push({ frame: shout, offset: SHOUT_SPOT })
   if (popup && rise !== undefined) {

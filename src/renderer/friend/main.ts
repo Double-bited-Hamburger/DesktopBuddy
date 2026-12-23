@@ -251,6 +251,10 @@ async function main(): Promise<void> {
   }
   document.addEventListener('pointerup', letGo)
   document.addEventListener('pointercancel', letGo)
+  document.addEventListener('contextmenu', (e) => {
+    e.preventDefault()
+    if (isOverMini(e)) window.buddy.friend.menu()
+  })
   document.documentElement.addEventListener('pointerleave', () => {
     if (!holding) setOver(false)
   })

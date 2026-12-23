@@ -13,7 +13,7 @@ export const ASK_MS = 20_000
 export const MAX_CHOICES = 2
 const LABEL_MAX = 24
 /** The duck's head sits this far below the top of its window, in sprite px. */
-const HEAD_TOP_PX = 10
+export const HEAD_TOP_PX = 10
 
 /**
  * A speech bubble over the duck's head ("Welcome back, Ada!"). Created when the duck speaks and

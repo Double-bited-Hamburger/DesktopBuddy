@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest'
+import { z } from 'zod'
 import { formatInvite, INVITE_BYTES, parseInvite } from '../../src/core/friends/invite'
-import { cleanText, MESSAGE_MAX, readPayload } from '../../src/core/friends/payload'
+import {
+  cleanText,
+  MESSAGE_MAX,
+  MessageSchema,
+  readPayload,
+  StatusSchema,
+} from '../../src/core/friends/payload'
 
 const secret = Uint8Array.from({ length: INVITE_BYTES }, (_, i) => (i * 37 + 11) & 255)
 const ME = 'membermembermembermemb'
@@ -55,6 +62,15 @@ describe('payloads', () => {
     ).toBeUndefined()
     expect(readPayload('not json', ME)).toBeUndefined()
     expect(readPayload(JSON.stringify({ v: 1, kind: 'msg', from: ME, at: 1 }), ME)).toBeUndefined()
+  })
+
+  it('sends "seen" as a new kind, which older versions drop', () => {
+    const seen = { v: 1, kind: 'seen', from: 'bo', to: 'ada', of: 5, at: 9 }
+    expect(readPayload(JSON.stringify(seen), 'bo')).toEqual(seen)
+    expect(readPayload(JSON.stringify({ ...seen, extra: 1 }), 'bo')).toBeUndefined()
+    // What 1.2.8 accepts is a strict union of these two kinds only.
+    const old = z.discriminatedUnion('kind', [StatusSchema, MessageSchema])
+    expect(old.safeParse(seen).success).toBe(false)
   })
 
   it('cleans message text: one line, no hidden characters, at most 80', () => {

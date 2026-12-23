@@ -22,6 +22,7 @@ import {
   saveHunger,
   shouldSayHungry,
 } from '../core/care/hunger'
+import { Initiative, stretchDue } from '../core/care/livelier'
 import { isRainy, needsUmbrella } from '../core/care/weather'
 import { shouldWelcome, welcomeLine } from '../core/care/welcome'
 import {
@@ -46,8 +47,10 @@ import { localDayKey } from '../core/economy/ledger'
 import { questFeatures } from '../core/economy/quests'
 import { parseEconomy } from '../core/economy/save'
 import { recapYear, yearRecap } from '../core/economy/year-recap'
+import type { Letter } from '../core/friends/inbox'
 import type { Listening } from '../core/friends/music'
 import { listeningTo } from '../core/friends/music'
+import { isSharedSnack } from '../core/friends/reactions'
 import { createTranslator } from '../core/i18n/i18n'
 import { pageOfUrl } from '../core/log/log'
 import type { Settings } from '../core/settings/settings'
@@ -79,6 +82,7 @@ import type {
   CompanionsView,
   DashboardView,
   DuckLivePrefs,
+  PlayEvent,
   PointsEvent,
   SoapResult,
 } from '../shared/ipc'
@@ -87,10 +91,10 @@ import { ActivityControls } from './activity-controls'
 import { X11_SWITCH } from './autostart'
 import { BallPlay } from './ball-play'
 import { BreakBuddy } from './break-buddy'
-import { BubbleWindow } from './bubble-window'
+import { BubbleWindow, HEAD_TOP_PX } from './bubble-window'
 import { windowsBusy, windowsFullscreen } from './busy-windows'
 import { CarolService } from './carols'
-import { showDuckMenu } from './duck-menu'
+import { showDuckMenu, showMiniMenu, showVisitorMenu } from './duck-menu'
 import { DuckWindow, SHAPED } from './duck-window'
 import { FileStorage } from './file-storage'
 import { FireworksShow } from './fireworks'
@@ -99,7 +103,10 @@ import { windowsForeground } from './foreground-windows'
 import { FriendWindow } from './friend-window'
 import { FriendsService } from './friends'
 import { GardenService } from './garden'
+import { windowsInCall } from './in-call'
 import { registerIpc } from './ipc'
+import { LetterWindow } from './letter-window'
+import { LetterDesk } from './letters'
 import { eraseLog, initLog, logError, logInfo, logPath, logWarn } from './log'
 import { NewYearService } from './new-year'
 import { windowsNowPlaying } from './now-playing'
@@ -234,6 +241,60 @@ async function start(): Promise<void> {
   )
   // The duck's speech bubble: welcome back, hunger, focus, and questions with buttons.
   const bubble = new BubbleWindow()
+  // Friends' messages wait here until clicked (letters.ts): a card over their visiting duck or
+  // yours, or an envelope on your duck at a bad moment.
+  const letterWindow: LetterWindow = new LetterWindow(() => letters.closed())
+  /** "17:03", or "Tue 17:03", for a message that waited for you; else nothing. */
+  const writtenWhen = ({ sent, at }: Letter): string => {
+    if (at - sent < 5 * 60_000) return ''
+    const written = new Date(sent)
+    const otherDay = written.toDateString() !== new Date().toDateString()
+    // The clock as the PC shows it (as in the Friends list), the day in the duck's language.
+    const time = written.toLocaleTimeString(app.getLocale(), { hour: '2-digit', minute: '2-digit' })
+    if (!otherDay) return time
+    return `${written.toLocaleDateString(settings.language, { weekday: 'short' })} ${time}`
+  }
+  const showLetter = (letter: Letter, more: number) => {
+    if (!bubble.asking) bubble.close()
+    const at = duck.window.getBounds()
+    const visiting = visitor.visiting === letter.from ? visitor.head() : undefined
+    letterWindow.show(
+      {
+        name: [letter.name || t('friends.someone'), writtenWhen(letter)]
+          .filter(Boolean)
+          .join(' · '),
+        text: letter.text ?? t('friends.waved'),
+        more: more > 0 ? t('letter.more', { n: more }) : '',
+        wave: t('letter.waveBack'),
+        reply: t('visitor.reply'),
+        ok: t('letter.ok'),
+      },
+      visiting ?? { x: at.x + at.width / 2, y: at.y + HEAD_TOP_PX * settings.scale },
+    )
+  }
+  const letters: LetterDesk = await LetterDesk.load({
+    storage,
+    quiet: () =>
+      fullscreen !== 'normal' ||
+      busyNow() ||
+      breaks.busy ||
+      talk.isOpen ||
+      tracker.focusing ||
+      inCall() ||
+      bubble.asking ||
+      !duck.window.isVisible() ||
+      settings.friends.outOfTheWay,
+    show: showLetter,
+    hide: () => letterWindow.close(),
+    envelope: (on) => {
+      if (!duck.window.isDestroyed())
+        duck.window.webContents.send(IPC.play, { kind: 'mail', on } satisfies PlayEvent)
+    },
+    wave: () => void waveBack(),
+    reply: () => panel.open('friends-reply'),
+    seen: (letter) => friendsNet.sendSeen(letter.from, letter.sent),
+    changed: () => friendsNet.refresh(),
+  })
   /** Set once everything below exists: until then the duck says nothing by itself. */
   let started = false
   // Opt-in weather (main/weather.ts): nothing is sent until a city is typed in Settings.
@@ -712,6 +773,23 @@ async function start(): Promise<void> {
     duckAsleep: () => duckAsleep,
     grabbable: !SHAPED,
     moved: (friend: FriendWindow, decided: boolean) => checkLeapfrog(friend, decided),
+    spot: (id: string) => settings.miniSpots[id],
+    keep: (id: string, spot: Settings['friends']['visitorSpot']) => {
+      const { [id]: _old, ...others } = settings.miniSpots
+      settings = { ...settings, miniSpots: spot ? { ...others, [id]: spot } : others }
+      saveSettings(storage, settings).catch((error) => logError('Could not save settings', error))
+    },
+    menu: (friend: FriendWindow, window: BrowserWindow) =>
+      showMiniMenu(
+        t,
+        window,
+        {
+          staying: friend.staying,
+          stay: () => friend.stayHere(),
+          walk: () => friend.walkAgain(),
+        },
+        friendsAway,
+      ),
   }
   let friends: FriendWindow[] = []
   // Mini leapfrog (1.2.0): two walking minis that come close (or decide what to do while close)
@@ -749,6 +827,7 @@ async function start(): Promise<void> {
       const item = findItemById(catalog, id)
       if (item?.slot !== 'friend') return
       const friend = new FriendWindow(friendDeps, item)
+      friend.setHidden(minisHidden())
       friend.setEnabled(true, nth)
       friends.push(friend)
     })
@@ -764,6 +843,18 @@ async function start(): Promise<void> {
     BrowserWindow.getAllWindows().filter((w) => w.webContents !== panel.webContents)
   const stayOnTop = onTop && new StayOnTop(onTop, inFront)
   let fullscreen: FullscreenMode = 'normal'
+  /** "Hide for 1 hour" (tray) is running. */
+  let awayTimer: ReturnType<typeof setTimeout> | undefined
+  /** The minis are off the screen: a fullscreen app, "Hide for 1 hour", or out of the way. */
+  const minisHidden = () =>
+    fullscreen !== 'normal' || awayTimer !== undefined || settings.friends.outOfTheWay
+  /** "Friends out of the way" (tray and menus): the visiting duck and the minis, until unticked. */
+  const friendsAway = {
+    get away() {
+      return settings.friends.outOfTheWay
+    },
+    set: (away: boolean) => setFriendsAway(away),
+  }
   const setFullscreen = (mode: FullscreenMode) => {
     if (mode === fullscreen) return
     const was = fullscreen
@@ -776,7 +867,8 @@ async function start(): Promise<void> {
     duck.setLying(mode === 'lie')
     if (mode !== 'normal') soap.end() // no bubbles over a video or a game
     if (mode !== 'normal') play?.stopToys() // P0: fishing and the laser stop too
-    for (const friend of friends) friend.setHidden(mode !== 'normal')
+    for (const friend of friends) friend.setHidden(minisHidden())
+    syncVisitor()
     if (mode === 'hide') {
       bubble.close()
       duck.hide()
@@ -845,8 +937,11 @@ async function start(): Promise<void> {
     const out = companionsOut()
     const next = toggleCompanion(catalog, economy.companions, out, id, progress.ownedSet)
     if (next) {
-      // Letting one out (not calling it home) counts for the quest.
-      if (next.length > out.length) progress.record('friend')
+      // Letting one out (not calling it home) counts for the quest, and ends "out of the way".
+      if (next.length > out.length) {
+        progress.record('friend')
+        setFriendsAway(false)
+      }
       settings = { ...settings, companions: next }
       await saveSettings(storage, settings)
       syncFriends()
@@ -908,7 +1003,7 @@ async function start(): Promise<void> {
     // Give the desktop a moment to come back, then check it's still a good time.
     setTimeout(() => {
       if (awaySince !== undefined || busyNow() || breaks.busy || talk.isOpen) return
-      if (!duck.window.isVisible()) return
+      if (!duck.window.isVisible() || inCall() || letterWindow.open) return
       lastWelcome = Date.now()
       const line = welcomeLine(Math.random, settings.names.you, partOfDay(new Date().getHours()))
       bubble.say(
@@ -920,8 +1015,13 @@ async function start(): Promise<void> {
       duck.window.webContents.send(IPC.care, 'welcome')
     }, WELCOME_DELAY_MS)
   }
+  // A call (some app has the microphone): nothing pops up by itself.
+  const micInUse = windowsInCall()
+  const inCall = () => settings.quietInCalls && micInUse()
   /** A good moment for the duck to say something by itself: someone is there, nothing going on. */
   const canTalk = () =>
+    !inCall() &&
+    !letterWindow.open &&
     awaySince === undefined &&
     fullscreen === 'normal' &&
     !busyNow() &&
@@ -948,6 +1048,48 @@ async function start(): Promise<void> {
     if (!duck.window.isVisible() || talk.isOpen || bubble.asking) return
     bubble.say(t('flower.bloomed'), settings.names.duck, duck.window.getBounds(), settings.scale)
   }
+  // The livelier duck (core/care/livelier.ts): it asks to play, jokes, and after a long stretch
+  // in one app suggests moving. Each can be switched off, and only at a good moment.
+  // Dev only: BUDDY_LIVELY=1 makes its first one due at the first check.
+  const lively = !app.isPackaged && process.env.BUDDY_LIVELY === '1'
+  const initiative = new Initiative(lively ? 0 : Date.now(), Math.random)
+  let stretchSaidAt: number | undefined
+  const say = (line: string) =>
+    bubble.say(line, settings.names.duck, duck.window.getBounds(), settings.scale)
+  const liven = () => {
+    if (!canTalk()) return
+    const now = Date.now()
+    const stretch = settings.longAppReminder ? tracker.appStretch : undefined
+    if (stretch && stretchDue(stretch, stretchSaidAt, now)) {
+      stretchSaidAt = now
+      const app = stretch.app.charAt(0).toUpperCase() + stretch.app.slice(1)
+      say(t('care.longApp', { app, n: stretch.minutes }))
+      return
+    }
+    const toy = play
+    const busy = !toy || toy.fishingOn || toy.laserOn || toy.jamOn
+    const invite = settings.playInvites && !busy
+    const start = initiative.due(now, { invite, joke: settings.jokes })
+    if (!start) return
+    initiative.did(start, now)
+    if (start === 'joke') {
+      say(t(`joke.${initiative.joke()}`))
+      return
+    }
+    const fishing = Math.random() < 0.5
+    bubble.ask(
+      t(fishing ? 'invite.fishing' : 'invite.laser'),
+      settings.names.duck,
+      duck.window.getBounds(),
+      settings.scale,
+      [t('invite.play'), t('invite.later')],
+      (choice) => {
+        if (choice !== 0) return initiative.later(Date.now())
+        const started = fishing ? toy?.startFishing() : toy?.startLaser()
+        if (started === 'busy') sayBusy()
+      },
+    )
+  }
   // Hunger (core/care/hunger.ts): only while the user is at the PC and nothing else is going on.
   setInterval(() => {
     weather.retryAlert() // rain coming, and the duck couldn't say so earlier
@@ -956,10 +1098,11 @@ async function start(): Promise<void> {
     askAutoCheck()
     tryBloom() // a seed planted yesterday may be ready (this check also sees the day change)
     dressSoon() // night may have fallen (Auto-Dress)
+    liven()
     const now = Date.now()
     if (!settings.hungerTalk || powerMonitor.getSystemIdleTime() >= HUNGER_IDLE_SECONDS) return
     if (awaySince !== undefined || busyNow() || breaks.busy || talk.isOpen) return
-    if (tracker.focusing || !duck.window.isVisible()) return
+    if (tracker.focusing || !duck.window.isVisible() || inCall() || letterWindow.open) return
     const level = hungerAt(new Date(now), hunger.lastFedAt, economy.hunger)
     if (!shouldSayHungry(level, now, hunger.lastSaidAt, economy.hunger)) return
     hunger = saidAt(hunger, now)
@@ -1085,7 +1228,6 @@ async function start(): Promise<void> {
   }
   // "Hide for 1 hour" (tray): the duck, its minis, snacks and ball leave, then come back by
   // themselves. One timer, nothing saved: quitting meanwhile just brings it back next start.
-  let awayTimer: ReturnType<typeof setTimeout> | undefined
   const setAway = (away: boolean) => {
     if (away === (awayTimer !== undefined)) return
     if (away) {
@@ -1097,7 +1239,7 @@ async function start(): Promise<void> {
       duck.setAway(true)
       snacks.setHidden(true)
       ball.setHidden(true)
-      for (const friend of friends) friend.setHidden(true)
+      for (const friend of friends) friend.setHidden(minisHidden())
     } else {
       clearTimeout(awayTimer)
       awayTimer = undefined
@@ -1106,7 +1248,7 @@ async function start(): Promise<void> {
         snacks.setHidden(false)
         ball.setHidden(false)
       }
-      for (const friend of friends) friend.setHidden(fullscreen !== 'normal')
+      for (const friend of friends) friend.setHidden(minisHidden())
     }
     buildTray()
   }
@@ -1192,6 +1334,7 @@ async function start(): Promise<void> {
       quit: () => app.quit(),
       duckName: settings.names.duck,
       play: playMenu(),
+      friends: friendsAway,
     })
   }
   /** Saves settings from the Settings screen and applies what changed right away. */
@@ -1306,13 +1449,86 @@ async function start(): Promise<void> {
     logError('Now playing is unavailable', error)
   }
   let listening: Listening | undefined
-  const visitor = new VisitorWindow({
+  // A friend's duck visiting: it can be dragged anywhere, and it is off the screen whenever your
+  // duck is, or something is fullscreen (never over a video or a game).
+  const pinVisitor = (spot: Settings['friends']['visitorSpot']) => {
+    settings = { ...settings, friends: { ...settings.friends, visitorSpot: spot } }
+    saveSettings(storage, settings).catch((error) => logError('Could not save settings', error))
+  }
+  const visitor: VisitorWindow = new VisitorWindow({
     scale: () => settings.scale,
     duckBounds: () => duck.window.getBounds(),
+    pinned: () => settings.friends.visitorSpot,
+    pin: pinVisitor,
+    grabbable: !SHAPED,
+    menu: (window) =>
+      showVisitorMenu(
+        t,
+        window,
+        {
+          wave: () => void waveBack(),
+          reply: () => panel.open('friends-reply'),
+          snack: () => void shareSnack(),
+          sendHome: () => void friendsNet.act({ do: 'visit', member: null }),
+          ...(settings.friends.visitorSpot
+            ? {
+                follow: () => {
+                  pinVisitor(null)
+                  visitor.place()
+                },
+              }
+            : {}),
+        },
+        friendsAway,
+      ),
   })
+  const syncVisitor = () => {
+    if (duck.window.isDestroyed()) return
+    const away = settings.friends.outOfTheWay || !duck.window.isVisible()
+    visitor.setHidden(away || fullscreen !== 'normal')
+    // A message card gets out of the way at once too (and comes back after).
+    if (letters.waiting > 0) letters.look()
+  }
+  const setFriendsAway = (away: boolean) => {
+    if (away === settings.friends.outOfTheWay) return
+    settings = { ...settings, friends: { ...settings.friends, outOfTheWay: away } }
+    saveSettings(storage, settings).catch((error) => logError('Could not save settings', error))
+    for (const friend of friends) friend.setHidden(minisHidden())
+    syncVisitor()
+    buildTray()
+  }
+  duck.window.on('show', syncVisitor)
+  duck.window.on('hide', syncVisitor)
+  duck.window.on('move', () => visitor.duckMoved())
+  /** Waves at the group and says so (a wave on its own leaves no trace on your screen). */
+  const waveBack = async () => {
+    const result = await friendsNet.act({ do: 'wave' })
+    if (!duck.window.isVisible() || talk.isOpen || bubble.asking) return
+    const line = t(result.ok ? 'friends.youWaved' : 'friends.error.offline')
+    bubble.say(line, settings.names.duck, duck.window.getBounds(), settings.scale)
+  }
+  /** The visiting duck and yours do something together (switch "Our ducks play together"). */
+  const together = (kind: 'hop' | 'snack') => {
+    if (!settings.friends.together || !visitor.shown || !duck.window.isVisible()) return
+    visitor.perform(kind)
+    const event: CareEvent = kind === 'snack' ? 'friend-snack' : 'friend-dance'
+    duck.window.webContents.send(IPC.care, event)
+  }
+  /** A snack for two, from the visiting duck's menu: your friend gets it as a reaction. */
+  const shareSnack = async () => {
+    const text = `🍞 ${t('friends.react.snack')}`
+    const result = await friendsNet.act({ do: 'send', text })
+    if (result.ok || !duck.window.isVisible() || talk.isOpen || bubble.asking) return
+    const line = t('friends.error.offline')
+    bubble.say(line, settings.names.duck, duck.window.getBounds(), settings.scale)
+  }
   const friendsNet = new FriendsService({
     settings: () => settings.friends,
     save: async (next) => {
+      // Out of the group: nothing is left waiting. Muted: that friend's unread go.
+      if (next.invite !== settings.friends.invite) letters.clear()
+      for (const member of next.muted)
+        if (!settings.friends.muted.includes(member)) letters.drop(member)
       settings = { ...settings, friends: next }
       await saveSettings(storage, settings)
     },
@@ -1325,9 +1541,28 @@ async function start(): Promise<void> {
       song: settings.friends.share.music ? listening?.song : undefined,
     }),
     changed: (view) => panel.webContents?.send(IPC.friendsChanged, view),
-    message: (from, text) => {
+    sent: (sent) => {
+      letters.wrote(sent)
+      together(isSharedSnack(sent.text) ? 'snack' : 'hop')
+    },
+    seenBy: (of, name) => letters.readBy(of, name || t('friends.someone')),
+    today: () => letters.today(),
+    message: (from, text, sent, held) => {
+      if (visitor.visiting === from.member) together(isSharedSnack(text) ? 'snack' : 'hop')
+      // It waits until you click it (letters.ts). Switched off: it passes by in a bubble.
+      // Those that waited on the server arrive together, so they always wait for a click.
+      if (settings.friends.keepMessages || held)
+        return letters.receive({
+          from: from.member,
+          name: from.name,
+          ...(text ? { text } : {}),
+          sent,
+        })
+      // Passing by counts as read.
+      if (visitor.shown || canTalk()) friendsNet.sendSeen(from.member, sent)
       // Over the visitor when it is that friend, else in your duck's bubble.
-      if (visitor.visiting === from.member) return visitor.say(text ?? t('friends.waved'))
+      if (visitor.shown && visitor.visiting === from.member)
+        return visitor.say(text ?? t('friends.waved'))
       if (!canTalk()) return
       bubble.say(
         text ?? t('friends.waved'),
@@ -1336,7 +1571,10 @@ async function start(): Promise<void> {
         settings.scale,
       )
     },
-    visit: (friend) => visitor.show(friend),
+    visit: (friend) => {
+      syncVisitor()
+      visitor.show(friend)
+    },
     refresh: async () => {
       if (!settings.friends.share.music || !nowPlaying) {
         listening = undefined
@@ -1513,9 +1751,18 @@ async function start(): Promise<void> {
       reach: 16 * scale,
     }
   }
+  // Asleep, the connection may have died without a word: look at it at once.
+  powerMonitor.on('resume', () => friendsNet.wake())
+  powerMonitor.on('unlock-screen', () => friendsNet.wake())
+  // Messages left unread last time.
+  setTimeout(() => letters.look(), WELCOME_DELAY_MS)
+
   registerIpc({
     dashboard,
     friendsNet,
+    visitor,
+    letters,
+    letterWindow,
     friendOf: (sender) => friends.find((friend) => friend.owns(sender)),
     config,
     equip,
@@ -1556,7 +1803,8 @@ async function start(): Promise<void> {
     bubble,
     play: playService,
     floor,
-    duckMenu: () => showDuckMenu(t, duck.window, () => panel.toggle(), playMenu()),
+    duckMenu: () => showDuckMenu(t, duck.window, () => panel.toggle(), playMenu(), friendsAway),
+    visitAsked: () => setFriendsAway(false),
   })
 
   buildTray()

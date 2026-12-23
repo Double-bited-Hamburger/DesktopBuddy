@@ -3,7 +3,7 @@ import type { IncomingMessage } from 'node:http'
 import { createServer } from 'node:http'
 import type { Duplex } from 'node:stream'
 import { isId, MAX_FRAME } from '../src/core/friends/protocol'
-import type { Peer, RoomStore } from './room-core'
+import type { Held, Peer, RoomStore } from './room-core'
 import { RoomCore } from './room-core'
 
 /**
@@ -117,7 +117,16 @@ export function startLocalRelay(port: number, host = '127.0.0.1') {
     let room = rooms.get(id)
     if (!room) {
       const saved = new Map<string, string>()
+      const mail = new Map<string, Map<string, Held>>()
       const store: RoomStore = {
+        held: async (member) => new Map([...(mail.get(member) ?? [])].sort()),
+        hold: async (member, id, held) => {
+          const box = mail.get(member) ?? new Map<string, Held>()
+          mail.set(member, box.set(id, held))
+        },
+        drop: async (member, id) => {
+          mail.get(member)?.delete(id)
+        },
         list: async () => saved,
         put: async (member, box) => {
           saved.set(member, box)
@@ -157,6 +166,7 @@ export function startLocalRelay(port: number, host = '127.0.0.1') {
     const connection = new Connection(socket)
     const peer: Peer = {
       member,
+      acks: url.searchParams.get('ack') === '1',
       send: (text) => connection.send(text),
       close: (code, reason) => connection.close(code, reason),
     }
@@ -164,6 +174,8 @@ export function startLocalRelay(port: number, host = '127.0.0.1') {
     // Frames wait for join, so the hello always comes first.
     let ready: Promise<unknown> = room.core.join(peer)
     connection.onText = (text) => {
+      // Keep-alive: the Worker answers this itself (worker.ts).
+      if (text === 'ping') return connection.send('pong')
       ready = ready.then(() => room.core.message(peer, text))
     }
     connection.onClose = () => {

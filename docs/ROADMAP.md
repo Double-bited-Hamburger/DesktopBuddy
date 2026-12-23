@@ -19,6 +19,30 @@ history: `git show v1.2.0:docs/ROADMAP.md`.
 Each release was tested with `npm run check`, the smoke check and a dev build on a throwaway data
 folder. These still need a person, a real mouse, ears or another machine:
 
+- **Unreleased (moving the visiting duck):** two copies on a local relay, driven by scripts: click,
+  drag, hide and follow all worked with a pretend cursor. Not yet: a real mouse, a real fullscreen
+  video or game, a second screen, a screen unplugged, Linux.
+- **Unreleased, a known gap:** a visiting duck dragged to a second screen isn't hidden for a
+  fullscreen video there, so a message card over it could cover the video.
+- **Unreleased (offline messages):** two copies on the local relay: a message to a closed app
+  arrived on start, showed "Seen by" back, and did not repeat. **The Cloudflare relay has not been
+  redeployed**, so none of it has run there. Not tried: a real 1.2.8 friend, several days offline.
+- **Unreleased (a livelier duck):** a throwaway copy with the waiting times skipped showed the
+  invite, Play starting the game, a joke, and nothing with the switches off. Not yet: how often it
+  feels over a real day, the stretch reminder with real tracking, the Italian lines.
+- **Unreleased (Friends on Home, ducks together):** two copies driven by scripts. Not yet: watched by
+  eye (the hop, the pecking, your duck dancing), the reactions' emoji on another PC, the Italian card.
+- **Unreleased (Sent, Seen, reconnecting):** two copies on the local relay; network off and sleep
+  were imitated (a go-between that swallows everything, a made-up resume event). Not yet: a real
+  sleep, a real Wi-Fi drop, the real Cloudflare relay (it already answers the ping, so no deploy), a
+  friend on 1.2.8 in the same group.
+- **Unreleased (messages wait to be seen):** two copies driven by scripts. Not yet: a real click on
+  the card and on the envelope, a real call (microphone in use: only the registry reading was
+  checked, with no call running), a real fullscreen video or game, a focus session, the Italian
+  card, a second screen, Linux (no call detection there).
+- **Unreleased (friends out of the way, Stay here):** two copies driven by scripts with a pretend
+  cursor. Not yet: the tray tick and a mini's right-click with a real mouse, a ghost mini told to
+  stay, Linux.
 - **Unreleased (new panel layout):** seen in a dev build on Windows, driven over CDP (English light,
   Italian dark). Not yet: any real user trying it; a real mouse on the tabs, Feed, the ball and
   bubbles from Play; the Friends screen with friends; Stats and Focus with tracking on; a waiting

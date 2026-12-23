@@ -13,18 +13,52 @@ Your friends' ducks, live on your PC. For each friend you see:
 - **listening to music**: earphones on their duck, and, only if they switch it on, a small bubble
   with the song ("♪ Artist – Song")
 
-A friend's duck can **visit your taskbar** as a mini (the mini-friend window, wearing their
-outfit, with earphones when they listen). You can send a **wave** and short **messages**, shown as
-a bubble over their duck. Your own duck also wears earphones while you listen (local only).
+A friend's duck can **visit your taskbar** (its own small window, wearing their outfit, with
+earphones when they listen). You can **drag it anywhere** and it stays there, otherwise it follows
+your duck; a click offers Wave, Reply, Send home and Follow my duck (not on Linux, where clicks
+pass through it). It is off the screen whenever your duck is, and whenever something is fullscreen
+on your duck's screen. **Friends out of the way** (tray, duck menu) takes it and the minis off
+the screen until you untick it or ask for a visit again. You can send a **wave** and short **messages**. Your own duck also
+wears earphones while you listen (local only).
+
+A message or wave you receive **waits until you click it**: a card with the whole text over their
+visiting duck (or yours), with Wave back, Reply and OK. At a bad moment (a fullscreen video or game,
+a call, a focus session, the talk box, a break sign, friends out of the way) only a small envelope
+sits on your duck; clicking the duck opens the message, and it shows by itself once the moment has
+passed. Unread messages are still there after a restart. Both can be changed: "Messages wait until
+you click them" (Friends screen; off = a bubble that passes by) and "Stay quiet during calls"
+(Settings).
 
 No points or items are ever sent, so nothing can be traded, farmed or lost through Friends.
+
+**Quick reactions** (👋 ❤️ ☕ 🍞 😂) are ordinary short messages, so friends on any version get them.
+When a friend is around or wrote today, **Home** has a card with Visit, the last message and the
+reactions. While their duck visits, the two ducks hop and dance when either of you writes, and share a
+snack for 🍞 ("Our ducks play together" switches this off).
+
+The Friends screen lists **today's messages**. Yours say **Sent**, then **Seen by** (name) once that
+friend has clicked it (they can switch this off: "tell friends when I've read"). When nobody in the
+group is connected they say **Will arrive when they're online**: the relay keeps the message, still
+encrypted, until that friend's app starts (7 days at most, the newest 50 per friend). It then shows
+with the time it was written, and waits for a click even with "Messages wait until you click them"
+off. "Seen" waits the same way. A relay that hasn't been updated keeps nothing, and the app says
+**Not delivered**. Friends on 1.2.8 or older get what waited as ordinary bubbles when they start
+(several at once pass quickly), and ignore "seen", so what you send them stays "Sent".
+
+A connection can die without saying so (sleep, a changed network). The app pings the relay every 50 s
+and at once when the PC wakes or is unlocked; a ping unanswered for 10 s means it connects again
+(only for a relay that has answered a ping before, so an older self-hosted one is never dropped).
 
 ## The server: a Cloudflare Worker (free)
 
 - `relay/` holds a tiny **Cloudflare Worker with one Durable Object per friend group** ("room").
   The Worker only forwards: a duck connects with a WebSocket, sends a sealed (encrypted) update,
-  and the room passes it on to the others in the room. It keeps nothing on disk except, for each
-  member, their last sealed status (so a friend who connects later sees you straight away).
+  and the room passes it on to the others in the room. It keeps on disk only, for each member,
+  their last sealed status (so a friend who connects later sees you straight away) and the sealed
+  messages they haven't got yet. A message is deleted when their app confirms it, when either side
+  leaves the group, or after 7 days (cleared the next time anyone in the group connects).
+- **Updating the relay:** run `npm run relay:deploy` again. Older apps work with the new relay, and
+  newer apps work with an older one (without offline messages).
 - WebSocket hibernation keeps it inside the **free plan** for groups of friends (the room sleeps
   between messages; updates go out only when something changes, plus a heartbeat every few
   minutes).
@@ -52,7 +86,8 @@ No points or items are ever sent, so nothing can be traded, farmed or lost throu
 - Never sent: app or process names, window titles (other than the song from the music app, only
   with that switch on), points, items, tracking data, Today/Stats.
 - Messages: at most 80 characters, from invited friends only. Mute or remove a friend in one
-  click. No message history is kept on disk.
+  click. Messages you receive are saved on your PC (file `inbox`) so none is lost unread; ones you
+  have read are dropped after that day, and leaving the group empties it.
 - All network code lives in the main process; renderers only get validated views over IPC.
   Every message from the relay is size-limited and checked with zod after decryption; anything
   invalid is dropped.

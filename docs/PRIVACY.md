@@ -27,6 +27,13 @@ as each feature lands.
   is up (`SHQueryUserNotificationState`), and only then reads that window's rectangle and its
   **process name** (`chrome`, a game's exe name…) to decide whether the duck lies flat (a video)
   or leaves the screen (a game). Nothing is stored or sent; window titles are never read.
+- **Calls** (Windows, "Stay quiet during calls", on by default): while a friend's message waits,
+  and before the duck says something by itself, the app reads what Windows notes for its own
+  microphone icon (registry, `CapabilityAccessManager\\ConsentStore\\microphone`): only
+  **whether any app is using the microphone**. Which app is not kept, logged or sent, and no audio
+  is touched.
+- **Stretch reminder** (only while activity tracking is on): looks at today's recorded app names to
+  see how long you have been in one app. Nothing extra is recorded or sent.
 - **Staying in front** (Windows): the same look checks whether ordinary windows ended up in front of
   the duck. It reads only whether a window is visible and always on top, never which app it is.
 - **Talk to the duck** (rubber-duck mode) saves and sends nothing: what you type stays in that
@@ -90,7 +97,8 @@ as each feature lands.
    the relay sees a room id, a random member id, scrambled bytes and, like any server, IP
    addresses. Only what the user switches on is sent: the duck's name and outfit, at the PC or
    away, focusing, listening to music, the song title (**off by default**; from Windows'
-   "now playing" list, music only, never videos, every 30 s while connected; see FRIENDS.md) and messages (80 characters).
+   "now playing" list, music only, never videos, every 30 s while connected; see FRIENDS.md) and messages (80 characters),
+   and "I read it" for a message you clicked (on by default, its own switch).
    Never sent: app names, other window titles, points, items, tracking data. See
    [FRIENDS.md](FRIENDS.md).
 6. **No dark data.** Every stored field is listed here; a change to what is stored updates this
@@ -102,6 +110,7 @@ as each feature lands.
 | --------------------- | -------------------------------------------------------------------- | ------- |
 | `settings`            | scale, language, volume, points-pill toggle, theme, duck switches (wander/naps/chatter/fidget), loadout (skin/hat/face), `names` (the duck's name and yours, both optional, empty by default), `welcomeBack`, `weatherCity` (empty = weather off), `weatherAlerts`, `fullscreen` (video/games choice), `companions` (the minis out), `updates` (`autoCheck`, `asked`, `announced`: the last version the duck told you about); `tracking`: enabled, ignore list (lowercase process names), the user's app categories | 0.2.0   |
 | `weather`             | the city typed, where it is (name, country, position rounded to ~1 km), the last weather kind and when it was checked, the latest forecast (12 hours, 7 days) and when the duck last warned about rain; emptied when the city is cleared | 0.4.0 / 0.8.0 |
+| `inbox`               | friends' messages and waves: sender id and name, text, when, seen or not; and today's you sent, with who saw them. Read and sent ones go after that day; leaving the group, or muting a friend (their unread), removes them | unreleased |
 | `smoke-bar`           | how full the cigar smoke bar is and when it last changed              | 0.6.1   |
 | `ledger`              | points history `{ts, source, delta}`                                 | 0.2.0 |
 | `inventory`           | owned item ids, opens-without-a-hit per gift box, last free-gift time | 0.2.0 |
@@ -114,5 +123,7 @@ as each feature lands.
 
 - `enabled`, `relay` (address), `invite` (the group's invite code, which holds its secret: kept on
   this PC only), `member` (this PC's random id in the group), `share` (the switches), `muted`
-  (member ids whose messages are hidden). Friends' statuses and messages are kept in memory only,
-  never written to disk. "Leave" asks the relay to forget this PC's last status.
+  (member ids whose messages are hidden). Friends' statuses are kept in memory only, never written to disk; their messages are
+  in `inbox` (above). While a friend is offline, the relay keeps your message to them, encrypted,
+  until their app gets it (7 days at most). "Leave" asks the relay to forget this PC's last status
+  and any waiting messages, both ways.

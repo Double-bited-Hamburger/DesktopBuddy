@@ -42,6 +42,8 @@ import type { DuckWindow } from './duck-window'
 import type { FloorService } from './floor'
 import type { FriendWindow } from './friend-window'
 import type { FriendsService } from './friends'
+import type { LetterWindow } from './letter-window'
+import type { LetterDesk } from './letters'
 import type { PanelWindow } from './panel-window'
 import type { PillWindow } from './pill-window'
 import type { PlayService } from './play'
@@ -53,6 +55,7 @@ import type { SoapPlay } from './soap-play'
 import type { TalkWindow } from './talk-window'
 import type { TrickControl } from './tricks'
 import type { UpdateService } from './updates'
+import type { VisitorWindow } from './visitor-window'
 
 // 1.2.0 payloads (zod, strict: nothing extra gets through).
 const ToggleSchema = z.strictObject({ enabled: z.boolean() })
@@ -119,6 +122,13 @@ interface IpcDeps {
   readonly progression: ProgressionService
   /** Friends over the relay (opt-in, docs/FRIENDS.md). */
   readonly friendsNet: FriendsService
+  /** The visiting friend's duck (its page hovers, drags and opens its menu). */
+  readonly visitor: VisitorWindow
+  /** Friends' messages waiting to be seen, and the card showing one. */
+  readonly letters: LetterDesk
+  readonly letterWindow: LetterWindow
+  /** The Friends screen asked for a visit. */
+  readonly visitAsked: () => void
   /** Tracking settings, Today/Stats views, erase/export and focus sessions. */
   readonly activity: ActivityControls
   /** The Settings screen: validated patches, autostart, export / erase everything, restart. */
@@ -170,6 +180,10 @@ export function registerIpc({
   progress,
   progression,
   friendsNet,
+  visitor,
+  visitAsked,
+  letters,
+  letterWindow,
   activity,
   settings,
   breaks,
@@ -327,6 +341,21 @@ export function registerIpc({
   })
   ipcMain.on(IPC.friendGrab, (event) => friendOf(event.sender)?.grab())
   ipcMain.on(IPC.friendDrop, (event) => friendOf(event.sender)?.drop())
+  ipcMain.on(IPC.friendMenu, (event) => friendOf(event.sender)?.openMenu())
+
+  // The visiting duck's page: the same, and only from that page.
+  ipcMain.on(IPC.visitorHover, (event, over: unknown) => {
+    if (visitor.owns(event.sender) && typeof over === 'boolean') visitor.hover(over)
+  })
+  ipcMain.on(IPC.visitorGrab, (event) => {
+    if (visitor.owns(event.sender)) visitor.grab()
+  })
+  ipcMain.on(IPC.visitorDrop, (event) => {
+    if (visitor.owns(event.sender)) visitor.drop()
+  })
+  ipcMain.on(IPC.visitorMenu, (event) => {
+    if (visitor.owns(event.sender)) visitor.openMenu()
+  })
 
   // The talk box says only *that* something was typed; there is no payload to validate.
   ipcMain.on(IPC.talkTyped, (event) => {
@@ -409,6 +438,16 @@ export function registerIpc({
   })
   ipcMain.on(IPC.noteCopy, (event) => {
     if (fromDuck(event.sender)) play.copyNote()
+  })
+  ipcMain.on(IPC.duckMail, (event) => {
+    if (fromDuck(event.sender)) letters.openNow()
+  })
+  ipcMain.on(IPC.letterSize, (event, height: unknown) => {
+    if (letterWindow.owns(event.sender)) letterWindow.size(height)
+  })
+  ipcMain.on(IPC.letterPick, (event, choice: unknown) => {
+    if (!letterWindow.owns(event.sender)) return
+    if (choice === 'wave' || choice === 'reply' || choice === 'ok') letters.pick(choice)
   })
   ipcMain.on(IPC.duckHover, (event, over: unknown) => {
     if (fromDuck(event.sender) && typeof over === 'boolean') play.duckHover(over)
@@ -533,6 +572,8 @@ export function registerIpc({
     if (!fromPanel(event.sender)) throw new Error('Unknown sender')
     const parsed = FriendsActionSchema.safeParse(action)
     if (!parsed.success) throw new Error('Invalid friends action')
+    // Asking for a visit ends "Friends out of the way": you want to see them.
+    if (parsed.data.do === 'visit' && parsed.data.member) visitAsked()
     return friendsNet.act(parsed.data)
   })
 

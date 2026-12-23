@@ -23,6 +23,8 @@ import {
 import type { CatalogItem } from '../core/catalog/catalog'
 import type { Flight } from '../core/flight'
 import { DUCK_FEEL, flightStep } from '../core/flight'
+import type { Spot } from '../core/friends/visit'
+import { placeStanding } from '../core/friends/visit'
 import type { FloorBounds } from '../core/stage'
 import { clamp, STAGE_SIZE, WALK_SPEED, walkStep } from '../core/stage'
 import type { Rect } from '../core/types'
@@ -66,6 +68,12 @@ export interface FriendDeps {
    * minis are close enough for leapfrog (1.2.0). Cheap: two numbers compared.
    */
   readonly moved?: (friend: FriendWindow, decided: boolean) => void
+  /** Where this mini was told to stay, if it was. */
+  readonly spot: (id: string) => Spot | undefined
+  /** Remembers that spot, or forgets it (null: it walks again). */
+  readonly keep: (id: string, spot: Spot | null) => void
+  /** Right-clicked: show its menu over this window. */
+  readonly menu: (friend: FriendWindow, window: BrowserWindow) => void
 }
 
 /** A snack the friend is walking over to: `arrive` eats it (false if it went), or it gives up. */
@@ -105,6 +113,10 @@ export class FriendWindow {
   private held: { readonly dx: number; readonly dy: number } | undefined
   private hovered = false
   private falling = false
+  /** Out, but not on the screen (a fullscreen app, "Hide for 1 hour"): no timers meanwhile. */
+  private hidden = false
+  /** Told to stay here (its middle and feet): no walking, no games, until "Walk again". */
+  private stay: Spot | null = null
   /** Its place in the parade line (0 = right behind your duck). */
   private paradeSlot = 0
 
@@ -112,6 +124,33 @@ export class FriendWindow {
     this.deps = deps
     this.item = item
     this.flies = item.motion === 'fly'
+    this.stay = deps.spot(item.id) ?? null
+  }
+
+  /** It was told to stay where it is. */
+  get staying(): boolean {
+    return this.stay !== null
+  }
+
+  /** "Stay here": it stops where it is (also in mid-air) and keeps that spot. */
+  stayHere(): void {
+    if (!this.window || this.hidden || this.held) return
+    this.giveUpFetch()
+    this.stopTimers()
+    this.stay = this.feet()
+    this.deps.keep(this.item.id, this.stay)
+    this.settle()
+  }
+
+  /** "Walk again": back to its own life. */
+  walkAgain(): void {
+    this.stay = null
+    this.deps.keep(this.item.id, null)
+    if (this.window && !this.hidden && !this.held) this.resume()
+  }
+
+  openMenu(): void {
+    if (this.window && !this.hidden && !this.held) this.deps.menu(this, this.window)
   }
 
   setEnabled(enabled: boolean, nth = 0): void {
@@ -142,8 +181,9 @@ export class FriendWindow {
     const busy = ['meet', 'dance', 'fetch', 'eat', 'parade', 'leap', 'brace', 'cheer'].includes(
       this.state,
     )
-    if (!this.window || this.flies || busy || this.held || this.falling || this.deps.quiet())
-      return false
+    if (!this.window || this.hidden || this.stay || this.flies) return false
+    if (busy || this.held || this.falling) return false
+    if (this.deps.quiet()) return false
     this.fetching = snack
     this.goal = x
     this.enter('fetch')
@@ -152,7 +192,8 @@ export class FriendWindow {
 
   /** Where it stands and what it does, for leapfrog (undefined while hidden, held or falling). */
   get spot(): LeapfrogMini | undefined {
-    if (!this.window?.isVisible() || this.flies || this.held || this.falling) return undefined
+    if (!this.window?.isVisible() || this.stay || this.flies || this.held || this.falling)
+      return undefined
     return { middle: this.middle, y: this.y, state: this.state }
   }
 
@@ -204,7 +245,7 @@ export class FriendWindow {
    * when it can't now (hidden, carried, falling, not out).
    */
   parade(nth: number): boolean {
-    if (!this.window?.isVisible() || this.held || this.falling) return false
+    if (!this.window?.isVisible() || this.stay || this.held || this.falling) return false
     this.giveUpFetch()
     this.stopTimers()
     this.state = 'parade'
@@ -271,6 +312,24 @@ export class FriendWindow {
     return miniLane(this.areas, this.middle, this.y, this.deps.scale()) ?? this.duckLane()
   }
 
+  /** Its middle and feet, as a spot to stay at. */
+  private feet(): Spot {
+    return { x: Math.round(this.x + this.size / 2), y: Math.round(this.y + this.size) }
+  }
+
+  /** Puts it on the spot it was told to keep (on a screen that is still there), standing still. */
+  private settle(): void {
+    if (!this.stay) return
+    this.readAreas()
+    const size = this.size
+    const { bounds } = placeStanding(this.stay, this.areas, { size, width: size, height: size })
+    this.x = bounds.x
+    this.y = bounds.y
+    this.place()
+    this.state = 'idle'
+    this.tell()
+  }
+
   private readAreas(): void {
     this.areas = screen.getAllDisplays().map((d) => d.workArea)
   }
@@ -281,7 +340,7 @@ export class FriendWindow {
    * (fetching, eating, napping, in a parade, held). False when it didn't.
    */
   cheer(): boolean {
-    if (!this.out || this.held) return false
+    if (!this.out || this.hidden || this.stay || this.held) return false
     if (this.state !== 'idle' && this.state !== 'walk') return false
     this.enter('dance')
     return true
@@ -302,6 +361,10 @@ export class FriendWindow {
     )
     this.y = lane.y
     this.flyClock = nth * 2.5 // two ghosts would not overlap
+    if (this.stay) {
+      this.x = this.stay.x - this.size / 2
+      this.y = this.stay.y - this.size
+    }
     const window = new BrowserWindow({
       x: Math.round(this.x),
       y: Math.round(this.y),
@@ -327,8 +390,11 @@ export class FriendWindow {
     // Click-through, but the page still hears the mouse so it can tell when it's over the mini.
     window.setIgnoreMouseEvents(true, this.deps.grabbable ? { forward: true } : undefined)
     window.once('ready-to-show', () => {
+      // Let out while hidden: it waits off the screen.
+      if (this.hidden) return
       window.showInactive()
-      if (this.flies) this.fly()
+      if (this.stay) this.settle()
+      else if (this.flies) this.fly()
       else this.enter('idle')
     })
     window.on('closed', () => {
@@ -349,6 +415,7 @@ export class FriendWindow {
 
   /** Hidden for a while (a fullscreen game) or back: timers stop while it is hidden. */
   setHidden(hidden: boolean): void {
+    this.hidden = hidden
     if (!this.window) return
     if (hidden) {
       this.held = undefined
@@ -365,7 +432,8 @@ export class FriendWindow {
 
   /** Back to its own life: a ghost floats again, a walker drops to its floor if it isn't on it. */
   private resume(): void {
-    if (this.flies) this.fly()
+    if (this.stay) this.settle()
+    else if (this.flies) this.fly()
     else if (this.y < this.lane().y) this.fall()
     else {
       this.y = this.lane().y // let go below the floor (over the taskbar): pops back up
@@ -377,6 +445,10 @@ export class FriendWindow {
   /** The size changed in Settings: the canvas stretches, the window goes back on the floor. */
   setScale(): void {
     if (this.held) this.drop()
+    if (this.stay) {
+      this.settle()
+      return
+    }
     this.readAreas()
     const lane = this.lane()
     this.x = clamp(this.x, lane.minX, lane.maxX)
@@ -426,6 +498,11 @@ export class FriendWindow {
     this.held = undefined
     this.stopTimers()
     this.readAreas()
+    // A staying mini stays exactly where it was put: no fall.
+    if (this.stay) {
+      this.stay = this.feet()
+      this.deps.keep(this.item.id, this.stay)
+    }
     this.resume()
   }
 
@@ -462,6 +539,11 @@ export class FriendWindow {
    */
   private fly(): void {
     this.stopTimers()
+    if (this.hidden) return
+    if (this.stay) {
+      this.settle()
+      return
+    }
     this.state = 'idle'
     this.tell()
     this.steps = setInterval(() => {
@@ -487,6 +569,11 @@ export class FriendWindow {
   private enter(state: FriendState): void {
     this.stopTimers()
     if (this.held) return // it carries on once it's let go
+    if (this.hidden) return // it starts over when it is shown again (resume)
+    if (this.stay) {
+      this.settle()
+      return
+    }
     if (this.state === 'fetch' && state !== 'eat') this.giveUpFetch()
     this.state = state
     if (state === 'snuggle')

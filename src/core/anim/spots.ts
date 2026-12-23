@@ -58,6 +58,8 @@ export const SPEED_LINES_SPOT: Point = { x: 0, y: 20 }
 /** Bouncing off an edge while racing: a puff of dust at its feet, on the side it came from. */
 export const DUST_SPOT: Point = { x: 0, y: 32 }
 /** The heart of a petted duck, beside its head. */
+/** A friend's message waiting: an envelope up and ahead of the head. */
+export const MAIL_SPOT: Point = { x: 30, y: 3 }
 export const HEART_SPOT: Point = { x: 23, y: 3 }
 /** Rain or snow: the umbrella's top-left (behind the duck, its handle hidden by the head). */
 export const UMBRELLA_SPOT: Point = { x: 12, y: 0 }
@@ -215,6 +217,7 @@ export const SPOT_SPRITES: readonly { spot: Point; sprite: string }[] = [
   { spot: EXCLAIM_SPOT, sprite: 'emotes/exclaim' },
   { spot: CONFETTI_SPOT, sprite: 'emotes/confetti' },
   { spot: LASER_DOT_SPOT, sprite: 'toys/laser-dot' },
+  { spot: MAIL_SPOT, sprite: 'emotes/envelope' },
 ]
 
 /**

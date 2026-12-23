@@ -72,12 +72,16 @@ const SEARCH_KEYS: Readonly<Record<GroupId, readonly string[]>> = {
     'settings.appAwareProps',
     'settings.musicHeadbob',
     'settings.cursorCuriosity',
+    'settings.playInvites',
+    'settings.jokes',
+    'settings.longAppReminder',
     'settings.cozyHint',
   ],
   names: [
     'settings.names.duck',
     'settings.names.you',
     'settings.welcomeBack',
+    'settings.quietInCalls',
     'settings.hunger',
     'settings.names.hint',
   ],
@@ -135,10 +139,16 @@ function summary(t: Translator, view: SettingsView, id: GroupId): string {
     }
     case 'cozy':
       return t('settings.sum.count', {
-        n: [view.careNudges, view.appAwareProps, view.musicHeadbob, view.cursorCuriosity].filter(
-          Boolean,
-        ).length,
-        of: 4,
+        n: [
+          view.careNudges,
+          view.appAwareProps,
+          view.musicHeadbob,
+          view.cursorCuriosity,
+          view.playInvites,
+          view.jokes,
+          view.longAppReminder,
+        ].filter(Boolean).length,
+        of: 7,
       })
     case 'names':
       return [view.names.duck, view.names.you].filter(Boolean).join(' · ') || '—'
@@ -417,6 +427,30 @@ export function Settings({ t, onChange }: SettingsProps) {
 
       <Group id="cozy" {...group('cozy')}>
         <label class="row">
+          <span>{t('settings.playInvites')}</span>
+          <input
+            type="checkbox"
+            checked={view.playInvites}
+            onChange={(e) => set({ playInvites: e.currentTarget.checked })}
+          />
+        </label>
+        <label class="row">
+          <span>{t('settings.jokes')}</span>
+          <input
+            type="checkbox"
+            checked={view.jokes}
+            onChange={(e) => set({ jokes: e.currentTarget.checked })}
+          />
+        </label>
+        <label class="row">
+          <span>{t('settings.longAppReminder')}</span>
+          <input
+            type="checkbox"
+            checked={view.longAppReminder}
+            onChange={(e) => set({ longAppReminder: e.currentTarget.checked })}
+          />
+        </label>
+        <label class="row">
           <span>{t('settings.careNudges')}</span>
           <input
             type="checkbox"
@@ -488,6 +522,14 @@ export function Settings({ t, onChange }: SettingsProps) {
             type="checkbox"
             checked={view.welcomeBack}
             onChange={(e) => set({ welcomeBack: e.currentTarget.checked })}
+          />
+        </label>
+        <label class="row">
+          <span>{t('settings.quietInCalls')}</span>
+          <input
+            type="checkbox"
+            checked={view.quietInCalls}
+            onChange={(e) => set({ quietInCalls: e.currentTarget.checked })}
           />
         </label>
         <label class="row">

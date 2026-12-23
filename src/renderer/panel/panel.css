@@ -1540,6 +1540,66 @@ button.armed {
   gap: 6px;
 }
 
+.reactions {
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+}
+
+.reaction {
+  flex: 1;
+  font-size: 18px;
+}
+
+.home-friends {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  text-align: left;
+}
+
+.home-friends h3,
+.home-friends p {
+  margin: 0;
+}
+
+.home-friend {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.home-friend .grow {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.friends-today {
+  list-style: none;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  text-align: left;
+}
+
+.friends-today li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: baseline;
+}
+
+.friends-today .said {
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+
+.friends-today .state {
+  margin-left: auto;
+}
+
 .friends-state {
   margin: 0;
   font-weight: bold;

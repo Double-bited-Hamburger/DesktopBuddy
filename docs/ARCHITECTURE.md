@@ -501,6 +501,18 @@ Production build (`electron-vite preview`), `BUDDY_SNOW=1`, a throwaway data fol
   load, one run each). Going under 140 would mean drawing the show in a window that is already
   open. CPU not measured.
 
+### Quick check of Friends round 2 (unreleased, 2026-12-23, owner's PC in active use)
+
+- **Resting app** (`npm run perf`, idle, 2 runs): **113.6 / 106.8 MB** (under 120), CPU 1.62% of one
+  core in both. That is above the 1% budget, on a PC in use; the quiet baseline was 0.55%. Nothing
+  new runs while no message waits, but it was **not** compared with the previous build on the same
+  day, so measure again with nobody at the PC before releasing.
+- **A message waiting** adds one 2 s timer (a fullscreen question and reading the microphone notes
+  in the registry, ~0.6 ms), and no timer once it is read.
+- **A message card on screen** adds about 9 MB, and the visiting duck about 3 MB more (two copies
+  with debug ports open, which inflates the totals: 136 → 145 → 148 MB; only the differences mean
+  something).
+
 ### Quick RAM check of a soap bubbles session (1.1.0, 2026-11-17, owner's PC in light use)
 
 Production build (`electron-vite preview`), throwaway data folder, `BUDDY_BUBBLES=12` (a session

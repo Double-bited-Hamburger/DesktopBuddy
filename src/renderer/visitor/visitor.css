@@ -54,6 +54,29 @@ body {
   background: #dcc8a0;
 }
 
+/* Three little hops. `translate` adds to the screen-edge shift (`transform`). */
+.hop {
+  animation: hop 1.2s steps(4, end) 1;
+}
+
+@keyframes hop {
+  0%,
+  33%,
+  66%,
+  100% {
+    translate: 0 0;
+  }
+  16%,
+  50%,
+  83% {
+    translate: 0 -10px;
+  }
+}
+
+body.over {
+  cursor: grab;
+}
+
 canvas {
   display: block;
   image-rendering: pixelated;

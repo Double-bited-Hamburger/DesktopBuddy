@@ -51,18 +51,36 @@ class FakeWindow extends Emitter {
   close(): void {
     this.destroy()
   }
-  setBounds(): void {}
+  bounds: unknown
+  visible = false
+  setBounds(bounds: unknown): void {
+    this.bounds = bounds
+  }
   setAlwaysOnTop(): void {}
   setIgnoreMouseEvents(): void {}
-  showInactive(): void {}
+  showInactive(): void {
+    this.visible = true
+  }
+  hide(): void {
+    this.visible = false
+  }
+  isVisible(): boolean {
+    return this.visible
+  }
 }
+
+const AREA = { x: 0, y: 0, width: 1920, height: 1040 }
+const cursor = { x: 0, y: 0 }
 
 const loaded: (string | undefined)[] = []
 vi.mock('electron', () => ({
   BrowserWindow: FakeWindow,
   app: { getPath: () => '' },
   screen: {
-    getDisplayMatching: () => ({ workArea: { x: 0, y: 0, width: 1920, height: 1040 } }),
+    on: () => undefined,
+    getDisplayMatching: () => ({ workArea: AREA }),
+    getAllDisplays: () => [{ workArea: AREA }],
+    getCursorScreenPoint: () => ({ ...cursor }),
   },
 }))
 vi.mock('../../src/main/log', () => ({ logError: () => undefined, logWarn: () => undefined }))
@@ -75,6 +93,7 @@ vi.mock('../../src/main/pages', () => ({
 }))
 const { BubbleWindow } = await import('../../src/main/bubble-window')
 const { VisitorWindow } = await import('../../src/main/visitor-window')
+const { FriendWindow } = await import('../../src/main/friend-window')
 
 const DUCK = { x: 900, y: 900, width: 120, height: 120 }
 const said = () => JSON.parse(decodeURIComponent(loaded.at(-1) ?? '')).text
@@ -125,11 +144,97 @@ describe('the speech bubble', () => {
   })
 })
 
+describe('a mini friend', () => {
+  const item = { id: 'mini-duck' } as unknown as ConstructorParameters<typeof FriendWindow>[1]
+  const deps = {
+    scale: () => 3,
+    floor: () => ({ minX: 0, maxX: 1800, y: 920 }),
+    duckMiddle: () => 960,
+    duckFacing: () => 1 as const,
+    quiet: () => false,
+    onMeet: () => undefined,
+    duckAsleep: () => false,
+    grabbable: true,
+    spot: () => undefined,
+    keep: () => undefined,
+    menu: () => undefined,
+  }
+
+  it('let out while the minis are hidden, waits off the screen with no timer', () => {
+    vi.useFakeTimers()
+    const friend = new FriendWindow(deps, item)
+    friend.setHidden(true)
+    friend.setEnabled(true)
+    const window = FakeWindow.opened[0]
+    window?.emit('ready-to-show')
+    friend.duckSleeping(false)
+    expect(friend.cheer()).toBe(false)
+    expect(window?.visible).toBe(false)
+    expect(vi.getTimerCount()).toBe(0)
+    friend.setHidden(false)
+    expect(window?.visible).toBe(true)
+    expect(vi.getTimerCount()).toBeGreaterThan(0)
+    friend.setEnabled(false)
+    vi.useRealTimers()
+  })
+
+  it('stays where it is put when told to, with no timer, until it walks again', () => {
+    vi.useFakeTimers()
+    const kept: ({ x: number; y: number } | null)[] = []
+    const friend = new FriendWindow({ ...deps, keep: (_id, spot) => kept.push(spot) }, item)
+    friend.setEnabled(true)
+    const window = FakeWindow.opened[0]
+    window?.emit('ready-to-show')
+    friend.stayHere()
+    expect(vi.getTimerCount()).toBe(0)
+    expect(friend.spot).toBeUndefined()
+    expect(friend.cheer()).toBe(false)
+    expect(friend.parade(0)).toBe(false)
+    // Picked up and let go in mid-air: it stays up there.
+    Object.assign(cursor, { x: 1000, y: 900 })
+    friend.grab()
+    Object.assign(cursor, { x: 700, y: 400 })
+    vi.advanceTimersByTime(100)
+    friend.drop()
+    const first = kept[0] as { x: number; y: number }
+    expect(kept.at(-1)).toEqual({ x: first.x - 300, y: first.y - 500 })
+    expect(vi.getTimerCount()).toBe(0)
+    friend.walkAgain()
+    expect(kept.at(-1)).toBeNull()
+    expect(vi.getTimerCount()).toBeGreaterThan(0)
+    friend.setEnabled(false)
+    vi.useRealTimers()
+  })
+})
+
 describe('a visiting friend', () => {
+  const friend = {
+    member: 'a',
+    name: 'Ada',
+    look: { skin: 'mint' },
+    presence: 'here',
+  } as unknown as FriendView
+
+  function visit(pinned: { x: number; y: number } | null = null) {
+    const calls = { pinned, menus: 0 }
+    const visitor = new VisitorWindow({
+      scale: () => 3,
+      duckBounds: () => DUCK,
+      pinned: () => calls.pinned,
+      pin: (spot) => {
+        calls.pinned = spot
+      },
+      menu: () => {
+        calls.menus++
+      },
+      grabbable: true,
+    })
+    return { visitor, calls }
+  }
+
   it('comes back after a crash, looking the same', async () => {
-    const visitor = new VisitorWindow({ scale: () => 3, duckBounds: () => DUCK })
-    const friend = { member: 'a', name: 'Ada', look: { skin: 'mint' }, presence: 'here' }
-    visitor.show(friend as unknown as FriendView)
+    const { visitor } = visit()
+    visitor.show(friend)
     await tick()
     const contents = FakeWindow.opened[0]?.webContents
     expect(contents?.sent).toHaveLength(1)
@@ -139,6 +244,38 @@ describe('a visiting friend', () => {
     expect(contents?.sent).toHaveLength(2)
     expect(contents?.sent[1]).toEqual(contents?.sent[0])
     expect(visitor.visiting).toBe('a')
+    visitor.close()
+  })
+
+  it('stays off the screen while hidden, also when the visit starts then', async () => {
+    const { visitor } = visit()
+    visitor.setHidden(true)
+    visitor.show(friend)
+    await tick()
+    expect(FakeWindow.opened[0]?.visible).toBe(false)
+    expect(visitor.shown).toBe(false)
+    visitor.setHidden(false)
+    expect(FakeWindow.opened[0]?.visible).toBe(true)
+    visitor.setHidden(true)
+    expect(FakeWindow.opened[0]?.visible).toBe(false)
+    visitor.close()
+  })
+
+  it('goes where it is dragged, and a press that does not move it opens its menu', async () => {
+    const { visitor, calls } = visit()
+    visitor.show(friend)
+    await tick()
+    Object.assign(cursor, { x: 1070, y: 980 })
+    visitor.grab()
+    Object.assign(cursor, { x: 1072, y: 981 })
+    visitor.drop()
+    expect(calls).toEqual({ pinned: null, menus: 1 })
+    visitor.grab()
+    Object.assign(cursor, { x: 372, y: 481 })
+    visitor.drop()
+    // It stood right of the duck (middle 1080, feet 1020) and moved as far as the cursor did.
+    expect(calls).toEqual({ pinned: { x: 380, y: 520 }, menus: 1 })
+    expect(FakeWindow.opened[0]?.bounds).toEqual({ x: 270, y: 336, width: 220, height: 184 })
     visitor.close()
   })
 })

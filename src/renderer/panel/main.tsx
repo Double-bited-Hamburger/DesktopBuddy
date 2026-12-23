@@ -24,7 +24,8 @@ import { Today } from './today'
 const dictionaries = { en, it }
 
 /** A screen name from main (the URL hash or `onGo`), if it is one. */
-const screenOf = (name: string): Screen | undefined => SCREENS.find((s) => s === name)
+const screenOf = (name: string): Screen | undefined =>
+  SCREENS.find((s) => s === (name === 'friends-reply' ? 'friends' : name))
 
 const darkQuery = window.matchMedia('(prefers-color-scheme: dark)')
 
@@ -65,6 +66,8 @@ function App() {
   const [language, setLanguage] = useState('en')
   // Main may open the panel on a screen (the duck menu's Hold a Note… opens Play).
   const [screen, setScreen] = useState<Screen>(() => screenOf(location.hash.slice(1)) ?? 'home')
+  // Counts up each time main opens Friends to write back: the message box takes the focus.
+  const [replying, setReplying] = useState(() => (location.hash === '#friends-reply' ? 1 : 0))
   const [store, setStore] = useState<StoreView | undefined>()
   const [theme, setTheme] = useState<Theme>('system')
   const [progression, setProgression] = useState<ProgressionView | undefined>()
@@ -94,6 +97,7 @@ function App() {
     const offGo = window.buddy.panel.onGo((name) => {
       const next = screenOf(name)
       if (next) setScreen(next)
+      if (name === 'friends-reply') setReplying((n) => n + 1)
     })
     return () => {
       offGo()
@@ -219,7 +223,7 @@ function App() {
         {store && screen === 'quests' && <Quests t={t} quests={store.quests} onGo={setScreen} />}
         {screen === 'journey' && <Journey t={t} language={language} />}
         {screen === 'play' && <Play t={t} dark={dark} />}
-        {screen === 'friends' && <Friends t={t} />}
+        {screen === 'friends' && <Friends t={t} replying={replying} />}
         {screen === 'today' && <Today t={t} />}
         {screen === 'stats' && <Stats t={t} language={language} onGo={setScreen} />}
         {screen === 'settings' && <Settings t={t} onChange={settingsChanged} />}

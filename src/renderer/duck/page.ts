@@ -177,6 +177,8 @@ export interface DuckPage {
   music: boolean
   /** Dev specs on (the debug walkthrough). */
   devSpecs: boolean
+  /** A friend's message waits: an envelope shows, and a click opens it. */
+  mail: boolean
   /** A note in its beak. */
   note: boolean
   cozyDays: number
@@ -321,6 +323,7 @@ export async function createPage(): Promise<DuckPage> {
     app: 'none',
     music: false,
     devSpecs: false,
+    mail: false,
     note: config.note === true,
     cozyDays: config.cozyDays ?? 0,
     curiosity: config.cursorCuriosity !== false,

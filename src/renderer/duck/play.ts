@@ -175,6 +175,9 @@ export function listenPlay(page: DuckPage): void {
           machine.enter('headbob')
         } else if (!event.on && machine.state === 'headbob') machine.enter('idle')
         break
+      case 'mail':
+        page.mail = event.on
+        break
       case 'specs':
         page.devSpecs = event.on
         break

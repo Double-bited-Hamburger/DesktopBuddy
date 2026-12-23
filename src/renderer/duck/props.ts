@@ -12,6 +12,8 @@ export interface FramePair {
 /** Everything the duck page draws that isn't the duck: snacks, emotes, furniture, weather. */
 export interface Props {
   readonly bubble: Frame | undefined
+  /** A friend's message waits (1.3). */
+  readonly envelope: Frame | undefined
   readonly heart: Frame | undefined
   readonly digits: Sprite
   readonly snacks: Readonly<Record<Snack, FramePair>>
@@ -89,6 +91,7 @@ export async function loadProps(): Promise<Props> {
   return {
     bubble: (await frames('emotes', 'quack-bubble'))[0],
     heart: (await frames('emotes', 'heart'))[0],
+    envelope: (await frames('emotes', 'envelope'))[0],
     digits: await loadSprite('ui', 'points-digits'),
     snacks: {
       bread: withMirrored(await frames('toys', 'bread')),

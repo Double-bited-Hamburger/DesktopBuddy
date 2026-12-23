@@ -1,4 +1,5 @@
-import type { AddressInfo } from 'node:net'
+import type { AddressInfo, Socket } from 'node:net'
+import { connect, createServer } from 'node:net'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { startLocalRelay } from '../../relay/local'
 import type { FriendsSettings } from '../../src/core/settings/settings'
@@ -19,8 +20,12 @@ afterAll(() => {
   server.close()
 })
 
-function app(name: string, local: Partial<LocalStatus> = {}) {
-  let settings: FriendsSettings = FriendsSettingsSchema.parse({ relay })
+function app(
+  name: string,
+  local: Partial<LocalStatus> = {},
+  extra: { relay?: string; pingMs?: number; pongMs?: number } = {},
+) {
+  let settings: FriendsSettings = FriendsSettingsSchema.parse({ relay: extra.relay ?? relay })
   const status: LocalStatus = {
     name,
     look: { skin: 'classic', hat: null, face: null, neck: null, back: null },
@@ -30,18 +35,24 @@ function app(name: string, local: Partial<LocalStatus> = {}) {
     ...local,
   }
   const views: FriendsView[] = []
-  const messages: { from: FriendView; text: string | undefined }[] = []
+  const messages: { from: FriendView; text: string | undefined; sent: number }[] = []
+  const mine: { sent: number; delivered: boolean }[] = []
+  const read: { of: number; name: string }[] = []
   const service = new FriendsService({
+    pingMs: extra.pingMs,
+    pongMs: extra.pongMs,
+    sent: (s) => mine.push(s),
+    seenBy: (of, who) => read.push({ of, name: who }),
     settings: () => settings,
     save: async (next) => {
       settings = next
     },
     local: () => status,
     changed: (view) => views.push(view),
-    message: (from, text) => messages.push({ from, text }),
+    message: (from, text, sent) => messages.push({ from, text, sent }),
     visit: () => undefined,
   })
-  return { service, views, messages, status, settings: () => settings }
+  return { service, views, messages, mine, read, status, settings: () => settings }
 }
 
 const until = async (check: () => boolean, what: string) => {
@@ -112,6 +123,103 @@ describe('FriendsService through the local relay', () => {
     expect(b.settings().invite).toBe('')
     a.service.stop()
     b.service.stop()
+  })
+
+  it('tells the sender a message was read, unless switched off', async () => {
+    const a = app('Ada')
+    const b = app('Bo')
+    await a.service.act({ do: 'enable', on: true })
+    await a.service.act({ do: 'create' })
+    await until(() => a.service.view().connection === 'online', 'a online')
+    // Alone in the group: nobody gets it, and it says so.
+    await a.service.act({ do: 'send', text: 'anyone?' })
+    expect(a.mine.at(-1)?.delivered).toBe(false)
+
+    await b.service.act({ do: 'enable', on: true })
+    await b.service.act({ do: 'join', code: a.settings().invite })
+    await until(() => a.service.view().friends[0]?.name === 'Bo', 'a sees Bo')
+    await a.service.act({ do: 'send', text: 'lunch?' })
+    expect(a.mine.at(-1)?.delivered).toBe(true)
+    await until(() => b.messages.length === 1, 'message')
+    const got = b.messages[0]
+    b.service.sendSeen(got?.from.member ?? '', got?.sent ?? 0)
+    await until(() => a.read.length === 1, 'seen')
+    expect(a.read[0]).toEqual({ of: a.mine.at(-1)?.sent, name: 'Bo' })
+
+    await b.service.act({ do: 'share', share: { seen: false } })
+    b.service.sendSeen(got?.from.member ?? '', got?.sent ?? 0)
+    await b.service.act({ do: 'wave' })
+    await until(() => a.messages.length === 1, 'wave after')
+    expect(a.read).toHaveLength(1)
+    a.service.stop()
+    b.service.stop()
+  })
+
+  it('keeps a message for a friend who is offline', async () => {
+    const a = app('Ada')
+    const b = app('Bo')
+    await a.service.act({ do: 'enable', on: true })
+    await a.service.act({ do: 'create' })
+    await b.service.act({ do: 'enable', on: true })
+    await b.service.act({ do: 'join', code: a.settings().invite })
+    await until(() => a.service.view().friends[0]?.name === 'Bo', 'a sees Bo')
+    b.service.stop()
+    await until(() => a.service.view().friends[0]?.presence === 'offline', 'Bo gone')
+    await a.service.act({ do: 'send', text: 'see you tomorrow' })
+    expect(a.mine.at(-1)).toMatchObject({ delivered: false, later: true })
+
+    b.service.sync()
+    await until(() => b.messages.length === 1, 'the message that waited')
+    expect(b.messages[0]?.text).toBe('see you tomorrow')
+    // Confirmed: it doesn't come again.
+    b.service.stop()
+    b.service.sync()
+    await until(() => b.service.view().connection === 'online', 'back')
+    await new Promise((r) => setTimeout(r, 100))
+    expect(b.messages).toHaveLength(1)
+    a.service.stop()
+    b.service.stop()
+  })
+
+  it('notices a connection that went silent and connects again', async () => {
+    // A go-between that can swallow everything, like a socket left over from before sleep.
+    const port = Number(new URL(relay.replace('ws:', 'http:')).port)
+    let swallow = false
+    let opened = 0
+    const sockets: Socket[] = []
+    const proxy = createServer((client) => {
+      opened++
+      const upstream = connect(port, '127.0.0.1')
+      const pass = (from: Socket, to: Socket) => {
+        let dead = false
+        from.on('data', (chunk) => {
+          dead ||= swallow // once silent, this connection stays silent
+          if (!dead) to.write(chunk)
+        })
+        from.on('error', () => undefined)
+        from.on('close', () => to.destroy())
+      }
+      pass(client, upstream)
+      pass(upstream, client)
+      sockets.push(client, upstream)
+    })
+    await new Promise<void>((r) => proxy.listen(0, '127.0.0.1', r))
+    const through = `ws://127.0.0.1:${(proxy.address() as AddressInfo).port}`
+    const a = app('Ada', {}, { relay: through, pingMs: 50, pongMs: 40 })
+    await a.service.act({ do: 'enable', on: true })
+    await a.service.act({ do: 'create' })
+    await until(() => a.service.view().connection === 'online', 'online')
+    await new Promise((r) => setTimeout(r, 200)) // answered pings: it stays
+    expect(opened).toBe(1)
+    swallow = true
+    await until(() => a.service.view().connection !== 'online', 'noticed')
+    swallow = false
+    a.service.wake() // the PC woke up: no waiting out the retry
+    await until(() => a.service.view().connection === 'online', 'back')
+    expect(opened).toBeGreaterThan(1)
+    a.service.stop()
+    for (const socket of sockets) socket.destroy()
+    proxy.close()
   })
 
   it('shares nothing switched off', async () => {

@@ -1,10 +1,15 @@
 import type { AddressInfo } from 'node:net'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { startLocalRelay } from '../../relay/local'
-import type { Peer, RoomStore } from '../../relay/room-core'
+import type { Held, Peer, RoomStore } from '../../relay/room-core'
 import { CLOSE_FULL, CLOSE_RATE, RoomCore } from '../../relay/room-core'
 import type { RelayFrame } from '../../src/core/friends/protocol'
-import { MAX_FRAMES_PER_MINUTE, MAX_MEMBERS } from '../../src/core/friends/protocol'
+import {
+  HELD_DAYS,
+  MAX_FRAMES_PER_MINUTE,
+  MAX_HELD,
+  MAX_MEMBERS,
+} from '../../src/core/friends/protocol'
 
 const id = (n: number) => `member${String(n).padStart(16, '0')}`
 
@@ -12,8 +17,14 @@ class FakePeer implements Peer {
   readonly got: RelayFrame[] = []
   closedWith: number | undefined
   readonly member: string
-  constructor(member: string) {
+  readonly acks: boolean
+  constructor(member: string, acks = false) {
     this.member = member
+    this.acks = acks
+  }
+  /** The messages it got. */
+  get mail() {
+    return this.got.filter((f) => f.t === 'msg')
   }
   send(text: string) {
     this.got.push(JSON.parse(text))
@@ -25,7 +36,16 @@ class FakePeer implements Peer {
 
 function room(now = () => 0) {
   const saved = new Map<string, string>()
+  const mail = new Map<string, Map<string, Held>>()
+  const held = (m: string) => new Map([...(mail.get(m) ?? [])].sort())
   const store: RoomStore = {
+    held: async (m) => held(m),
+    hold: async (m, id, value) => {
+      mail.set(m, (mail.get(m) ?? new Map()).set(id, value))
+    },
+    drop: async (m, id) => {
+      mail.get(m)?.delete(id)
+    },
     list: async () => saved,
     put: async (m, b) => {
       saved.set(m, b)
@@ -36,8 +56,8 @@ function room(now = () => 0) {
   }
   const peers: FakePeer[] = []
   const core = new RoomCore(store, () => peers.filter((p) => p.closedWith === undefined), now)
-  const connect = async (member: string) => {
-    const peer = new FakePeer(member)
+  const connect = async (member: string, acks = false) => {
+    const peer = new FakePeer(member, acks)
     peers.push(peer)
     await core.join(peer)
     return peer
@@ -46,7 +66,15 @@ function room(now = () => 0) {
     peer.closedWith = 1000
     core.closed(peer)
   }
-  return { core, saved, connect, disconnect }
+  /** A member who has been in the room (their status is kept) and went offline. */
+  const absent = async (member: string) => {
+    const peer = await connect(member)
+    await core.message(peer, JSON.stringify({ t: 'status', box: 'SSSS' }))
+    disconnect(peer)
+  }
+  const msg = (from: FakePeer, box = 'BBBB') =>
+    core.message(from, JSON.stringify({ t: 'msg', box }))
+  return { core, saved, held, connect, disconnect, absent, msg }
 }
 
 describe('RoomCore', () => {
@@ -62,7 +90,7 @@ describe('RoomCore', () => {
     expect(b.got.at(-1)).toEqual({ t: 'status', from: id(1), box: 'AAAA' })
     await r.core.message(b, JSON.stringify({ t: 'msg', box: 'BBBB' }))
     expect(a.got.at(-1)).toEqual({ t: 'msg', from: id(2), box: 'BBBB' })
-    expect(r.saved.get(id(2))).toBeUndefined() // messages are never kept
+    expect(r.held(id(1)).size).toBe(0) // an older app got it: nothing kept
   })
 
   it('keeps the last status for friends who come later, and says who went offline', async () => {
@@ -123,6 +151,84 @@ describe('RoomCore', () => {
     for (let n = 0; n <= MAX_FRAMES_PER_MINUTE; n++)
       await r.core.message(a, JSON.stringify({ t: 'msg', box: 'AAAA' }))
     expect(a.closedWith).toBe(CLOSE_RATE)
+  })
+})
+
+describe('messages for friends who are not there', () => {
+  it('waits, arrives once, and stops being kept when confirmed', async () => {
+    const r = room()
+    await r.absent(id(2))
+    const a = await r.connect(id(1), true)
+    expect(a.got[0]).toMatchObject({ t: 'hello', keeps: true })
+    await r.msg(a)
+    const b = await r.connect(id(2), true)
+    const got = b.mail[0]
+    expect(got).toMatchObject({ t: 'msg', from: id(1), box: 'BBBB', held: true })
+    await r.core.message(b, JSON.stringify({ t: 'ack', id: got?.t === 'msg' ? got.id : '' }))
+    expect(r.held(id(2)).size).toBe(0)
+    r.disconnect(b)
+    expect((await r.connect(id(2), true)).mail).toEqual([])
+  })
+
+  it('looks to an older app like any message, with its sender still offline', async () => {
+    const r = room()
+    await r.absent(id(2))
+    const a = await r.connect(id(1), true)
+    await r.msg(a)
+    r.disconnect(a)
+    const b = await r.connect(id(2))
+    expect(b.got[0]).not.toHaveProperty('keeps')
+    expect(b.got.slice(1)).toEqual([
+      { t: 'msg', from: id(1), box: 'BBBB' },
+      { t: 'gone', from: id(1), left: false },
+    ])
+    expect(r.held(id(2)).size).toBe(0)
+  })
+
+  it('keeps what a dead connection never confirmed', async () => {
+    const r = room()
+    const a = await r.connect(id(1), true)
+    const asleep = await r.connect(id(2), true)
+    await r.msg(a)
+    expect(asleep.mail).toHaveLength(1) // sent, but nobody will ever say so
+    const awake = await r.connect(id(2), true)
+    expect(awake.mail[0]).toMatchObject({ box: 'BBBB', held: true })
+  })
+
+  it('keeps a week, and only the newest', async () => {
+    let now = 0
+    const r = room(() => now)
+    await r.absent(id(2))
+    const a = await r.connect(id(1), true)
+    for (let n = 0; n < MAX_HELD + 3; n++) {
+      now += 61_000 // under the flood limit
+      await r.msg(a, `m${n}`)
+    }
+    expect(r.held(id(2)).size).toBe(MAX_HELD)
+    expect([...r.held(id(2)).values()][0]?.box).toBe('m3')
+    now += HELD_DAYS * 86_400_000 + 1
+    await r.connect(id(3)) // anyone connecting clears what is too old
+    expect(r.held(id(2)).size).toBe(0)
+    expect((await r.connect(id(2), true)).mail).toEqual([])
+    expect(r.held(id(2)).size).toBe(0)
+  })
+
+  it('forgets the mail of someone who leaves, both ways', async () => {
+    const r = room()
+    await r.absent(id(2))
+    const a = await r.connect(id(1), true)
+    await r.core.message(a, JSON.stringify({ t: 'status', box: 'AAAA' }))
+    await r.msg(a)
+    await r.core.message(a, JSON.stringify({ t: 'leave' }))
+    expect(r.held(id(2)).size).toBe(0)
+  })
+
+  it('does not count confirmations as flooding', async () => {
+    const r = room()
+    const a = await r.connect(id(1), true)
+    for (let n = 0; n < MAX_HELD; n++)
+      await r.core.message(a, JSON.stringify({ t: 'ack', id: 'x' }))
+    expect(a.closedWith).toBeUndefined()
   })
 })
 

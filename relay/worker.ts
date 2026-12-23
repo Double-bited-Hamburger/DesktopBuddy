@@ -1,5 +1,5 @@
 import { isId } from '../src/core/friends/protocol'
-import type { Peer, RoomStore } from './room-core'
+import type { Held, Peer, RoomStore } from './room-core'
 import { RoomCore } from './room-core'
 
 /**
@@ -38,6 +38,8 @@ declare const WebSocketPair: { new (): { 0: CfWebSocket; 1: CfWebSocket } }
 
 const OPEN = 1
 const PREFIX = 'm:'
+/** Waiting messages: `q:<member>:<id>`. */
+const MAIL = 'q:'
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
@@ -73,6 +75,17 @@ export class Room {
       async delete(member) {
         await storage.delete(PREFIX + member)
       },
+      async held(member) {
+        const prefix = `${MAIL}${member}:`
+        const all = await storage.list<string>({ prefix })
+        return new Map(
+          [...all].map(([key, value]) => [key.slice(prefix.length), JSON.parse(value) as Held]),
+        )
+      },
+      hold: (member, id, held) => storage.put(`${MAIL}${member}:${id}`, JSON.stringify(held)),
+      async drop(member, id) {
+        await storage.delete(`${MAIL}${member}:${id}`)
+      },
     }
     this.core = new RoomCore(store, () =>
       this.state
@@ -85,8 +98,10 @@ export class Room {
   private peer(socket: CfWebSocket): Peer {
     let peer = this.peerOf.get(socket)
     if (!peer) {
+      const [member = '', ...flags] = this.state.getTags(socket)
       peer = {
-        member: this.state.getTags(socket)[0] ?? '',
+        member,
+        acks: flags.includes('ack'),
         send: (text) => socket.send(text),
         close: (code, reason) => socket.close(code, reason),
       }
@@ -96,11 +111,12 @@ export class Room {
   }
 
   async fetch(request: Request): Promise<Response> {
-    const member = new URL(request.url).searchParams.get('member') ?? ''
+    const params = new URL(request.url).searchParams
+    const member = params.get('member') ?? ''
     const pair = new WebSocketPair()
     const client = pair[0]
     const server = pair[1]
-    this.state.acceptWebSocket(server, [member])
+    this.state.acceptWebSocket(server, params.get('ack') === '1' ? [member, 'ack'] : [member])
     await this.core.join(this.peer(server))
     return new Response(null, { status: 101, webSocket: client } as ResponseInit)
   }

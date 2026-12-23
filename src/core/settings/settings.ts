@@ -65,6 +65,8 @@ export const FriendsShareSchema = z.object({
   music: z.boolean().default(true),
   song: z.boolean().default(false),
   messages: z.boolean().default(true),
+  /** Tell a friend when you have read what they wrote. */
+  seen: z.boolean().default(true),
 })
 export type FriendsShare = z.infer<typeof FriendsShareSchema>
 
@@ -79,6 +81,14 @@ export const FriendsSettingsSchema = z.object({
   share: FriendsShareSchema.prefault({}),
   /** Friends whose messages are not shown (member ids). */
   muted: z.array(z.string().max(40)).max(32).default([]),
+  /** Where the visiting duck was dragged to (its middle and feet), or null: it follows yours. */
+  visitorSpot: z.object({ x: z.number().int(), y: z.number().int() }).nullable().default(null),
+  /** The visiting duck and yours hop and share snacks when you or they write. */
+  together: z.boolean().default(true),
+  /** A friend's message stays on screen until you click it. */
+  keepMessages: z.boolean().default(true),
+  /** "Friends out of the way": the visiting duck and the minis are off the screen. */
+  outOfTheWay: z.boolean().default(false),
 })
 export type FriendsSettings = z.infer<typeof FriendsSettingsSchema>
 
@@ -117,6 +127,14 @@ export const SettingsSchema = z.object({
   names: NamesSchema.prefault({}),
   /** The duck says hello when the user comes back to the PC (see core/care/welcome). */
   welcomeBack: z.boolean().default(true),
+  /** While an app uses the microphone, the duck says nothing by itself and messages wait. */
+  quietInCalls: z.boolean().default(true),
+  /** Now and then the duck asks to play (Play / Later). */
+  playInvites: z.boolean().default(true),
+  /** Now and then it tells a small joke. */
+  jokes: z.boolean().default(true),
+  /** A stretch reminder after a long while in one app (needs activity tracking). */
+  longAppReminder: z.boolean().default(true),
   /** The duck says when it's hungry (see core/care/hunger). */
   hungerTalk: z.boolean().default(true),
   /**
@@ -166,6 +184,10 @@ export const SettingsSchema = z.object({
     .prefault({}),
   /** Friends (docs/FRIENDS.md): off, and no network, until the user turns it on and joins. */
   friends: FriendsSettingsSchema.prefault({}),
+  /** Minis told to "Stay here", by item id: their middle and feet (screen px). */
+  miniSpots: z
+    .record(z.string().max(60), z.object({ x: z.number().int(), y: z.number().int() }))
+    .default({}),
   // 1.2.0 ("Cozy & Playful"). Every field has a default, so a 1.1.x file loads as it was.
   /** "Hold this, duck": a short note it keeps in its beak until Done (null: none). */
   stickyNote: z.string().max(STICKY_NOTE_MAX).nullable().default(null),
@@ -268,6 +290,10 @@ export const SettingsPatchSchema = z.strictObject({
   updates: z.strictObject({ autoCheck: z.boolean().optional() }).optional(),
   names: z.strictObject({ duck: NameSchema.optional(), you: NameSchema.optional() }).optional(),
   welcomeBack: SettingsSchema.shape.welcomeBack.unwrap().optional(),
+  quietInCalls: SettingsSchema.shape.quietInCalls.unwrap().optional(),
+  playInvites: SettingsSchema.shape.playInvites.unwrap().optional(),
+  jokes: SettingsSchema.shape.jokes.unwrap().optional(),
+  longAppReminder: SettingsSchema.shape.longAppReminder.unwrap().optional(),
   hungerTalk: SettingsSchema.shape.hungerTalk.unwrap().optional(),
   friendDuck: SettingsSchema.shape.friendDuck.unwrap().optional(),
   weatherCity: SettingsSchema.shape.weatherCity.unwrap().optional(),
