@@ -7,8 +7,8 @@ keeps your points, items and settings.
 ## Unreleased
 
 - 🖐️ **Move your friend's visiting duck:** drag it anywhere and it stays there (click it for Wave,
-  Reply, Send home or Follow my duck). It now leaves the screen for fullscreen videos and games, and
-  whenever your own duck is hidden. Minis let out meanwhile stay hidden too.
+  Reply, Send home or Follow my duck). It now leaves the screen for fullscreen videos and games (on a
+  second screen too), and whenever your own duck is hidden. Minis let out meanwhile stay hidden too.
 - 🧹 **Friends out of the way:** one tick in the tray or the duck's menu clears the visiting duck and
   the minis off your screen, without leaving your group. Right-click a mini for **Stay here**: it
   stays exactly where you put it until **Walk again**.

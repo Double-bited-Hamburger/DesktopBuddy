@@ -81,6 +81,11 @@ export class VisitorWindow {
     return { x: this.spot.x, y: this.window.getBounds().y + TOP_PX - 20 }
   }
 
+  /** Where its window is (also while hidden), if there is one. */
+  get bounds(): Rectangle | undefined {
+    return this.window?.getBounds()
+  }
+
   /** On the screen right now (not hidden for a fullscreen app or with your duck). */
   get shown(): boolean {
     return this.window !== undefined && !this.hidden

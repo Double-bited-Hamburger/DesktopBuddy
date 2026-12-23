@@ -4,6 +4,7 @@ import {
   type FullscreenSample,
   fullscreenMode,
   isVideoApp,
+  nextCover,
 } from '../../src/core/care/fullscreen'
 import { applySettingsPatch, SettingsSchema } from '../../src/core/settings/settings'
 
@@ -13,6 +14,31 @@ const sample = (s: Partial<FullscreenSample>): FullscreenSample => ({
   process: 'chrome',
   onDuckScreen: true,
   ...s,
+})
+
+describe('the screen friends keep off', () => {
+  const at = (screen: number) => ({ x: screen * 1000, y: 0, width: 1000, height: 800 })
+  const screenOf = (rect: { x: number; width: number }) =>
+    rect.width === 1000 ? rect.x / 1000 : undefined
+
+  it('is the one a fullscreen app was last seen on', () => {
+    const video = { screen: 1, window: () => at(1) }
+    const game = { screen: 0, window: () => at(0) }
+    expect(nextCover(undefined, video, screenOf)).toBe(video)
+    expect(nextCover(video, game, screenOf)).toBe(game)
+  })
+
+  it('is held while that window still covers it, and let go when it stops', () => {
+    let window: ReturnType<typeof at> | undefined = at(1)
+    const video = { screen: 1, window: () => window }
+    expect(nextCover(video, undefined, screenOf)).toBe(video) // you clicked onto the other screen
+    window = { ...at(1), width: 500 }
+    expect(nextCover(video, undefined, screenOf)).toBeUndefined()
+    window = at(0) // moved to another screen without being looked at
+    expect(nextCover(video, undefined, screenOf)).toBeUndefined()
+    window = undefined // closed
+    expect(nextCover(video, undefined, screenOf)).toBeUndefined()
+  })
 })
 
 describe('fullscreen apps', () => {

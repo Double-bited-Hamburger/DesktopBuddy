@@ -17,7 +17,8 @@ A friend's duck can **visit your taskbar** (its own small window, wearing their 
 earphones when they listen). You can **drag it anywhere** and it stays there, otherwise it follows
 your duck; a click offers Wave, Reply, Send home and Follow my duck (not on Linux, where clicks
 pass through it). It is off the screen whenever your duck is, and whenever something is fullscreen
-on your duck's screen. **Friends out of the way** (tray, duck menu) takes it and the minis off
+on your duck's screen or on the screen where it (or a mini) stands, even after you click onto
+another screen. **Friends out of the way** (tray, duck menu) takes it and the minis off
 the screen until you untick it or ask for a visit again. You can send a **wave** and short **messages**. Your own duck also
 wears earphones while you listen (local only).
 

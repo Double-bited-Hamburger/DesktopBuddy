@@ -1,5 +1,5 @@
 import { join } from 'node:path'
-import type { Tray } from 'electron'
+import type { Rectangle, Tray } from 'electron'
 import { app, BrowserWindow, dialog, powerMonitor, screen } from 'electron'
 import catalogJson from '../../assets/economy/catalog.json'
 import economyJson from '../../assets/economy/economy.json'
@@ -11,7 +11,13 @@ import { isCocoaSeason, partOfDay } from '../core/care/day'
 import { FIRST_RUN_TIPS, FIRST_TIP_DELAY_MS, languageFromLocales } from '../core/care/first-run'
 import { leapfrogClose, mayLeapfrog } from '../core/care/friend'
 import type { FullscreenMode } from '../core/care/fullscreen'
-import { BUSY_STATES, coversScreen, fullscreenMode } from '../core/care/fullscreen'
+import {
+  BUSY_STATES,
+  type Cover,
+  coversScreen,
+  fullscreenMode,
+  nextCover,
+} from '../core/care/fullscreen'
 import {
   EMPTY_HUNGER,
   fedAt,
@@ -283,7 +289,8 @@ async function start(): Promise<void> {
       inCall() ||
       bubble.asking ||
       !duck.window.isVisible() ||
-      settings.friends.outOfTheWay,
+      settings.friends.outOfTheWay ||
+      covered(duck.window.getBounds()),
     show: showLetter,
     hide: () => letterWindow.close(),
     envelope: (on) => {
@@ -848,6 +855,15 @@ async function start(): Promise<void> {
   /** The minis are off the screen: a fullscreen app, "Hide for 1 hour", or out of the way. */
   const minisHidden = () =>
     fullscreen !== 'normal' || awayTimer !== undefined || settings.friends.outOfTheWay
+  /** A screen with a fullscreen app on it (core/care/fullscreen.ts): friends keep off it. */
+  let cover: Cover | undefined
+  const covered = (bounds: Rectangle | undefined) =>
+    cover !== undefined &&
+    bounds !== undefined &&
+    screen.getDisplayMatching(bounds).id === cover.screen
+  const placeMinis = () => {
+    for (const friend of friends) friend.setHidden(minisHidden() || covered(friend.bounds))
+  }
   /** "Friends out of the way" (tray and menus): the visiting duck and the minis, until unticked. */
   const friendsAway = {
     get away() {
@@ -867,7 +883,7 @@ async function start(): Promise<void> {
     duck.setLying(mode === 'lie')
     if (mode !== 'normal') soap.end() // no bubbles over a video or a game
     if (mode !== 'normal') play?.stopToys() // P0: fishing and the laser stop too
-    for (const friend of friends) friend.setHidden(minisHidden())
+    placeMinis()
     syncVisitor()
     if (mode === 'hide') {
       bubble.close()
@@ -890,7 +906,22 @@ async function start(): Promise<void> {
       onDuckScreen = coversScreen(window, display.bounds)
     }
     const sample = { state: look.state, process: look.process, onDuckScreen }
+    // Friends keep off a fullscreen app on any screen, not only the duck's.
+    const screenOf = (rect: NonNullable<typeof look.rect>) => {
+      const window = screen.screenToDipRect(null, rect)
+      return screen.getAllDisplays().find((d) => coversScreen(window, d.bounds))?.id
+    }
+    const hides =
+      fullscreenMode({ ...sample, onDuckScreen: true }, settings.fullscreen) !== 'normal'
+    const id = hides && look.rect ? screenOf(look.rect) : undefined
+    const held = cover
+    const seen = id !== undefined && look.again ? { screen: id, window: look.again } : undefined
+    cover = nextCover(cover, seen, screenOf)
     setFullscreen(fullscreenMode(sample, settings.fullscreen))
+    if (cover || held) {
+      placeMinis()
+      syncVisitor()
+    }
     // Never over a fullscreen app, on any screen.
     if (!BUSY_STATES.has(look.state)) stayOnTop?.check(Date.now())
   }
@@ -1371,7 +1402,10 @@ async function start(): Promise<void> {
     if (next.names.duck !== before.names.duck) friendsNetChanged()
     if (JSON.stringify(next.breaks) !== JSON.stringify(before.breaks)) breaks.sync()
     if (next.updates.autoCheck !== before.updates.autoCheck) updates.sync()
-    if (JSON.stringify(next.fullscreen) !== JSON.stringify(before.fullscreen)) checkFullscreen()
+    if (JSON.stringify(next.fullscreen) !== JSON.stringify(before.fullscreen)) {
+      cover = undefined
+      checkFullscreen()
+    }
     if (next.weatherCity !== before.weatherCity) await weather.sync() // so the view has the result
     if (
       next.careNudges !== before.careNudges ||
@@ -1485,7 +1519,7 @@ async function start(): Promise<void> {
   const syncVisitor = () => {
     if (duck.window.isDestroyed()) return
     const away = settings.friends.outOfTheWay || !duck.window.isVisible()
-    visitor.setHidden(away || fullscreen !== 'normal')
+    visitor.setHidden(away || fullscreen !== 'normal' || covered(visitor.bounds))
     // A message card gets out of the way at once too (and comes back after).
     if (letters.waiting > 0) letters.look()
   }
@@ -1493,7 +1527,7 @@ async function start(): Promise<void> {
     if (away === settings.friends.outOfTheWay) return
     settings = { ...settings, friends: { ...settings.friends, outOfTheWay: away } }
     saveSettings(storage, settings).catch((error) => logError('Could not save settings', error))
-    for (const friend of friends) friend.setHidden(minisHidden())
+    placeMinis()
     syncVisitor()
     buildTray()
   }
@@ -1574,6 +1608,7 @@ async function start(): Promise<void> {
     visit: (friend) => {
       syncVisitor()
       visitor.show(friend)
+      syncVisitor() // a new window may stand where something is fullscreen
     },
     refresh: async () => {
       if (!settings.friends.share.music || !nowPlaying) {

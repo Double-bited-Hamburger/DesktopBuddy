@@ -1,4 +1,4 @@
-import type { WebContents } from 'electron'
+import type { Rectangle, WebContents } from 'electron'
 import { BrowserWindow, screen } from 'electron'
 import type { FriendState, LeapfrogMini } from '../core/care/friend'
 import {
@@ -128,6 +128,11 @@ export class FriendWindow {
   }
 
   /** It was told to stay where it is. */
+  /** Where its window is (also while hidden), if there is one. */
+  get bounds(): Rectangle | undefined {
+    return this.window && !this.window.isDestroyed() ? this.window.getBounds() : undefined
+  }
+
   get staying(): boolean {
     return this.stay !== null
   }

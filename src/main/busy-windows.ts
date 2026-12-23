@@ -10,6 +10,8 @@ export interface FullscreenLook {
   readonly process: string | undefined
   /** In physical screen pixels (main turns it into DIPs with screen.screenToDipRect). */
   readonly rect: Rect | undefined
+  /** That window's rectangle again later, or undefined once it is closed or hidden. */
+  readonly again?: () => Rect | undefined
 }
 
 /**
@@ -35,19 +37,26 @@ export function windowsFullscreen(): (() => FullscreenLook) | undefined {
     const getWindowRect = user32.func(
       'bool __stdcall GetWindowRect(void* hWnd, _Out_ DUCK_RECT* rect)',
     )
+    const isWindowVisible = user32.func('bool __stdcall IsWindowVisible(void* hWnd)')
     const win32 = win32Foreground()
     if (!win32) return undefined
+    const rectOf = (window: unknown): Rect | undefined => {
+      const r = { left: 0, top: 0, right: 0, bottom: 0 }
+      return window && getWindowRect(window, r)
+        ? { x: r.left, y: r.top, width: r.right - r.left, height: r.bottom - r.top }
+        : undefined
+    }
     return () => {
       const out = [0]
       const state = query(out) === 0 ? (out[0] ?? 1) : 1
       if (!BUSY_STATES.has(state)) return { state, process: undefined, rect: undefined }
       const window = win32.window()
-      const r = { left: 0, top: 0, right: 0, bottom: 0 }
-      const rect =
-        window && getWindowRect(window, r)
-          ? { x: r.left, y: r.top, width: r.right - r.left, height: r.bottom - r.top }
-          : undefined
-      return { state, process: win32.processOf(window), rect }
+      return {
+        state,
+        process: win32.processOf(window),
+        rect: rectOf(window),
+        again: () => (window && isWindowVisible(window) ? rectOf(window) : undefined),
+      }
     }
   } catch (error) {
     logError('Fullscreen check unavailable, the duck stays as it is', error)

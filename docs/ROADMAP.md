@@ -22,8 +22,10 @@ folder. These still need a person, a real mouse, ears or another machine:
 - **Unreleased (moving the visiting duck):** two copies on a local relay, driven by scripts: click,
   drag, hide and follow all worked with a pretend cursor. Not yet: a real mouse, a real fullscreen
   video or game, a second screen, a screen unplugged, Linux.
-- **Unreleased, a known gap:** a visiting duck dragged to a second screen isn't hidden for a
-  fullscreen video there, so a message card over it could cover the video.
+- **Unreleased (friends keep off any fullscreen screen):** the rule is tested and the friend checks
+  still pass, but **no real fullscreen app was opened**, on one screen or two. A maximized window
+  behind an auto-hidden taskbar, left where a fullscreen app was, would keep friends off that screen
+  until it is minimized or closed.
 - **Unreleased (offline messages):** two copies on the local relay: a message to a closed app
   arrived on start, showed "Seen by" back, and did not repeat. **The Cloudflare relay has not been
   redeployed**, so none of it has run there. Not tried: a real 1.2.8 friend, several days offline.

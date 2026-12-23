@@ -78,6 +78,26 @@ export function fullscreenMode(
   return choice === 'show' ? 'normal' : choice
 }
 
+/** A screen a fullscreen app was seen on. `window` reads where that window is now. */
+export interface Cover {
+  readonly screen: number
+  readonly window: () => Rect | undefined
+}
+
+/**
+ * The screen friends keep off. A video goes on playing there after you click onto another screen,
+ * when Windows no longer says "busy", so it is held while that window still covers it.
+ */
+export function nextCover(
+  held: Cover | undefined,
+  seen: Cover | undefined,
+  screenOf: (window: Rect) => number | undefined,
+): Cover | undefined {
+  if (seen || !held) return seen
+  const now = held.window()
+  return now && screenOf(now) === held.screen ? held : undefined
+}
+
 /** Whether a window covers the whole screen (a pixel or two of slack for rounding). */
 export function coversScreen(window: Rect, screen: Rect, slack = 2): boolean {
   return (
