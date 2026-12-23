@@ -1,26 +1,23 @@
-# Chunky over-ear studio headphones: a padded band arching over the crown, one big round cup on
-# the side of the head (dark shell, red cushion ring, gold badge) hung on a gold slider. 1.2.5:
-# the cup sits higher on the head so it never covers the eye (not even on preen, where the head
-# turns back). Anchor: the top of the head.
+# Studio headphones: a thick band over the crown and one big red cup behind the eye (the other is
+# on the far side). Nothing hangs more than 3 px below the anchor, so the eye stays clear in every
+# pose, the front view and the turned head included. Anchor: the top of the head.
 name: studio-headphones
-size: 13x10
-anchor: head 8 6
+size: 13x9
+anchor: head 8 5
 palette:
   K #2a1f2d
-  D #3a3d4a
   M #62687d
-  L #8e95ab
   R #e05263
-  Y #f2d06b
+  r #a8333f
+  L #ffb3bd
 
 @frame studio-headphones
-.....KKKKKK..
-....KLLMMMMK.
-...KLMDDDDDMK
-..KYYK....KMK
-.KDRRRDK...MK
-KDRLLMRDK..KK
-KRLLYYMRK....
-KRLMYYDRK....
-KDRMDDRDK....
-.KKKKKKK.....
+....KKKKKKK..
+..KKMMMMMMMK.
+..KMKKKKKKMMK
+KKKMKK....KMK
+KRRRRRK....KK
+KRLLRRRK.....
+KRLRRRRK.....
+KrRRRRrK.....
+.KKKKKK......

@@ -6,6 +6,27 @@ keeps your points, items and settings.
 
 ## Unreleased
 
+- 🧭 **A panel that's easier to understand:** plain names (Home, Play, Focus, Wardrobe, Shop,
+  Settings…) and named tabs along the bottom instead of the hidden menu; everything else is listed
+  under **More**, with a line saying what each thing is.
+- 🏠 **Home says what you can do:** big **Feed**, **Play** and **Focus** buttons, cards only for what's
+  waiting (the free gift, finished quests, rewards), and today's points folded into one line.
+- ❓ **Every quest says how to do it,** with a **Show me** button that takes you there. The Shop says
+  how many more points you need, and Progress is split into Level, Album, Awards and Tricks.
+- ☕ **Break reminders are offered once,** from Home: **Turn on** or **Not now**.
+- 🎨 **A new look:** our own pixel font for headings, pixel-cut buttons and frames, pixel icons
+  instead of emoji, a dark theme that looks like night instead of brown on brown, easier-to-read
+  text, and sprites drawn at whole-pixel sizes.
+- 🏞️ **A pond on Home:** your duck stands on the bank, by day, at night (dark panel) or in the snow
+  (December to February).
+- 🧵 **Skins with real patterns:** the bee has stripes, the watermelon and strawberry have seeds, the
+  Christmas jumper is knitted, the panda has eye patches, galaxy has stars, gold glints, and more.
+  No two skins look alike now. Everything you own stays yours.
+- 🤓 **Redrawn:** bigger glasses, headphones, loading halo, ogre ears, the pencil and candy cane
+  (carried, not stuck through), the sofa and armchair, the paper plane, and mini ducks that are
+  now ducklings.
+- 🔍 **Small things:** a new app icon, music notes and "zzz" that show on dark desktops, and a back
+  view that no longer seems to have a mouth.
 - 🦆 **The duck comes back to the front by itself (Windows):** Windows sometimes leaves the duck, its
   minis and the snow hidden behind other apps until a restart. Now it notices and comes back, usually
   within about two seconds. Never over a fullscreen app.

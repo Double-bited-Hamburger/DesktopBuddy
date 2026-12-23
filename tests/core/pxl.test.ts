@@ -58,6 +58,13 @@ describe('parsePxl', () => {
 })
 
 describe('lintPxl', () => {
+  it('lets a backdrop be wider when asked to', () => {
+    const row = 'K'.repeat(100)
+    const doc = parsePxl(`name: s\nsize: 100x1\npalette:\n  K #000000\n\n@frame a\n${row}\n`)
+    expect(lintPxl(doc)[0]).toMatch(/exceeds 64x64/)
+    expect(lintPxl(doc, 128)).toEqual([])
+  })
+
   it('passes a small valid sprite', () => {
     expect(lintPxl(parsePxl(MINI))).toEqual([])
   })

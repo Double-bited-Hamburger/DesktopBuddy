@@ -1,9 +1,7 @@
 import { useEffect, useState } from 'preact/hooks'
 import type { EarnLogEntry } from '../../core/economy/earn-log'
 import type { Translator } from '../../core/i18n/i18n'
-import type { DashboardView, StoreView } from '../../shared/ipc'
-import type { Screen } from './menu'
-import { wait } from './store'
+import type { DashboardView } from '../../shared/ipc'
 
 /** Home asks again this long after points news (a burst of pets is one refresh). */
 const REFRESH_MS = 600
@@ -62,33 +60,27 @@ function LogRow({ t, row, now }: { t: Translator; row: EarnLogEntry; now: number
 }
 
 /**
- * Home's points corner: today's earnings per source against the daily limit (a full bar goes
- * orange and says it starts again at midnight), the minis' bonus, the last few earns with the
- * reason when one paid nothing, and four tiles for what's waiting.
+ * Home's points corner, folded to one line until asked for: today's earnings per source against the
+ * daily limit (a full bar goes orange and says it starts again at midnight), the minis' bonus, and
+ * the last few earns with the reason when one paid nothing.
  */
 export function HomePoints({
   t,
   language,
   view,
-  store,
-  onGo,
 }: {
   t: Translator
   language: string
   view: DashboardView
-  store: StoreView | undefined
-  onGo: (screen: Screen) => void
 }) {
   const now = Date.now()
-  const ready = (store?.quests ?? []).filter((q) => !q.claimed && q.count >= q.target).length
-  const giftIn = store ? Math.max(0, store.freeGift.readyAt - now) : undefined
   const other = Object.entries(view.other)
   const fmt = (n: number) => n.toLocaleString(language)
   return (
-    <>
-      <h2>
+    <details class="home-points">
+      <summary>
         {t('home.points.title')} <span class="home-total">+{fmt(view.total)}</span>
-      </h2>
+      </summary>
       {view.multiplier > 1 && (
         <p class="home-bonus">
           {t('home.points.bonus', {
@@ -130,26 +122,6 @@ export function HomePoints({
           ))}
         </ol>
       )}
-      <div class="home-tiles">
-        <button type="button" onClick={() => onGo('quests')}>
-          <b>{ready}</b>
-          <span>{t('home.tile.quests')}</span>
-        </button>
-        <button type="button" onClick={() => onGo('store')}>
-          <b>{giftIn === undefined ? '…' : giftIn === 0 ? '🎁' : wait(t, giftIn)}</b>
-          <span>{t(giftIn === 0 ? 'home.tile.giftReady' : 'home.tile.gift')}</span>
-        </button>
-        <button type="button" onClick={() => onGo('bag')}>
-          <b>
-            {view.minis.length}/{view.maxMinis}
-          </b>
-          <span>{t('home.tile.minis')}</span>
-        </button>
-        <button type="button" onClick={() => onGo('settings')}>
-          <b>{view.untilBreak === undefined ? '—' : wait(t, view.untilBreak)}</b>
-          <span>{t('home.tile.break')}</span>
-        </button>
-      </div>
-    </>
+    </details>
   )
 }

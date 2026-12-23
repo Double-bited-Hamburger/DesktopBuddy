@@ -21,6 +21,8 @@ import type { Frame, Sprite } from './types'
 
 export const MAX_PALETTE_COLORS = 16
 export const MAX_SPRITE_SIZE = 64
+/** Backdrops (assets/src/scenes, e.g. the Home pond) may be wider than anything that moves. */
+export const MAX_SCENE_SIZE = 128
 export const TRANSPARENT_KEY = '.'
 
 export interface PxlFrame {
@@ -152,10 +154,10 @@ export function parsePxl(text: string): PxlDocument {
 }
 
 /** Art-bible rules that are not syntax errors. Returns human-readable problems (empty = ok). */
-export function lintPxl(doc: PxlDocument): string[] {
+export function lintPxl(doc: PxlDocument, maxSize = MAX_SPRITE_SIZE): string[] {
   const problems: string[] = []
-  if (doc.width > MAX_SPRITE_SIZE || doc.height > MAX_SPRITE_SIZE) {
-    problems.push(`size ${doc.width}x${doc.height} exceeds ${MAX_SPRITE_SIZE}x${MAX_SPRITE_SIZE}`)
+  if (doc.width > maxSize || doc.height > maxSize) {
+    problems.push(`size ${doc.width}x${doc.height} exceeds ${maxSize}x${maxSize}`)
   }
   const used = new Set<string>()
   for (const frame of doc.frames) {

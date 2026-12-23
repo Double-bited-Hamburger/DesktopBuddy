@@ -24,7 +24,7 @@ export function YearRecapCard({ t, language, recap, name }: YearRecapProps) {
   if (recap.favourite) rows.push(['recap.favourite', t(`source.${recap.favourite}`)])
   return (
     <div class="card recap">
-      <strong>🎆 {t('recap.title', { year: recap.year, name })}</strong>
+      <strong>{t('recap.title', { year: recap.year, name })}</strong>
       <dl>
         {rows.map(([key, value]) => (
           <div key={key}>

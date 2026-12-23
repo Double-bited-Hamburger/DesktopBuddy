@@ -7,10 +7,10 @@ body {
   background: transparent;
   user-select: none;
   font:
-    12px / 1.25 ui-monospace,
-    "Cascadia Mono",
-    Consolas,
-    monospace;
+    12px / 1.25 "Segoe UI Variable Text",
+    "Segoe UI",
+    system-ui,
+    sans-serif;
 }
 
 body {

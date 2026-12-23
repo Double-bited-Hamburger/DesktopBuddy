@@ -4,7 +4,7 @@ import { parseCatalog, resolveOutfit } from '../../core/catalog/catalog'
 import type { CosmeticOverlays } from '../../core/sprite/cosmetics'
 import type { Accessory } from '../../core/sprite/outfit'
 import { dressDuck, pickAccessoryFrames } from '../../core/sprite/outfit'
-import { buildRecolorMapping, recolorSprite } from '../../core/sprite/recolor'
+import { skinSprite } from '../../core/sprite/pattern'
 import type { Frame, RgbaImage, Sprite } from '../../core/sprite/types'
 import type { Loadout } from '../../shared/ipc'
 import { loadSpriteRef } from './sprites'
@@ -30,13 +30,14 @@ export interface DressedDuck {
 const skins = new Map<string, Promise<Sprite>>()
 
 /**
- * A skin (or a mini friend) is its base sprite recolored with the item's palette; cached per id.
+ * A skin (or a mini friend) is its base sprite recolored with the item's palette (and patterned,
+ * for some skins); cached per id.
  */
 export function loadSkin(item: CatalogItem): Promise<Sprite> {
   let sprite = skins.get(item.id)
   if (!sprite) {
     sprite = loadSpriteRef(item.sprite).then(({ sprite: base, palette }) =>
-      item.palette ? recolorSprite(base, buildRecolorMapping(palette, item.palette)) : base,
+      skinSprite(base, palette, item),
     )
     skins.set(item.id, sprite)
   }

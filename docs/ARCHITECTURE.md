@@ -381,6 +381,8 @@ Same method (built app, throwaway folder, two samples 10 s apart after 50 s):
   and sends one `friend:hover` message only when the cursor crosses onto or off its pixels; it has
   a 30 Hz timer only while it's carried or falling. Each mini works out its own floor from cached
   screen work areas (re-read on open, drop, resize and every state change, never per step).
+- With the tabbed layout (unreleased, 2026-12-23) the panel builds to 178 kB of JS, 33 kB of CSS and a 15 kB pixel font; its RAM
+  while open has not been re-measured.
 - The panel bundle grew to ~120 kB (menu, Home dashboard, Stats graphs); it only loads when the
   panel opens. Home asks for its dashboard once, then at most once per 0.6 s after points news
   and once a minute.

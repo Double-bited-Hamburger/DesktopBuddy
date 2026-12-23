@@ -1,23 +1,29 @@
 # Music notes floating up while the duck sings.
+# Dark ink in a cream ring, readable on light and dark desktops.
 name: notes
-size: 7x7
+size: 9x9
 palette:
   K #2a1f2d
+  W #f4e9d1
 
 @frame note-1
-...KK..
-...KKK.
-...K.K.
-...K...
-.KKK...
-KKKK...
-.KK....
+...WWWW..
+...WKKWW.
+...WKKKW.
+...WKWKW.
+.WWWKWWW.
+WWKKKW...
+WKKKKW...
+WWKKWW...
+.WWWW....
 
 @frame note-2
-.KKKKK.
-.K...K.
-.K...K.
-.K...K.
-KK..KK.
-KK..KK.
-.......
+.WWWWWWW.
+.WKKKKKW.
+.WKWWWKW.
+.WKW.WKW.
+WWKWWWKW.
+WKKWWKKW.
+WKKWWKKW.
+WWWWWWWW.
+.........

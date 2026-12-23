@@ -1,12 +1,41 @@
-/* The panel: cream paper and dark ink (or the dark theme below), hard 2 px outlines, pixel icons. */
+/*
+ * The panel. Pixel art needs pixel frames: notched corners, flat bevels, our own heading font
+ * (assets/src/font/) and a plain readable one for text. Cards are framed softly; only things you
+ * press get the dark outline, and orange marks the thing to press.
+ */
+@font-face {
+  font-family: "Duck Pixel";
+  src: url("../../../assets/baked/font/duck-pixel.ttf?no-inline") format("truetype");
+}
+
 :root {
-  --cream: #efe3cf;
-  --paper: #fbf6ee;
-  --ink: #3b2a20;
-  --muted: #8a7461;
-  --accent: #ef8f2f;
-  --edge: #c9b799;
-  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --cream: #f1e4cc; /* the page */
+  --paper: #fff9ee; /* cards and buttons */
+  --ink: #33242c;
+  --muted: #6b5548;
+  --accent: #f28c2b; /* fills */
+  --accent-text: #9c4a07; /* the same orange, readable as text */
+  --line: #4a3542; /* outlines of what you press */
+  --edge: #dcc7a2; /* frames and bevels */
+  --select: #ffdfb0;
+  /* 20px doubles each drawn pixel: use it, or 40px, never a size in between. */
+  --pixel: "Duck Pixel", "Segoe UI", system-ui, sans-serif;
+  --notch: polygon(
+    0 2px,
+    2px 2px,
+    2px 0,
+    calc(100% - 2px) 0,
+    calc(100% - 2px) 2px,
+    100% 2px,
+    100% calc(100% - 2px),
+    calc(100% - 2px) calc(100% - 2px),
+    calc(100% - 2px) 100%,
+    2px 100%,
+    2px calc(100% - 2px),
+    0 calc(100% - 2px)
+  );
+  font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  font-synthesis: none;
 }
 
 * {
@@ -22,92 +51,77 @@ body {
   user-select: none;
 }
 
+#app {
+  height: 100%;
+}
+
 .panel {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
   height: 100%;
-  padding: 12px;
+  padding: 12px 12px 0;
 }
 
-/* Buttons on top, the section's name on its own line under them (the duck names are long). */
 .panel header {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
 }
 
 .panel h1 {
-  order: 1;
-  flex-basis: 100%;
+  flex: 1;
   margin: 0;
   font-size: 16px;
 }
 
-.points {
-  border: 2px solid var(--ink);
-  border-radius: 999px;
-  background: #f7d84a;
-  padding: 2px 10px;
-  font-size: 12px;
-  font-weight: bold;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
+/* Only this part scrolls; its children keep their full height. */
+.screen {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 2px 2px 10px;
 }
 
-/* Pushes the buttons after it to the right of the header. */
-.panel header .points {
-  margin-right: auto;
+.screen > * {
+  flex: none;
+}
+
+.screen-help {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
 }
 
 .panel button {
-  border: 2px solid var(--ink);
-  border-radius: 6px;
+  border: 2px solid var(--line);
   background: var(--paper);
   color: var(--ink);
   font: inherit;
   font-size: 12px;
-  padding: 4px 8px;
+  font-weight: 600;
+  padding: 5px 9px 7px;
   cursor: pointer;
-  box-shadow: 0 3px 0 var(--edge);
+  clip-path: var(--notch);
+  box-shadow: inset 0 -3px 0 var(--edge);
 }
 
-.feed {
-  position: relative;
-}
-
-.feed-menu {
-  position: absolute;
-  top: calc(100% + 6px);
-  right: 0;
-  z-index: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  border: 2px solid var(--ink);
-  border-radius: 6px;
-  background: var(--paper);
-  padding: 6px;
-  white-space: nowrap;
-}
-
-/* A short line under the menu ("busy"): as wide as the buttons, never wider. */
-.feed-menu .feed-note {
-  width: 0;
-  min-width: 100%;
-  margin: 0;
-  white-space: normal;
+.panel button:where(:hover:not(:disabled)) {
+  background: var(--select);
 }
 
 .panel button[aria-pressed="true"],
 .panel button[aria-expanded="true"] {
-  background: var(--accent);
+  background: var(--select);
+  box-shadow: inset 0 -3px 0 var(--accent);
 }
 
-.panel button:active {
-  transform: translateY(2px);
-  box-shadow: 0 1px 0 var(--edge);
+.panel button:active:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow: inset 0 -1px 0 var(--edge);
 }
 
 .bag {
@@ -127,8 +141,8 @@ body {
 }
 
 .panel .tabs button[aria-selected="true"] {
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--select);
+  box-shadow: inset 0 -3px 0 var(--accent);
 }
 
 .grid {
@@ -145,11 +159,11 @@ body {
   align-items: center;
   gap: 2px;
   padding: 6px 4px;
-  border-radius: 8px;
+  border-color: var(--edge);
 }
 
 .panel .tile[aria-pressed="true"] {
-  background: #ffe2b8;
+  background: var(--select);
   border-color: var(--accent);
 }
 
@@ -174,30 +188,25 @@ body {
 }
 
 .rarity-common {
-  color: #7a6a5a;
+  color: #6b5a4b;
 }
 .rarity-uncommon {
-  color: #2f8a3c;
+  color: #22702d;
 }
 .rarity-rare {
-  color: #2f5fc0;
+  color: #2852ab;
 }
 .rarity-epic {
-  color: #8a3cc2;
+  color: #7a2fae;
 }
 .rarity-legendary {
-  color: #c96f0e;
+  color: #9c5208;
 }
 .rarity-exotic {
-  color: #c8243c;
+  color: #b41e34;
 }
 
 /* --- navigation ---------------------------------------------------------------------------- */
-.panel .nav button[aria-current="page"] {
-  background: var(--ink);
-  color: var(--paper);
-}
-
 .badge {
   display: inline-block;
   margin-left: 4px;
@@ -285,8 +294,8 @@ body {
   display: flex;
   align-items: center;
   gap: 10px;
-  border: 2px solid var(--ink);
-  border-radius: 8px;
+  clip-path: var(--notch);
+  border: 2px solid var(--edge);
   background: var(--paper);
   padding: 8px;
 }
@@ -295,9 +304,11 @@ body {
   background: #fff3c4;
 }
 
+/* 2×, with the empty sky above the duck and at its sides tucked away. */
 .preview.small {
-  width: 48px;
-  height: 48px;
+  width: 80px;
+  height: 80px;
+  margin: -16px -8px 0;
 }
 
 .preview.big {
@@ -320,10 +331,8 @@ body {
 }
 
 .panel button:disabled {
-  opacity: 0.5;
+  opacity: 0.55;
   cursor: default;
-  transform: none;
-  box-shadow: 0 3px 0 var(--edge);
 }
 
 .reveal {
@@ -359,8 +368,7 @@ body {
   display: flex;
   align-items: center;
   gap: 10px;
-  border: 2px solid var(--ink);
-  border-radius: 8px;
+  border: 2px solid var(--edge);
   background: var(--paper);
   padding: 6px 8px;
   font-size: 12px;
@@ -372,8 +380,7 @@ body {
 
 .bar {
   height: 8px;
-  border: 2px solid var(--ink);
-  border-radius: 4px;
+  border: 2px solid var(--line);
   background: var(--cream);
   overflow: hidden;
 }
@@ -388,18 +395,6 @@ body {
 }
 
 /* --- today / stats ------------------------------------------------------------------------- */
-/* Six screens: two rows of three, so long translations ("Statistiche") never overflow. */
-.panel .nav {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 4px;
-}
-
-.panel .nav button {
-  padding: 4px 2px;
-  font-size: 11px;
-}
-
 .today,
 .stats {
   display: flex;
@@ -450,8 +445,7 @@ body {
 .tile-stat {
   display: flex;
   flex-direction: column;
-  border: 2px solid var(--ink);
-  border-radius: 8px;
+  border: 2px solid var(--edge);
   background: var(--paper);
   padding: 6px 8px;
 }
@@ -465,8 +459,7 @@ body {
 .timeline {
   position: relative;
   height: 18px;
-  border: 2px solid var(--ink);
-  border-radius: 4px;
+  border: 2px solid var(--line);
   background: var(--cream);
   overflow: hidden;
 }
@@ -523,7 +516,7 @@ body {
 }
 
 .panel button.cat {
-  border-color: var(--ink);
+  border-color: var(--line);
   color: #fff;
   font-size: 10px;
   padding: 1px 8px;
@@ -576,8 +569,7 @@ body {
   display: flex;
   width: 100%;
   align-items: flex-end;
-  border: 2px solid var(--ink);
-  border-radius: 4px 4px 0 0;
+  border: 2px solid var(--line);
   background: #8fb3d9;
   overflow: hidden;
 }
@@ -632,8 +624,7 @@ body {
 
 .settings select,
 .settings .name-input {
-  border: 2px solid var(--ink);
-  border-radius: 6px;
+  border: 2px solid var(--line);
   background: var(--paper);
   color: var(--ink);
   font: inherit;
@@ -654,22 +645,11 @@ body {
   text-align: center;
 }
 
-.panel button:disabled {
-  opacity: 0.5;
-  cursor: default;
-}
-
-/* --- hamburger drawer ----------------------------------------------------------------- */
-.panel {
-  position: relative;
-}
-
-.panel .burger,
+/* --- icons and dots ------------------------------------------------------------------------- */
 .panel .icon-button {
-  position: relative;
   display: grid;
   place-items: center;
-  padding: 3px;
+  padding: 1px 3px;
   line-height: 0;
 }
 
@@ -680,6 +660,7 @@ body {
 /* A red dot: something is waiting (a quest to claim, the free gift). */
 .dot {
   display: inline-block;
+  flex: none;
   width: 8px;
   height: 8px;
   border-radius: 50%;
@@ -687,58 +668,60 @@ body {
   box-shadow: 0 0 0 2px var(--paper);
 }
 
-.burger .dot {
-  position: absolute;
-  top: -2px;
-  right: -2px;
+/* --- tab bar -------------------------------------------------------------------------------- */
+.tabbar {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 2px;
+  margin: -10px -12px 0;
+  padding: 4px 4px 6px;
+  border-top: 2px solid var(--line);
+  background: var(--paper);
 }
 
-/* Over the whole window, however short the screen under it is. */
-.drawer-layer {
-  position: fixed;
-  inset: 0;
-  z-index: 5;
-}
-
-.panel .drawer-backdrop {
-  position: absolute;
-  inset: 0;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  box-shadow: none;
-  background: rgb(0 0 0 / 25%);
-}
-
-.drawer {
+.panel .tabbar button {
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  width: min(250px, 82%);
-  height: 100%;
-  padding: 12px;
-  overflow-y: auto;
-  background: var(--paper);
-  border-right: 3px solid var(--edge);
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  padding: 3px 0;
+  border-color: transparent;
+  box-shadow: none;
+  font-size: 10px;
 }
 
-.panel .drawer button {
+.panel .tabbar button[aria-current="page"] {
+  border-color: var(--line);
+  background: var(--select);
+  box-shadow: inset 0 -3px 0 var(--accent);
+}
+
+.tabbar .dot {
+  position: absolute;
+  top: 2px;
+  right: 12px;
+}
+
+/* A full-width row that is a button: a game on Play, a section on More. */
+.panel button.choice {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 4px 8px;
+  width: 100%;
+  padding: 7px 10px;
   text-align: left;
+}
+
+.choice strong {
   font-size: 13px;
 }
 
-.drawer-name {
-  flex: 1;
-}
-
-.panel .drawer button[aria-current="page"] {
-  background: var(--ink);
-  color: var(--paper);
+.more {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 
 .fact {
@@ -755,21 +738,24 @@ body {
 
 /* --- dark panel (Settings > Panel colors) --------------------------------------------------- */
 :root[data-theme="dark"] {
-  --cream: #2a211b;
-  --paper: #3a2e26;
-  --ink: #f1e6d4;
-  --muted: #b39d86;
-  --accent: #e0862a;
-  --edge: #15100c;
+  --cream: #17151f;
+  --paper: #252233;
+  --ink: #f3ece0;
+  --muted: #b6aec4;
+  --accent: #f28c2b;
+  --accent-text: #ffae57;
+  --line: #766c92;
+  --edge: #3b364c;
+  --select: #4a3544;
   color-scheme: dark;
+}
+
+:root[data-theme="dark"] .tile.locked .preview {
+  filter: brightness(0) invert(1) opacity(0.16);
 }
 
 :root[data-theme="dark"] .points {
   color: #3b2a20;
-}
-
-:root[data-theme="dark"] .panel .tile[aria-pressed="true"] {
-  background: #5a3f22;
 }
 
 :root[data-theme="dark"] .card.free {
@@ -877,8 +863,7 @@ body {
 
 .focus-card .focus-label {
   flex: 1 1 100%;
-  border: 2px solid var(--ink);
-  border-radius: 6px;
+  border: 2px solid var(--line);
   background: var(--paper);
   color: var(--ink);
   font: inherit;
@@ -951,9 +936,21 @@ body {
   gap: 2px;
 }
 
+/* The pond at 3×, the duck (also 3×) standing on its near bank: the same pixel size. */
+.pond {
+  position: relative;
+  border: 2px solid var(--line);
+  clip-path: var(--notch);
+  line-height: 0;
+}
+
 .home-duck .preview.big {
-  width: 96px;
-  height: 96px;
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  width: 120px;
+  height: 120px;
+  margin-left: -60px;
 }
 
 /* New Year update: the year with the duck (26 Dec – 7 Jan). Labels wrap in Italian. */
@@ -1015,7 +1012,6 @@ body {
   gap: 2px;
   padding: 4px 0;
   border: 2px solid var(--edge);
-  border-radius: 6px;
   background: var(--paper);
   font-size: 11px;
 }
@@ -1042,7 +1038,7 @@ body {
 .tile .bonus {
   font-size: 10px;
   font-weight: 700;
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .friends-now {
@@ -1060,8 +1056,7 @@ body {
   height: 92px;
   padding: 0;
   overflow: hidden;
-  border: 2px solid var(--ink);
-  border-radius: 8px;
+  border: 2px solid var(--line);
   background: var(--paper);
   cursor: pointer;
 }
@@ -1081,13 +1076,13 @@ body {
   align-items: center;
   justify-content: center;
   border: 3px solid var(--edge);
-  border-radius: 6px;
   background: var(--cream);
 }
 
 .reel-tile .preview.small {
-  width: 56px;
-  height: 56px;
+  width: 80px;
+  height: 80px;
+  margin: -12px -8px 0;
 }
 
 .rarity-edge-common {
@@ -1130,12 +1125,12 @@ body {
   margin: 0 12px;
 }
 .card .warn {
-  color: var(--accent, #c0603a);
+  color: var(--accent-text);
 }
 
 /* --- Home: today's points ------------------------------------------------------------------ */
 .home-total {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .home-bonus {
@@ -1162,7 +1157,7 @@ body {
 
 .bar {
   height: 10px;
-  border: 2px solid var(--ink);
+  border: 2px solid var(--line);
   background: var(--paper);
 }
 
@@ -1182,7 +1177,7 @@ body {
 
 .bar-note {
   grid-column: 2 / -1;
-  color: var(--accent);
+  color: var(--accent-text);
   font-size: 11px;
 }
 
@@ -1211,34 +1206,12 @@ body {
 }
 
 .earn-log .refused .log-points {
-  color: var(--accent);
+  color: var(--accent-text);
   font-weight: normal;
 }
 
 .earn-log .log-when {
   text-align: right;
-}
-
-.home-tiles {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 6px;
-  margin-top: 4px;
-}
-
-.panel .home-tiles button {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-  padding: 6px 2px;
-  font-size: 10px;
-  line-height: 1.2;
-}
-
-.home-tiles b {
-  font-size: 13px;
-  white-space: nowrap;
 }
 
 /* --- Stats: week against week, focus hours, points per day ----------------------------------- */
@@ -1292,7 +1265,6 @@ body {
 
 .heat-cell {
   height: 11px;
-  border-radius: 2px;
   background: var(--paper);
   outline: 1px solid var(--edge);
 }
@@ -1341,9 +1313,8 @@ body {
 .pt-bar {
   width: 100%;
   min-height: 2px;
-  border: 2px solid var(--ink);
+  border: 2px solid var(--line);
   border-bottom: 0;
-  border-radius: 3px 3px 0 0;
   background: #f7d84a;
 }
 
@@ -1352,7 +1323,7 @@ body {
 }
 
 .pt-star {
-  color: var(--accent);
+  color: var(--accent-text);
   font-size: 11px;
   line-height: 1;
 }
@@ -1373,14 +1344,12 @@ body {
 .app-bar {
   display: block;
   height: 5px;
-  border-radius: 3px;
   background: var(--paper);
 }
 
 .top-apps .app-bar > span {
   display: block;
   height: 100%;
-  border-radius: 3px;
 }
 
 .empty-stats {
@@ -1401,8 +1370,7 @@ body {
   flex-shrink: 0;
   width: 100%;
   padding: 5px 8px;
-  border: 2px solid var(--ink);
-  border-radius: 6px;
+  border: 2px solid var(--line);
   background: var(--paper);
   color: var(--ink);
   font: inherit;
@@ -1439,7 +1407,7 @@ body {
 /* Open: no orange button fill, just the title in the accent color. */
 .panel .group-head[aria-expanded="true"] {
   background: transparent;
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .group-title {
@@ -1502,8 +1470,7 @@ body {
 
 .journey-note {
   margin: 0;
-  border: 2px solid var(--ink);
-  border-radius: 8px;
+  border: 2px solid var(--line);
   background: var(--accent);
   color: var(--ink);
   padding: 6px 8px;
@@ -1524,7 +1491,7 @@ body {
 }
 
 .stamp.on {
-  border: 2px solid var(--ink);
+  border: 2px solid var(--line);
   background: #d23a3a;
 }
 
@@ -1561,8 +1528,7 @@ button.armed {
 .friends-form input[type="url"] {
   min-width: 0;
   flex: 1;
-  border: 2px solid var(--ink);
-  border-radius: 6px;
+  border: 2px solid var(--line);
   background: var(--cream);
   color: var(--ink);
   padding: 4px 6px;
@@ -1648,8 +1614,7 @@ button.armed {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  border: 2px solid var(--ink);
-  border-radius: 8px;
+  border: 2px solid var(--edge);
   background: var(--paper);
   padding: 6px 8px;
   font-size: 12px;
@@ -1704,8 +1669,7 @@ button.armed {
 }
 
 .preset-pick select {
-  border: 2px solid var(--ink);
-  border-radius: 6px;
+  border: 2px solid var(--line);
   background: var(--cream);
   color: var(--ink);
   font: inherit;
@@ -1749,6 +1713,14 @@ button.armed {
   font-weight: bold;
 }
 
+.panel .toy-grid .food {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px 8px;
+  text-align: left;
+}
+
 .play .card {
   flex-direction: column;
   align-items: stretch;
@@ -1764,8 +1736,7 @@ button.armed {
 .play textarea {
   width: 100%;
   min-width: 0;
-  border: 2px solid var(--ink);
-  border-radius: 6px;
+  border: 2px solid var(--line);
   background: var(--cream);
   color: var(--ink);
   padding: 4px 6px;
@@ -1791,16 +1762,11 @@ button.armed {
   max-height: 140px;
   margin: 0;
   overflow: auto;
-  border-radius: 6px;
   background: var(--cream);
   padding: 6px;
   font-size: 11px;
   white-space: pre-wrap;
   user-select: text;
-}
-
-.panel button.wide {
-  width: 100%;
 }
 
 .play-stats {
@@ -1816,8 +1782,7 @@ button.armed {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  border: 2px solid var(--ink);
-  border-radius: 8px;
+  border: 2px solid var(--edge);
   background: var(--paper);
   padding: 8px;
 }
@@ -1855,4 +1820,200 @@ button.armed {
 .fishing-log h3 {
   margin: 0;
   font-size: 13px;
+}
+
+/* --- 1.3: one look for buttons, and the new Home --------------------------------------------- */
+
+/* The one thing to press: claim, open, turn on. */
+.panel button.primary {
+  background: var(--accent);
+  color: #2a1f2d;
+}
+
+.panel button.points {
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: #f7d84a;
+  color: #3b2a20;
+  font-weight: bold;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.panel button.close {
+  min-width: 30px;
+  font-size: 16px;
+  line-height: 20px;
+}
+
+.home-actions {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.panel .home-actions button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+  padding: 8px 2px;
+}
+
+.home-actions strong {
+  font-size: 13px;
+}
+
+.home-actions .sub {
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.home-actions button[aria-expanded="true"] .sub {
+  color: inherit;
+}
+
+.food-picker {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.home-card p {
+  margin: 0;
+  font-size: 12px;
+}
+
+.home-card strong {
+  font-size: 13px;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.home-points {
+  border: 2px solid var(--edge);
+  background: var(--paper);
+  padding: 8px;
+}
+
+.home-points summary {
+  cursor: pointer;
+  font: 400 20px / 24px var(--pixel);
+}
+
+.home-points[open] summary {
+  margin-bottom: 6px;
+}
+
+.need {
+  color: var(--accent-text);
+  font-size: 11px;
+  font-weight: bold;
+}
+
+.play h2 {
+  margin: 4px 0 0;
+  font-size: 13px;
+}
+
+.busy {
+  margin: 0;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.panel .tabs button .dot {
+  margin-left: 4px;
+}
+
+/* --- pixel look: frames, headings, scrollbar --------------------------------------------------- */
+.quest,
+.tile-stat,
+.presets,
+.fishing-log,
+.home-points,
+.reel,
+.week li,
+.journey-note,
+.bar,
+.timeline,
+.fact,
+.panel select,
+.panel input[type="text"],
+.panel input[type="url"],
+.panel textarea,
+.settings-search {
+  clip-path: var(--notch);
+}
+
+/* The notched shape would cut an outline drawn outside it. */
+.panel button:focus-visible,
+.panel select:focus-visible,
+.panel input:focus-visible,
+.panel textarea:focus-visible {
+  outline-offset: -5px;
+}
+
+.panel h1,
+.panel h2,
+.panel h3,
+.panel .group-title,
+.home-actions strong,
+.choice strong,
+.home-card strong,
+.panel button.points,
+.countdown {
+  font-family: var(--pixel);
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 24px;
+}
+
+.panel .countdown {
+  font-size: 40px;
+  line-height: 44px;
+}
+
+.panel .primary,
+.panel button.primary:hover:not(:disabled) {
+  background: var(--accent);
+  color: #2a1f2d;
+  box-shadow: inset 0 -3px 0 #b8611b;
+}
+
+.panel button.primary:hover:not(:disabled) {
+  background: #ffa044;
+}
+
+.panel button.points:hover:not(:disabled) {
+  background: #ffe36e;
+}
+
+/* Rows you can press that are really content: a soft frame until the pointer is on them. */
+.panel button.choice,
+.panel button.tile {
+  border-color: var(--edge);
+}
+
+.panel button.choice:hover:not(:disabled),
+.panel button.tile:hover:not(:disabled) {
+  border-color: var(--line);
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--edge);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--muted);
 }

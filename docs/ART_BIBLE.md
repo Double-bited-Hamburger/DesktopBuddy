@@ -149,6 +149,20 @@ own sprite (rare tiers and up may have their own silhouette). A skin that only s
 - Rarity ladder: common · uncommon · rare · epic · legendary · exotic. Rarity must never rely on
   color alone — more distinctive silhouette/detail as it rises, and the UI always shows a label.
 
+## Skin patterns
+
+A duck skin is a palette plus, optionally, a `pattern` in `catalog.json` (`kind`, `ink`, `ink2`),
+painted by `src/core/sprite/pattern.ts`. Patterns are measured from the frame's neck anchor, so
+they move with the duck, and only touch feather keys (`H A W S C G V T`): never the outline, eye or
+beak. No two skins may look alike standing still (tested).
+
+## The pixel font and the backdrops
+
+- `assets/src/font/duck-pixel.txt` is our own heading font (capitals 7 px, small letters 5 px, one
+  color). The bake builds `assets/baked/font/duck-pixel.ttf` from it. Use it at 20px or 40px only.
+  A test fails when a translation uses a letter it doesn't draw.
+- `assets/src/scenes/` holds still backdrops (the Home pond). They may be up to 128 px wide.
+
 ## Originality and licensing
 
 - Everything must be **original** or under a license that allows redistribution here. Do not trace,

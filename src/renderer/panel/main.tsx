@@ -2,20 +2,18 @@ import { render } from 'preact'
 import { useEffect, useState } from 'preact/hooks'
 import en from '../../../assets/i18n/en.json'
 import it from '../../../assets/i18n/it.json'
-import { dailyPick, isCocoaSeason } from '../../core/care/day'
+import { dailyPick } from '../../core/care/day'
 import type { Slot } from '../../core/catalog/catalog'
 import type { Translator } from '../../core/i18n/i18n'
 import { createTranslator } from '../../core/i18n/i18n'
 import type { Theme } from '../../core/settings/settings'
-import type { Snack } from '../../core/toys/snacks'
-import { SNACKS } from '../../core/toys/snacks'
 import type { Loadout, ProgressionView, SettingsView, StoreView } from '../../shared/ipc'
 import { Bag } from './bag'
 import { Friends } from './friends'
 import { Home } from './home'
 import { Journey } from './journey'
-import type { Screen } from './menu'
-import { FACT_COUNT, Menu, MenuIcon, SCREENS } from './menu'
+import type { Screen, Waiting } from './menu'
+import { FACT_COUNT, MenuIcon, More, SCREENS, TabBar, useNow } from './menu'
 import { Play } from './play'
 import { Quests } from './quests'
 import { Settings } from './settings'
@@ -47,86 +45,7 @@ function useTheme(theme: Theme): boolean {
   return dark
 }
 
-/** The bread button opens a tiny menu: what goes in the user's hand for the duck. */
-function FeedMenu({ t, dark }: { t: Translator; dark: boolean }) {
-  const [open, setOpen] = useState(false)
-  const [noCigar, setNoCigar] = useState(false)
-  /** The duck couldn't blow bubbles just now: said in the menu, which stays open. */
-  const [busyNote, setBusyNote] = useState(false)
-  const toggle = () => {
-    setBusyNote(false)
-    if (!open)
-      window.buddy.panel.smokeBar().then(
-        (bar) => setNoCigar(bar.refuses),
-        () => {},
-      )
-    setOpen(!open)
-  }
-  const give = (snack: Snack) => {
-    setOpen(false)
-    window.buddy.panel.feed(snack)
-  }
-  const handful = () => {
-    setOpen(false)
-    window.buddy.panel.feedHandful()
-  }
-  const ball = () => {
-    setOpen(false)
-    window.buddy.panel.throwBall()
-  }
-  const bubbles = () => {
-    setBusyNote(false)
-    window.buddy.panel.blowBubbles().then(
-      (result) => (result === 'ok' ? setOpen(false) : setBusyNote(true)),
-      () => setBusyNote(true),
-    )
-  }
-  return (
-    <div class="feed">
-      <button
-        type="button"
-        class="icon-button"
-        aria-expanded={open}
-        aria-label={t('panel.feed')}
-        title={t('panel.feed')}
-        onClick={toggle}
-      >
-        <MenuIcon name="bread" dark={dark} />
-      </button>
-      {open && (
-        <div class="feed-menu" role="menu">
-          {SNACKS.map((snack) => (
-            <button key={snack} type="button" role="menuitem" onClick={() => give(snack)}>
-              {t(
-                snack === 'cigar' && noCigar
-                  ? 'snack.cigarNo'
-                  : snack === 'coffee' && isCocoaSeason(new Date())
-                    ? 'snack.cocoa'
-                    : `snack.${snack}`,
-              )}
-            </button>
-          ))}
-          <button type="button" role="menuitem" onClick={handful}>
-            {t('snack.handful')}
-          </button>
-          <button type="button" role="menuitem" onClick={ball}>
-            {t('snack.ball')}
-          </button>
-          <button type="button" role="menuitem" onClick={bubbles}>
-            {t('snack.bubbles')}
-          </button>
-          {busyNote && (
-            <p class="muted feed-note" role="status">
-              {t('soap.busy')}
-            </p>
-          )}
-        </div>
-      )}
-    </div>
-  )
-}
-
-/** How many Journey rewards wait for a Claim (the menu's red dot). */
+/** How many Journey rewards wait for a Claim (the red dot). */
 function journeyReady(view: ProgressionView): number {
   return (
     view.levels.filter((l) => l.reached && !l.claimed).length +
@@ -150,6 +69,8 @@ function App() {
   const [theme, setTheme] = useState<Theme>('system')
   const [progression, setProgression] = useState<ProgressionView | undefined>()
   const dark = useTheme(theme)
+  const giftAt = store?.freeGift.readyAt
+  const now = useNow(giftAt ?? 0)
 
   useEffect(() => {
     window.buddy.getConfig().then((config) => {
@@ -182,11 +103,10 @@ function App() {
     }
   }, [])
 
-  // Esc closes the panel (when the menu drawer is open, Esc closes just the drawer).
+  // Esc closes the panel.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape' || document.querySelector('.drawer')) return
-      window.buddy.panel.close()
+      if (e.key === 'Escape') window.buddy.panel.close()
     }
     document.addEventListener('keydown', onKey)
     return () => document.removeEventListener('keydown', onKey)
@@ -222,69 +142,98 @@ function App() {
     setTheme(view.theme)
   }
 
-  const ready = (store?.quests ?? []).filter((q) => !q.claimed && q.count >= q.target).length
+  const waiting: Waiting = {
+    quests: (store?.quests ?? []).filter((q) => !q.claimed && q.count >= q.target).length,
+    gift: giftAt !== undefined && giftAt <= now,
+    journey: progression ? journeyReady(progression) : 0,
+  }
 
   return (
     <main class="panel">
       <header>
-        <Menu
-          t={t}
-          screen={screen}
-          questsReady={ready}
-          journeyReady={progression ? journeyReady(progression) : 0}
-          freeGiftAt={store?.freeGift.readyAt}
-          fact={dailyPick(new Date(), FACT_COUNT)}
-          dark={dark}
-          onGo={setScreen}
-        />
         <h1>{t(`nav.${screen}`)}</h1>
         {points !== undefined && (
-          <output class="points" title={t('points.hint')}>
+          <button
+            type="button"
+            class="points"
+            title={t('points.shop')}
+            onClick={() => setScreen('store')}
+          >
             {t('points.balance', { n: points.toLocaleString(language) })}
-          </output>
+          </button>
         )}
-        <FeedMenu t={t} dark={dark} />
-        <button type="button" aria-pressed={pinned} onClick={togglePin}>
-          {pinned ? t('panel.unpin') : t('panel.pin')}
+        <button
+          type="button"
+          class="icon-button"
+          aria-pressed={pinned}
+          aria-label={t('panel.pin')}
+          title={t(pinned ? 'panel.unpin' : 'panel.pin')}
+          onClick={togglePin}
+        >
+          <MenuIcon name="pin" dark={dark} />
         </button>
         <button
           type="button"
+          class="close"
           aria-label={t('panel.close')}
+          title={t('panel.close')}
           onClick={() => window.buddy.panel.close()}
         >
           ×
         </button>
       </header>
-      {loadout && screen === 'home' && (
-        <Home t={t} language={language} loadout={loadout} store={store} onGo={setScreen} />
-      )}
-      {loadout && store && screen === 'bag' && (
-        <Bag
-          t={t}
-          loadout={loadout}
-          owned={new Set(store.owned)}
-          onEquip={equip}
-          onWorn={setLoadout}
-        />
-      )}
-      {loadout && store && screen === 'store' && (
-        <Store
-          t={t}
-          view={store}
-          points={points ?? 0}
-          loadout={loadout}
-          onWear={(item) =>
-            item.slot === 'friend' ? letFriendOut(item.id) : equip(item.slot, item.id)
-          }
-        />
-      )}
-      {store && screen === 'quests' && <Quests t={t} quests={store.quests} />}
-      {screen === 'journey' && <Journey t={t} language={language} />}
-      {screen === 'play' && <Play t={t} />}
-      {screen === 'friends' && <Friends t={t} />}
-      {screen === 'today' && <Today t={t} />}
-      {screen === 'stats' && <Stats t={t} language={language} onGo={setScreen} />}
-      {screen === 'settings' && <Settings t={t} onChange={settingsChanged} />}
+      {/* Keyed by screen, so each one starts scrolled to its top. */}
+      <div class="screen" key={screen}>
+        {screen !== 'home' && screen !== 'more' && <p class="screen-help">{t(`help.${screen}`)}</p>}
+        {loadout && screen === 'home' && (
+          <Home
+            t={t}
+            language={language}
+            loadout={loadout}
+            store={store}
+            waiting={waiting}
+            dark={dark}
+            onGo={setScreen}
+          />
+        )}
+        {loadout && store && screen === 'bag' && (
+          <Bag
+            t={t}
+            loadout={loadout}
+            owned={new Set(store.owned)}
+            onEquip={equip}
+            onWorn={setLoadout}
+          />
+        )}
+        {loadout && store && screen === 'store' && (
+          <Store
+            t={t}
+            view={store}
+            points={points ?? 0}
+            loadout={loadout}
+            onWear={(item) =>
+              item.slot === 'friend' ? letFriendOut(item.id) : equip(item.slot, item.id)
+            }
+          />
+        )}
+        {store && screen === 'quests' && <Quests t={t} quests={store.quests} onGo={setScreen} />}
+        {screen === 'journey' && <Journey t={t} language={language} />}
+        {screen === 'play' && <Play t={t} dark={dark} />}
+        {screen === 'friends' && <Friends t={t} />}
+        {screen === 'today' && <Today t={t} />}
+        {screen === 'stats' && <Stats t={t} language={language} onGo={setScreen} />}
+        {screen === 'settings' && <Settings t={t} onChange={settingsChanged} />}
+        {screen === 'more' && (
+          <More
+            t={t}
+            waiting={waiting}
+            fact={dailyPick(new Date(), FACT_COUNT)}
+            dark={dark}
+            onGo={setScreen}
+          />
+        )}
+      </div>
+      <TabBar t={t} screen={screen} waiting={waiting} dark={dark} onGo={setScreen} />
     </main>
   )
 }

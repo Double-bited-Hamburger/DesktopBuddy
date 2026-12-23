@@ -36,7 +36,7 @@ export const NO_SMOKE_SPOT: Point = { x: 27, y: 0 }
  * of the head), so they sink with a lowered pose and rise with each breath. See `headSpot`.
  */
 /** A small z, then a bigger one, over the napping duck (after it has sat down). */
-export const ZZZ_FROM_HEAD: Point = { x: 5, y: -9 }
+export const ZZZ_FROM_HEAD: Point = { x: 4, y: -10 }
 /** Now and then a dream: a thought cloud of bread or a pond (its tail points at the head). */
 export const DREAM_FROM_HEAD: Point = { x: 1, y: -14 }
 /** The sugar crash: a "hic" bubble with each hiccup, and stars going round during the wobble. */
@@ -128,7 +128,7 @@ export const SPARKLE_STEP_MS = 600
 export const BOOK_PAGE_EVERY_MS = 3000
 export const BOOK_TURN_MS = 600
 /** The song: a note floats up beside the head, rising a pixel per step. */
-export const NOTES_SPOT: Point = { x: 32, y: 6 }
+export const NOTES_SPOT: Point = { x: 31, y: 5 }
 export const NOTE_STEP_MS = 300
 export const NOTE_RISE_STEPS = 4
 /** Looking back: it turns its head after this long, and looks ahead again this long before the end. */

@@ -82,6 +82,23 @@ function Bar({ value, max }: { value: number; max: number }) {
   )
 }
 
+const PARTS = ['level', 'album', 'awards', 'tricks'] as const
+type Part = (typeof PARTS)[number]
+
+/** How many rewards wait in each part of the page (its red dot). */
+function waitingIn(view: ProgressionView): Record<Part, number> {
+  return {
+    level:
+      view.levels.filter((l) => l.reached && !l.claimed).length +
+      view.stamps.claimable +
+      view.eggs.list.filter((e) => e.ready).length +
+      (view.earlyBird.eligible && !view.earlyBird.claimed ? 1 : 0),
+    album: view.sets.filter((s) => s.complete && !s.claimed).length,
+    awards: view.achievements.filter((a) => a.done && !a.claimed).length,
+    tricks: 0,
+  }
+}
+
 /**
  * The Journey: the duck's level (Bond), the stamp card, eggs, achievements and album sets. Every
  * reward shows what it gives before it is claimed; nothing here expires or can be bought.
@@ -89,6 +106,8 @@ function Bar({ value, max }: { value: number; max: number }) {
 export function Journey({ t, language }: { t: Translator; language: string }) {
   const [view, setView] = useState<ProgressionView | undefined>()
   const [busy, setBusy] = useState(false)
+  /** The part picked by the user; until then, the first one with something to claim. */
+  const [picked, setPicked] = useState<Part | undefined>()
   const [note, setNote] = useState<string | undefined>()
   /** How many minis are out (the parade needs one). */
   const [minis, setMinis] = useState(0)
@@ -163,222 +182,259 @@ export function Journey({ t, language }: { t: Translator; language: string }) {
   const learned = new Set(view.unlocks.filter(isTrick).map((u) => u.slice('trick:'.length)))
   const tricks = TRICK_IDS.filter((id) => learned.has(id))
   const toLearn = TRICK_IDS.filter((id) => !learned.has(id))
+  const ready = waitingIn(view)
+  const part = picked ?? PARTS.find((p) => ready[p] > 0) ?? 'level'
 
   return (
     <section class="journey">
+      <div class="tabs" role="tablist" aria-label={t('journey.tabs')}>
+        {PARTS.map((p) => (
+          <button
+            key={p}
+            type="button"
+            role="tab"
+            aria-selected={p === part}
+            onClick={() => setPicked(p)}
+          >
+            {t(`journey.tab.${p}`)}
+            {ready[p] > 0 && <span class="dot" />}
+          </button>
+        ))}
+      </div>
       {note && (
         <p class="journey-note" role="status">
           {note}
         </p>
       )}
-
-      {view.earlyBird.eligible && !view.earlyBird.claimed && (
-        <div class="card featured">
-          <Icon name="trophy" />
-          <div class="grow">
-            <strong>{t('reward.early-bird')}</strong>
-            <span class="muted">{rewardText(t, view.earlyBird.reward)}</span>
-          </div>
-          <button type="button" disabled={busy} onClick={() => claim('early-bird')}>
-            {t('journey.claim')}
-          </button>
-        </div>
-      )}
-
-      <div class="card">
-        <Icon name="level" />
-        <div class="grow">
-          <strong>{t('journey.level', { n: level.level })}</strong>
-          {level.to !== undefined ? (
-            <>
-              <Bar value={level.xp - level.from} max={level.to - level.from} />
-              <span class="muted">
-                {t('journey.xp', { xp: n(level.xp - level.from), to: n(level.to - level.from) })}
-              </span>
-            </>
-          ) : (
-            <span class="muted">{t('journey.levelMax')}</span>
+      {part === 'level' && (
+        <>
+          {view.earlyBird.eligible && !view.earlyBird.claimed && (
+            <div class="card featured">
+              <Icon name="trophy" />
+              <div class="grow">
+                <strong>{t('reward.early-bird')}</strong>
+                <span class="muted">{rewardText(t, view.earlyBird.reward)}</span>
+              </div>
+              <button type="button" disabled={busy} onClick={() => claim('early-bird')}>
+                {t('journey.claim')}
+              </button>
+            </div>
           )}
-        </div>
-      </div>
-      <ul class="journey-list">
-        {due.map((l) => (
-          <li key={l.level} class="quest">
-            <div class="grow">
-              <span>{t('journey.level', { n: l.level })}</span>
-              <span class="muted">{rewardText(t, l.reward)}</span>
-            </div>
-            <button type="button" disabled={busy} onClick={() => claim('level', l.level)}>
-              {t('journey.claim')}
-            </button>
-          </li>
-        ))}
-        {upcoming.map((l) => (
-          <li key={l.level} class="quest claimed">
-            <div class="grow">
-              <span>{t('journey.level', { n: l.level })}</span>
-              <span class="muted">{rewardText(t, l.reward)}</span>
-            </div>
-          </li>
-        ))}
-      </ul>
-      <p class="muted note">{t('journey.levelHint')}</p>
 
-      <h3 class="store-head">{t('journey.stamps')}</h3>
-      <div class="card">
-        <Icon name="stamp" />
-        <div class="grow">
-          <div
-            class="stamps"
-            role="img"
-            aria-label={t('journey.stampCount', { n: onCard, of: view.stamps.every })}
-          >
-            {Array.from({ length: view.stamps.every }, (_, i) => (
-              <span
-                key={i}
-                class={i < onCard || view.stamps.claimable > 0 ? 'stamp on' : 'stamp'}
-              />
+          <div class="card">
+            <Icon name="level" />
+            <div class="grow">
+              <strong>{t('journey.level', { n: level.level })}</strong>
+              {level.to !== undefined ? (
+                <>
+                  <Bar value={level.xp - level.from} max={level.to - level.from} />
+                  <span class="muted">
+                    {t('journey.xp', {
+                      xp: n(level.xp - level.from),
+                      to: n(level.to - level.from),
+                    })}
+                  </span>
+                </>
+              ) : (
+                <span class="muted">{t('journey.levelMax')}</span>
+              )}
+            </div>
+          </div>
+          <ul class="journey-list">
+            {due.map((l) => (
+              <li key={l.level} class="quest">
+                <div class="grow">
+                  <span>{t('journey.level', { n: l.level })}</span>
+                  <span class="muted">{rewardText(t, l.reward)}</span>
+                </div>
+                <button type="button" disabled={busy} onClick={() => claim('level', l.level)}>
+                  {t('journey.claim')}
+                </button>
+              </li>
             ))}
-          </div>
-          <span class="muted">
-            {t('journey.stampsHint', { every: view.stamps.every })}{' '}
-            {rewardText(t, view.stamps.next)}
-          </span>
-        </div>
-        {view.stamps.claimable > 0 && (
-          <button type="button" disabled={busy} onClick={() => claim('stamps')}>
-            {t('journey.claim')}
-          </button>
-        )}
-      </div>
+            {upcoming.map((l) => (
+              <li key={l.level} class="quest claimed">
+                <div class="grow">
+                  <span>{t('journey.level', { n: l.level })}</span>
+                  <span class="muted">{rewardText(t, l.reward)}</span>
+                </div>
+              </li>
+            ))}
+          </ul>
+          <p class="muted note">{t('journey.levelHint')}</p>
 
-      <h3 class="store-head">{t('journey.eggs')}</h3>
-      {view.eggs.list.length === 0 && <p class="muted note">{t('journey.noEggs')}</p>}
-      {view.eggs.list.map((egg) => (
-        <div key={egg.id} class="card">
-          <Icon name="egg" />
-          <div class="grow">
-            {egg.ready ? (
-              <strong>{t('journey.eggReady')}</strong>
-            ) : (
-              <>
-                <Bar value={egg.minutes} max={view.eggs.hatchMinutes} />
-                <span class="muted">
-                  {t('journey.eggWarm', { n: egg.minutes, of: view.eggs.hatchMinutes })}
-                </span>
-              </>
-            )}
-          </div>
-          {egg.ready && (
-            <button
-              type="button"
-              disabled={busy}
-              onClick={() => run(window.buddy.panel.hatchEgg(egg.id))}
-            >
-              {t('journey.hatch')}
-            </button>
-          )}
-        </div>
-      ))}
-      {view.eggs.list.length > 0 && (
-        <p class="muted note">
-          {view.eggs.odds.length > 0
-            ? `${t('journey.eggOdds')} ${view.eggs.odds
-                .map((o) => `${t(`item.${o.id}`)} ${percent(o.chance)}`)
-                .join(' · ')}`
-            : t('journey.eggAllOwned', { n: view.eggs.allOwnedPoints })}
-        </p>
-      )}
-
-      <h3 class="store-head">{t('journey.sets')}</h3>
-      <ul class="journey-list">
-        {view.sets.map((set) => (
-          <li key={set.id} class={`quest${set.claimed ? ' claimed' : ''}`}>
-            <Icon name="album" />
+          <h3 class="store-head">{t('journey.stamps')}</h3>
+          <div class="card">
+            <Icon name="stamp" />
             <div class="grow">
-              <span>{t(`set.${set.id}`)}</span>
-              <Bar value={set.found} max={set.items.length} />
+              <div
+                class="stamps"
+                role="img"
+                aria-label={t('journey.stampCount', { n: onCard, of: view.stamps.every })}
+              >
+                {Array.from({ length: view.stamps.every }, (_, i) => (
+                  <span
+                    key={i}
+                    class={i < onCard || view.stamps.claimable > 0 ? 'stamp on' : 'stamp'}
+                  />
+                ))}
+              </div>
               <span class="muted">
-                {set.found}/{set.items.length} · {rewardText(t, set.reward)}
+                {t('journey.stampsHint', { every: view.stamps.every })}{' '}
+                {rewardText(t, view.stamps.next)}
               </span>
             </div>
-            {set.claimed ? (
-              <span class="muted">{t('quests.done')}</span>
-            ) : (
-              <button
-                type="button"
-                disabled={busy || !set.complete}
-                onClick={() => claim('set', set.id)}
-              >
+            {view.stamps.claimable > 0 && (
+              <button type="button" disabled={busy} onClick={() => claim('stamps')}>
                 {t('journey.claim')}
               </button>
             )}
-          </li>
-        ))}
-      </ul>
+          </div>
 
-      <h3 class="store-head">{t('journey.achievements')}</h3>
-      <ul class="journey-list">
-        {achievements.map((a) => (
-          <li key={a.id} class={`quest${a.claimed ? ' claimed' : ''}`}>
-            <Icon name="trophy" />
-            <div class="grow">
-              <span>{t(`achievement.${a.id}`)}</span>
-              <span class="muted">{statLabel(t, a.stat)}</span>
-              <Bar value={a.value} max={a.target} />
-              <span class="muted">
-                {n(a.value)}/{n(a.target)} · {rewardText(t, a.reward)}
-              </span>
+          <h3 class="store-head">{t('journey.eggs')}</h3>
+          {view.eggs.list.length === 0 && <p class="muted note">{t('journey.noEggs')}</p>}
+          {view.eggs.list.map((egg) => (
+            <div key={egg.id} class="card">
+              <Icon name="egg" />
+              <div class="grow">
+                {egg.ready ? (
+                  <strong>{t('journey.eggReady')}</strong>
+                ) : (
+                  <>
+                    <Bar value={egg.minutes} max={view.eggs.hatchMinutes} />
+                    <span class="muted">
+                      {t('journey.eggWarm', { n: egg.minutes, of: view.eggs.hatchMinutes })}
+                    </span>
+                  </>
+                )}
+              </div>
+              {egg.ready && (
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => run(window.buddy.panel.hatchEgg(egg.id))}
+                >
+                  {t('journey.hatch')}
+                </button>
+              )}
             </div>
-            {a.claimed ? (
-              <span class="muted">{t('quests.done')}</span>
-            ) : (
-              <button
-                type="button"
-                disabled={busy || !a.done}
-                onClick={() => claim('achievement', a.id)}
-              >
-                {t('journey.claim')}
-              </button>
-            )}
-          </li>
-        ))}
-      </ul>
-
-      <p class="muted note">{t('journey.flowers', { n: n(view.counters.flowers ?? 0) })}</p>
-
-      <h3 class="store-head">{t('journey.tricksHead')}</h3>
-      {tricks.length > 0 ? (
-        <div class="trick-row">
-          <span class="muted">{t('journey.tricks')}</span>
-          {tricks.map((id) => (
-            <button
-              key={id}
-              type="button"
-              class="chip"
-              disabled={busy || (id === 'parade' && minis === 0)}
-              onClick={() => doTrick(id)}
-            >
-              {t(`trick.${id}`)}
-            </button>
           ))}
-        </div>
-      ) : (
-        <p class="muted note">{t('journey.noTricks')}</p>
+          {view.eggs.list.length > 0 && (
+            <p class="muted note">
+              {view.eggs.odds.length > 0
+                ? `${t('journey.eggOdds')} ${view.eggs.odds
+                    .map((o) => `${t(`item.${o.id}`)} ${percent(o.chance)}`)
+                    .join(' · ')}`
+                : t('journey.eggAllOwned', { n: view.eggs.allOwnedPoints })}
+            </p>
+          )}
+        </>
       )}
-      {learned.has('parade') && minis === 0 && <p class="muted note">{t('journey.paradeAlone')}</p>}
-      {toLearn.length > 0 && (
-        <p class="muted note">
-          {t('journey.toLearn')}{' '}
-          {toLearn
-            .map((id) => {
-              const from = trickSource(t, view, id)
-              return from ? `${t(`trick.${id}`)} (${from})` : t(`trick.${id}`)
-            })
-            .join(' · ')}
-        </p>
+
+      {part === 'album' && (
+        <>
+          <h3 class="store-head">{t('journey.sets')}</h3>
+          <ul class="journey-list">
+            {view.sets.map((set) => (
+              <li key={set.id} class={`quest${set.claimed ? ' claimed' : ''}`}>
+                <Icon name="album" />
+                <div class="grow">
+                  <span>{t(`set.${set.id}`)}</span>
+                  <Bar value={set.found} max={set.items.length} />
+                  <span class="muted">
+                    {set.found}/{set.items.length} · {rewardText(t, set.reward)}
+                  </span>
+                </div>
+                {set.claimed ? (
+                  <span class="muted">{t('quests.done')}</span>
+                ) : (
+                  <button
+                    type="button"
+                    disabled={busy || !set.complete}
+                    onClick={() => claim('set', set.id)}
+                  >
+                    {t('journey.claim')}
+                  </button>
+                )}
+              </li>
+            ))}
+          </ul>
+
+          {play && <FishingLog t={t} view={play} />}
+        </>
       )}
-      {play && <FishingLog t={t} view={play} />}
+
+      {part === 'awards' && (
+        <>
+          <h3 class="store-head">{t('journey.achievements')}</h3>
+          <ul class="journey-list">
+            {achievements.map((a) => (
+              <li key={a.id} class={`quest${a.claimed ? ' claimed' : ''}`}>
+                <Icon name="trophy" />
+                <div class="grow">
+                  <span>{t(`achievement.${a.id}`)}</span>
+                  <span class="muted">{statLabel(t, a.stat)}</span>
+                  <Bar value={a.value} max={a.target} />
+                  <span class="muted">
+                    {n(a.value)}/{n(a.target)} · {rewardText(t, a.reward)}
+                  </span>
+                </div>
+                {a.claimed ? (
+                  <span class="muted">{t('quests.done')}</span>
+                ) : (
+                  <button
+                    type="button"
+                    disabled={busy || !a.done}
+                    onClick={() => claim('achievement', a.id)}
+                  >
+                    {t('journey.claim')}
+                  </button>
+                )}
+              </li>
+            ))}
+          </ul>
+
+          <p class="muted note">{t('journey.flowers', { n: n(view.counters.flowers ?? 0) })}</p>
+        </>
+      )}
+
+      {part === 'tricks' && (
+        <>
+          <h3 class="store-head">{t('journey.tricksHead')}</h3>
+          {tricks.length > 0 ? (
+            <div class="trick-row">
+              <span class="muted">{t('journey.tricks')}</span>
+              {tricks.map((id) => (
+                <button
+                  key={id}
+                  type="button"
+                  class="chip"
+                  disabled={busy || (id === 'parade' && minis === 0)}
+                  onClick={() => doTrick(id)}
+                >
+                  {t(`trick.${id}`)}
+                </button>
+              ))}
+            </div>
+          ) : (
+            <p class="muted note">{t('journey.noTricks')}</p>
+          )}
+          {learned.has('parade') && minis === 0 && (
+            <p class="muted note">{t('journey.paradeAlone')}</p>
+          )}
+          {toLearn.length > 0 && (
+            <p class="muted note">
+              {t('journey.toLearn')}{' '}
+              {toLearn
+                .map((id) => {
+                  const from = trickSource(t, view, id)
+                  return from ? `${t(`trick.${id}`)} (${from})` : t(`trick.${id}`)
+                })
+                .join(' · ')}
+            </p>
+          )}
+        </>
+      )}
     </section>
   )
 }

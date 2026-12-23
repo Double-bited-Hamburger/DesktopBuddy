@@ -1,13 +1,16 @@
 # A pirate eye patch.
 name: eye-patch
-size: 10x4
-anchor: face 7 1
+size: 12x7
+anchor: face 7 5
 palette:
   K #2a1f2d
   B #3a3a4a
 
 @frame eye-patch
-KKKKKKKKKK
-......KBBK
-......KBBK
-.......KK.
+..KK........
+....KK......
+....KKKKKKK.
+.....KBBBBK.
+.....KBBBBK.
+.....KBBBBK.
+......KKKK..

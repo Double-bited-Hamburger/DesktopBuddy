@@ -46,14 +46,18 @@
       "rarity": "uncommon",
       "sprite": "ducks/duck",
       "palette": {
-        "W": "#f6b8c8",
-        "S": "#e08aa0",
-        "H": "#ffe6ee",
-        "A": "#f6b8c8",
-        "C": "#ffd3de",
-        "G": "#eeaabd",
-        "V": "#d27b92",
-        "T": "#f6b8c8"
+        "H": "#ff9a9a",
+        "A": "#e8404c",
+        "W": "#e8404c",
+        "S": "#b52436",
+        "C": "#f4606a",
+        "G": "#d8303e",
+        "V": "#9a1c2c",
+        "T": "#4a9a3a"
+      },
+      "pattern": {
+        "kind": "seeds",
+        "ink": "#fff0a0"
       }
     },
     {
@@ -83,14 +87,18 @@
       "sprite": "ducks/duck",
       "palette": {
         "K": "#4a2c06",
-        "W": "#e0a526",
-        "S": "#a8701a",
-        "H": "#fff0a0",
-        "A": "#e0a526",
-        "C": "#f0c04a",
-        "G": "#d39a22",
-        "V": "#8f5f14",
-        "T": "#e0a526"
+        "W": "#ffc21f",
+        "S": "#d98a0e",
+        "H": "#fff6b8",
+        "A": "#ffc21f",
+        "C": "#ffe066",
+        "G": "#f7ae12",
+        "V": "#b86f08",
+        "T": "#ffc21f"
+      },
+      "pattern": {
+        "kind": "glints",
+        "ink": "#fff6b8"
       }
     },
     {
@@ -148,6 +156,11 @@
         "G": "#33256c",
         "V": "#1a3468",
         "T": "#3b2a7a"
+      },
+      "pattern": {
+        "kind": "stars",
+        "ink": "#ffffff",
+        "ink2": "#b08cff"
       }
     },
     {
@@ -434,12 +447,16 @@
       "palette": {
         "H": "#ffe873",
         "A": "#f7c81e",
-        "W": "#2b2630",
-        "S": "#1a161e",
-        "C": "#f9ca20",
+        "W": "#f7c81e",
+        "S": "#d9a514",
+        "C": "#ffd93a",
         "G": "#f2f2ff",
         "V": "#b8b8d8",
-        "T": "#262129"
+        "T": "#f7c81e"
+      },
+      "pattern": {
+        "kind": "stripes",
+        "ink": "#2b2630"
       }
     },
     {
@@ -472,6 +489,10 @@
         "G": "#2a78a8",
         "V": "#174a70",
         "T": "#4ac8b8"
+      },
+      "pattern": {
+        "kind": "waves",
+        "ink": "#e8fbff"
       }
     },
     {
@@ -490,6 +511,10 @@
         "T": "#2f3340",
         "O": "#f2c230",
         "D": "#b8861a"
+      },
+      "pattern": {
+        "kind": "collar",
+        "ink": "#f4f4ee"
       }
     },
     {
@@ -508,6 +533,10 @@
         "T": "#2e2e3b",
         "O": "#f2a02b",
         "D": "#b86a1a"
+      },
+      "pattern": {
+        "kind": "buttons",
+        "ink": "#2b2b3a"
       }
     },
     {
@@ -526,6 +555,10 @@
         "T": "#2f2f38",
         "O": "#4a4a55",
         "D": "#2a2a30"
+      },
+      "pattern": {
+        "kind": "patches",
+        "ink": "#2b2b33"
       }
     },
     {
@@ -546,6 +579,10 @@
         "T": "#c2e8f8",
         "O": "#7ad0f0",
         "D": "#3a90c0"
+      },
+      "pattern": {
+        "kind": "glints",
+        "ink": "#7ad0f0"
       }
     },
     {
@@ -564,6 +601,11 @@
         "T": "#7a4a3a",
         "O": "#e86a90",
         "D": "#b04468"
+      },
+      "pattern": {
+        "kind": "blossoms",
+        "ink": "#ff7fa8",
+        "ink2": "#ffe066"
       }
     },
     {
@@ -584,6 +626,10 @@
         "T": "#ffb52e",
         "O": "#3a2a2a",
         "D": "#1f1414"
+      },
+      "pattern": {
+        "kind": "cracks",
+        "ink": "#ffe04a"
       }
     },
     {
@@ -624,6 +670,10 @@
         "T": "#164a25",
         "O": "#2fc85a",
         "D": "#1f8a3c"
+      },
+      "pattern": {
+        "kind": "code",
+        "ink": "#5cff86"
       }
     },
     {
@@ -644,6 +694,10 @@
         "T": "#4a8a2e",
         "O": "#5a3a1a",
         "D": "#3a2410"
+      },
+      "pattern": {
+        "kind": "ribs",
+        "ink": "#c4640e"
       }
     },
     {
@@ -664,6 +718,11 @@
         "T": "#5a46b8",
         "O": "#f2b02b",
         "D": "#b97a14"
+      },
+      "pattern": {
+        "kind": "stars",
+        "ink": "#ffe9a8",
+        "ink2": "#c9a227"
       }
     },
     {
@@ -684,6 +743,10 @@
         "T": "#c86ae0",
         "O": "#ffd86a",
         "D": "#c89a2e"
+      },
+      "pattern": {
+        "kind": "waves",
+        "ink": "#c8fff0"
       }
     },
     {
@@ -862,6 +925,11 @@
         "G": "#358a34",
         "V": "#1f5a20",
         "T": "#4caa46"
+      },
+      "pattern": {
+        "kind": "blossoms",
+        "ink": "#c8f5a8",
+        "ink2": "#2a6e2a"
       }
     },
     {
@@ -878,6 +946,11 @@
         "G": "#f2eee2",
         "V": "#c2bca8",
         "T": "#5aa840"
+      },
+      "pattern": {
+        "kind": "blossoms",
+        "ink": "#ffffff",
+        "ink2": "#f2a01e"
       }
     },
     {
@@ -904,12 +977,16 @@
       "palette": {
         "H": "#ff9aa8",
         "A": "#f2566a",
-        "W": "#2e8a3a",
-        "S": "#1e5e28",
+        "W": "#f2566a",
+        "S": "#2e8a3a",
         "C": "#ff7a8a",
-        "G": "#f4606f",
-        "V": "#1a1418",
+        "G": "#2e8a3a",
+        "V": "#9ae07a",
         "T": "#9ae07a"
+      },
+      "pattern": {
+        "kind": "seeds",
+        "ink": "#3a1418"
       }
     },
     {
@@ -973,14 +1050,18 @@
       "rarity": "common",
       "sprite": "ducks/duck",
       "palette": {
-        "H": "#f8e0b0",
-        "A": "#e8c486",
-        "W": "#c8884a",
-        "S": "#9a5e2a",
-        "C": "#f6dfae",
-        "G": "#d89a58",
-        "V": "#a8662e",
-        "T": "#b87a3e"
+        "H": "#fbeac4",
+        "A": "#f2d294",
+        "W": "#f2d294",
+        "S": "#dcae66",
+        "C": "#f9e2b4",
+        "G": "#e9c07a",
+        "V": "#c08844",
+        "T": "#e0b068"
+      },
+      "pattern": {
+        "kind": "crust",
+        "ink": "#9a5a24"
       }
     },
     {
@@ -1046,6 +1127,11 @@
         "G": "#d4a060",
         "V": "#4a2a1a",
         "T": "#e0aa68"
+      },
+      "pattern": {
+        "kind": "sprinkles",
+        "ink": "#5bc0de",
+        "ink2": "#fff27a"
       }
     },
     {
@@ -1205,18 +1291,22 @@
       "sprite": "ducks/duck",
       "palette": {
         "K": "#07120a",
-        "E": "#8ff0a4",
+        "E": "#c8ffd6",
         "I": "#e6ffe9",
-        "H": "#1c4a2b",
-        "A": "#0f2416",
-        "W": "#0f2416",
-        "S": "#09170e",
-        "C": "#1c4a2b",
-        "G": "#123020",
-        "V": "#33d17a",
-        "T": "#163a22",
-        "O": "#33d17a",
-        "D": "#1f9a52"
+        "H": "#6fe096",
+        "A": "#2f7a48",
+        "W": "#2f7a48",
+        "S": "#1c4a2b",
+        "C": "#47a564",
+        "G": "#276a3d",
+        "V": "#9dffbc",
+        "T": "#2f7a48",
+        "O": "#9dffbc",
+        "D": "#33d17a"
+      },
+      "pattern": {
+        "kind": "scanlines",
+        "ink": "#143322"
       }
     },
     {
@@ -1279,6 +1369,11 @@
         "T": "#5bc0de",
         "O": "#f0ad4e",
         "D": "#c07f22"
+      },
+      "pattern": {
+        "kind": "checks",
+        "ink": "#5bc0de",
+        "ink2": "#fff6e0"
       }
     },
     {
@@ -1354,6 +1449,11 @@
         "T": "#2b2d5c",
         "O": "#f7d84a",
         "D": "#c9a52a"
+      },
+      "pattern": {
+        "kind": "stars",
+        "ink": "#f7d84a",
+        "ink2": "#a9b4e8"
       }
     },
     {
@@ -1554,10 +1654,15 @@
         "S": "#8e5428",
         "H": "#d6995c",
         "A": "#c07f45",
-        "C": "#ecd6b4",
+        "C": "#c8864a",
         "G": "#a8652f",
         "V": "#fff4e6",
         "T": "#b06c38"
+      },
+      "pattern": {
+        "kind": "icing",
+        "ink": "#fff4e6",
+        "ink2": "#d23a3a"
       }
     },
     {
@@ -1569,10 +1674,15 @@
         "W": "#c8323c",
         "S": "#921f2b",
         "A": "#f3e8d0",
-        "C": "#f4efe6",
-        "G": "#2f8a46",
-        "V": "#1d5c2e",
-        "T": "#39985a"
+        "C": "#d43c46",
+        "G": "#b52a34",
+        "V": "#8a1c26",
+        "T": "#2f8a46"
+      },
+      "pattern": {
+        "kind": "knit",
+        "ink": "#f4efe6",
+        "ink2": "#4cbf6a"
       }
     },
     {

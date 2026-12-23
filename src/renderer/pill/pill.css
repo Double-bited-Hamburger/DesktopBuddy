@@ -25,10 +25,10 @@ body {
   box-shadow: 0 2px 0 #b8892a;
   padding: 2px 10px;
   font:
-    bold 12px ui-monospace,
-    "Cascadia Mono",
-    Consolas,
-    monospace;
+    bold 12px "Segoe UI Variable Text",
+    "Segoe UI",
+    system-ui,
+    sans-serif;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }

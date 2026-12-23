@@ -1,7 +1,9 @@
+import type { ComponentChildren } from 'preact'
 import { useEffect, useState } from 'preact/hooks'
 import type { Translator } from '../../core/i18n/i18n'
 import { STICKY_NOTE_MAX } from '../../core/settings/settings'
 import type { PlayView, ToyResult } from '../../shared/ipc'
+import { MenuIcon } from './menu'
 import { SpriteIcon } from './widgets'
 
 /** The five Socratic steps of the rubber-duck walkthrough (`debug.step1` … `debug.step5`). */
@@ -161,11 +163,34 @@ function NoteBox({
   )
 }
 
+/** One game or toy: its name, what happens, and the whole row is the button. */
+function Choice({
+  name,
+  sub,
+  icon,
+  onClick,
+}: {
+  name: string
+  sub: string
+  icon?: ComponentChildren
+  onClick: () => void
+}) {
+  return (
+    <button type="button" class="choice" onClick={onClick}>
+      {icon}
+      <span class="grow">
+        <strong>{name}</strong>
+        <span class="muted">{sub}</span>
+      </span>
+    </button>
+  )
+}
+
 /**
- * Play (1.2.0): the "while you're waiting" toys, the note, the debug walkthrough and the log.
- * Every toy is started and judged by main; this only asks.
+ * Play (1.2.0): the games, the toys, then the work helpers (note, debug walkthrough) and the log.
+ * Everything is started and judged by main; this only asks.
  */
-export function Play({ t }: { t: Translator }) {
+export function Play({ t, dark }: { t: Translator; dark: boolean }) {
   const [view, setView] = useState<PlayView | undefined>()
   const [busy, setBusy] = useState(false)
   const [debug, setDebug] = useState(false)
@@ -181,33 +206,53 @@ export function Play({ t }: { t: Translator }) {
     )
   return (
     <section class="play">
-      <div class="toy-grid">
-        <button type="button" onClick={() => toy(window.buddy.panel.play.fishing(!view.fishing))}>
-          {t(view.fishing ? 'action.fishStop' : 'action.fish')}
-        </button>
-        <button type="button" onClick={() => toy(window.buddy.panel.play.laser(!view.laser))}>
-          {t(view.laser ? 'action.laserStop' : 'action.laser')}
-        </button>
-        <button type="button" onClick={() => toy(window.buddy.panel.play.jam(!view.jam))}>
-          {t(view.jam ? 'action.jamStop' : 'action.jam')}
-        </button>
-        <button type="button" onClick={() => toy(window.buddy.panel.play.ask())}>
-          {t('action.askDuck')}
-        </button>
-      </div>
       {busy && (
-        <p class="muted" role="status">
+        <p class="busy" role="status">
           {t('play.busy')}
         </p>
       )}
-      <p class="muted">{t('play.hint')}</p>
+      <h2>{t('play.games')}</h2>
+      <Choice
+        name={t(view.fishing ? 'action.fishStop' : 'action.fish')}
+        sub={t('play.fishing.sub')}
+        onClick={() => toy(window.buddy.panel.play.fishing(!view.fishing))}
+      />
+      <Choice
+        name={t(view.laser ? 'action.laserStop' : 'action.laser')}
+        sub={t('play.laser.sub')}
+        onClick={() => toy(window.buddy.panel.play.laser(!view.laser))}
+      />
+      <Choice
+        name={t(view.jam ? 'action.jamStop' : 'action.jam')}
+        sub={t('play.jam.sub')}
+        onClick={() => toy(window.buddy.panel.play.jam(!view.jam))}
+      />
+      <Choice
+        name={t('action.askDuck')}
+        sub={t('play.ask.sub')}
+        onClick={() => toy(window.buddy.panel.play.ask())}
+      />
+      <h2>{t('play.toys')}</h2>
+      <Choice
+        name={t('snack.ball')}
+        icon={<MenuIcon name="ball" dark={dark} />}
+        sub={t('play.ball.sub')}
+        onClick={() => window.buddy.panel.throwBall()}
+      />
+      <Choice
+        name={t('snack.bubbles')}
+        icon={<MenuIcon name="bubbles" dark={dark} />}
+        sub={t('play.bubbles.sub')}
+        onClick={() =>
+          toy(window.buddy.panel.blowBubbles().then((r) => (r === 'ok' ? 'ok' : 'busy')))
+        }
+      />
+      <h2>{t('play.helpers')}</h2>
       <NoteBox t={t} view={view} onView={setView} />
       {debug ? (
         <DebugCard t={t} onClose={() => setDebug(false)} />
       ) : (
-        <button type="button" class="wide" onClick={() => setDebug(true)}>
-          {t('debug.title')}
-        </button>
+        <Choice name={t('debug.title')} sub={t('play.debug.sub')} onClick={() => setDebug(true)} />
       )}
       <p class="play-stats">
         {t('play.best', { n: view.bestKeepyUppy })} · {t('play.cozy', { n: view.cozyDays })}

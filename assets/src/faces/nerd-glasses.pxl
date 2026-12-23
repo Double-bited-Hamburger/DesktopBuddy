@@ -1,12 +1,15 @@
 # Round brown glasses; the lens is see-through so the eye still shows.
 name: nerd-glasses
-size: 10x4
-anchor: face 7 1
+size: 12x6
+anchor: face 7 3
 palette:
   F #6b3f1f
+  G #ffffff
 
 @frame nerd-glasses
-FFFFFFFFF.
-......F..F
-......F..F
-.......FF.
+.....FFFFFF.
+FFFFF.....GF
+....F....G.F
+....F......F
+....F......F
+.....FFFFFF.

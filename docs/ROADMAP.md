@@ -19,6 +19,15 @@ history: `git show v1.2.0:docs/ROADMAP.md`.
 Each release was tested with `npm run check`, the smoke check and a dev build on a throwaway data
 folder. These still need a person, a real mouse, ears or another machine:
 
+- **Unreleased (new panel layout):** seen in a dev build on Windows, driven over CDP (English light,
+  Italian dark). Not yet: any real user trying it; a real mouse on the tabs, Feed, the ball and
+  bubbles from Play; the Friends screen with friends; Stats and Focus with tracking on; a waiting
+  quest or reward card; the year recap card in the new Home; other DPI scales; Linux.
+- **Unreleased (new look and redrawn art):** seen in a dev build on Windows with every item
+  unlocked in a test save. Not yet seen: the new accessories, ducklings, sofa, armchair, notes and
+  "zzz" moving on the desktop; skin patterns through every pose; the break sign's and talk
+  notebook's new fonts; the day pond (it was December) in the app; the pixel font at 125% display
+  scale (it may look slightly uneven there); the new icon in an installed build.
 - **Unreleased (coming back to the front):** a test duck pushed behind every window on purpose came
   back. The state Windows itself caused on the owner's PC can't be recreated, so that exact case is
   unproven; nor is it tried with a fullscreen app on the other screen.

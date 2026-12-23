@@ -138,6 +138,11 @@ function Reveal({
   )
 }
 
+/** Why the buy button beside it is greyed out. */
+function Need({ t, price, points }: { t: Translator; price: number; points: number }) {
+  return points < price ? <span class="need">{t('store.need', { n: price - points })}</span> : null
+}
+
 /** Free gift, today's featured item and the gift boxes, with their odds always on show. */
 export function Store({
   t,
@@ -229,7 +234,12 @@ export function Store({
             {freeIn > 0 ? t('store.freeWait', { time: wait(t, freeIn) }) : t('store.freeReady')}
           </span>
         </div>
-        <button type="button" disabled={busy || freeIn > 0} onClick={() => open('free')}>
+        <button
+          type="button"
+          class="primary"
+          disabled={busy || freeIn > 0}
+          onClick={() => open('free')}
+        >
           {t('store.openFree')}
         </button>
       </div>
@@ -271,6 +281,7 @@ export function Store({
             <div class="grow">
               <strong>{t(`item.${item.id}`)}</strong>
               <RarityLabel t={t} item={item} />
+              {!owned.has(item.id) && <Need t={t} price={offer.price} points={points} />}
             </div>
             {owned.has(item.id) ? (
               <span class="muted">{t('store.owned')}</span>
@@ -311,6 +322,7 @@ export function Store({
                 ? t('store.pityNext', { rarity: t(`rarity.${box.pity.rarity}`) })
                 : t('store.pity', { rarity: t(`rarity.${box.pity.rarity}`), n: box.pity.left })}
             </span>
+            <Need t={t} price={box.price} points={points} />
           </div>
           <SpendButton
             t={t}
@@ -332,6 +344,7 @@ export function Store({
             {t('store.rocketHint', { n: view.rocket.pointsPerHit, max: view.rocket.maxHits })}
           </span>
           {boostNote && <span class="muted warn">{t(`store.boost.${boostNote}`)}</span>}
+          <Need t={t} price={view.rocket.price} points={points} />
         </div>
         <SpendButton
           t={t}

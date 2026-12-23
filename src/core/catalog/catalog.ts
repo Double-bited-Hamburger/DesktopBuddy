@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { PATTERN_KINDS } from '../sprite/pattern'
 
 export const RARITIES = ['common', 'uncommon', 'rare', 'epic', 'legendary', 'exotic'] as const
 export type Rarity = (typeof RARITIES)[number]
@@ -30,6 +31,10 @@ export const CatalogItemSchema = z.object({
   sprite: z.string().regex(/^[a-z0-9-]+\/[a-z0-9-]+$/),
   /** Skins and minis: palette overrides (base palette key -> color). Duck types are recolors. */
   palette: z.record(z.string(), HexColor).optional(),
+  /** Skins only: painted over the colors (core/sprite/pattern.ts). */
+  pattern: z
+    .strictObject({ kind: z.enum(PATTERN_KINDS), ink: HexColor, ink2: HexColor.optional() })
+    .optional(),
   /** Minis only: a ghost flies round your duck instead of walking. */
   motion: z.enum(['walk', 'fly']).optional(),
 })

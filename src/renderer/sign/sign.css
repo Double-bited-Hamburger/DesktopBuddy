@@ -1,5 +1,10 @@
 /* The break sign: the duck on the left, a wooden plank on two posts on the right (PLANK in
    src/main/sign-window.ts is 300x184). Flat colors and hard edges, like the sprites. */
+
+@font-face {
+  font-family: "Duck Pixel";
+  src: url("../../../assets/baked/font/duck-pixel.ttf?no-inline") format("truetype");
+}
 :root {
   --outline: #2a1f2d;
   --wood: #b8732e;
@@ -17,7 +22,7 @@ body {
   overflow: hidden;
   background: transparent;
   user-select: none;
-  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
   color: var(--outline);
 }
 
@@ -72,7 +77,10 @@ main {
 
 h1 {
   margin: 0 0 4px;
-  font-size: 15px;
+  font:
+    400 20px / 24px "Duck Pixel",
+    "Segoe UI",
+    sans-serif;
   color: var(--paper);
   text-shadow: 2px 2px 0 var(--wood-dark);
 }

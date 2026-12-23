@@ -1,7 +1,8 @@
-# A leather headband with two big pointy swamp-green ears sticking up and out. Our own design.
+# A leather headband with two stubby trumpet-shaped swamp-green ears. Our own design.
+# Anchor: the top of the head.
 name: ogre-ears
-size: 21x8
-anchor: head 10 6
+size: 17x8
+anchor: head 8 6
 palette:
   K #2a1f2d
   G #8fae3c
@@ -12,11 +13,11 @@ palette:
   Y #c08a52
 
 @frame ogre-ears
-KK.................KK
-KGKK.............KKGK
-KGGGK...........KGGGK
-.KgIGKK.......KKGIgK.
-.KggIGGKKKKKKKGGIggK.
-..KKggGBYBBBBBGggKK..
-....KKKbBBBBBbKKK....
-......KKKKKKKKK......
+KKKK.........KKKK
+KGGGK.......KGGGK
+KGIIGK.....KGIIGK
+.KGIGK.....KGIGK.
+..KGGK.....KGGK..
+..KGgKKKKKKKgGK..
+..KKBYBBBBBBBKK..
+...KKbbbbbbbKK...

@@ -17,7 +17,7 @@ body {
   height: 100%;
   overflow: hidden;
   background: transparent;
-  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
   color: var(--outline);
 }
 

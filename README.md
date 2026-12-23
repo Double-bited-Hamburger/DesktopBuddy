@@ -43,13 +43,13 @@ throw it, dress it up. Free and open source, with no paywalls.
 | drop it from high up                   | lands on its bottom and sees stars ✨      |          — |
 | **feed** it bread, seeds 🌱, coffee ☕, a QUACK can or a cigar 🚬 | runs/flies to where you drop it, pecks it up; coffee gives it a foam moustache, QUACK sends it zooming, then a sugar crash |     **+3** |
 | throw it the **ball** 🏐             | chases it and headbutts it along the taskbar | **+2** a kick |
-| buy a **Rocket Boost** 🚀 (Store)      | stares at you in shock, blasts off, explodes, bounces round the screen, then floats down in sunglasses | spend 200, **+3** per hit |
+| buy a **Rocket Boost** 🚀 (Shop)      | stares at you in shock, blasts off, explodes, bounces round the screen, then floats down in sunglasses | spend 200, **+3** per hit |
 | let out **mini friends** (up to 2)     | tiny ducks that walk (or fly, the ghost) beside yours | playing pays up to **×1.9** |
 | finish **quests** (3 a day + 4 a week) | —                                          | **+30…350** |
 | grow your **bond** (Journey)           | levels, 30+ achievements, album sets, a stamp card, eggs that hatch into minis | rewards, tricks, exclusive items |
-| open **gifts** in the Store            | new skins, hats, glasses, neckwear (odds shown, pity) | spend 140 / 460 / 1400 |
-| open the **Bag** (right-click)         | wears what you've found, live              |          — |
-| go to the **Play Pond** (right-click the duck) | fishes on the taskbar (hit **Catch this mf!** when the bobber dips), chases a laser, plays keepy-uppy, jams on a pentatonic scale | fishing up to **+120** a day |
+| open **gifts** in the Shop             | new skins, hats, glasses, neckwear (odds shown, pity) | spend 140 / 460 / 1400 |
+| open the **Wardrobe** (panel)          | wears what you've found, live              |          — |
+| go to **Play** (panel, or right-click the duck) | fishes on the taskbar (hit **Catch this mf!** when the bobber dips), chases a laser, plays keepy-uppy, jams on a pentatonic scale | fishing up to **+120** a day |
 | hand it a **note** or an **outfit preset** | holds your reminder in its beak; Auto-Dress picks a night and a rain outfit | — |
 | run a **focus session** (15/25/50 min, or Pomodoro with breaks) | keeps time while you work, naps on your breaks | **+3/min** |
 | type a **city** (Settings, optional)   | Home shows a 7-day forecast; the duck tells you when rain is coming | — |

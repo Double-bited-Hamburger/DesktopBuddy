@@ -6,6 +6,7 @@ import type { Layer } from '../src/core/sprite/compositor'
 import { composeLayers, mirrorX } from '../src/core/sprite/compositor'
 import type { AccessoryFrames } from '../src/core/sprite/outfit'
 import { dressDuck, pickAccessoryFrames } from '../src/core/sprite/outfit'
+import { skinFrame } from '../src/core/sprite/pattern'
 import { parsePxl, pxlToSprite } from '../src/core/sprite/pxl'
 import { buildRecolorMapping, recolorFrame } from '../src/core/sprite/recolor'
 import type { Frame, RgbaImage } from '../src/core/sprite/types'
@@ -208,10 +209,8 @@ async function main(): Promise<void> {
     JSON.parse(await readFile(join(root, 'assets', 'economy', 'catalog.json'), 'utf8')),
   )
   const groups = wardrobeGroups(catalog)
-  const skinBody = (skin: CatalogItem): Frame => {
-    const base = frameOf(duck, 'idle')
-    return skin.palette ? recolorFrame(base, buildRecolorMapping(duck.palette, skin.palette)) : base
-  }
+  const skinBody = (skin: CatalogItem): Frame =>
+    skinFrame(frameOf(duck, 'idle'), duck.palette, skin)
   // The main frame plus its `<name>-back` frame (a cape's drape), as the game picks them.
   const accessory = async (item: CatalogItem): Promise<AccessoryFrames> => {
     const sprite = await load(item.sprite)

@@ -13,22 +13,30 @@ export const SCREENS = [
   'today',
   'stats',
   'settings',
+  'more',
 ] as const
 export type Screen = (typeof SCREENS)[number]
 
-/** Each section's pixel icon in `ui/menu-icons`. */
+/** Each section's pixel icon. */
 const ICON: Readonly<Record<Screen, string>> = {
   home: 'nest',
   bag: 'bag',
   store: 'market',
   quests: 'flag',
   journey: 'level',
-  play: 'bread',
+  play: 'ball',
   friends: 'friends',
-  today: 'sun',
+  today: 'timer',
   stats: 'steps',
   settings: 'feather',
+  more: 'menu',
 }
+
+/** The bottom bar: the things used every day. Everything else is listed on More. */
+const TABS = ['home', 'play', 'today', 'bag', 'more'] as const
+/** What More lists, in order. */
+const MORE = ['store', 'quests', 'journey', 'stats', 'friends', 'settings'] as const
+type MoreScreen = (typeof MORE)[number]
 
 /** How many duck facts there are in the dictionaries (`fact.1` … `fact.N`). */
 export const FACT_COUNT = 14
@@ -41,19 +49,27 @@ const OUTLINE = '#2a1f2d'
 const OUTLINE_DARK = '#f1e6d4'
 
 /** A 12×12 menu icon, drawn 2× (its dark outline turns light on the dark panel). */
-export function MenuIcon({ name, dark }: { name: string; dark: boolean }) {
+export function MenuIcon({
+  name,
+  dark,
+  size = 24,
+}: {
+  name: string
+  dark: boolean
+  size?: number
+}) {
   return (
     <SpriteIcon
       sprite={JOURNEY_ICONS.has(name) ? 'ui/journey-icons' : 'ui/menu-icons'}
       frame={name}
-      size={24}
+      size={size}
       swap={dark ? [OUTLINE, OUTLINE_DARK] : undefined}
     />
   )
 }
 
 /** Re-renders once when `at` (epoch ms) comes, so a "ready" dot shows up on time. */
-function useNow(at: number): number {
+export function useNow(at: number): number {
   const [now, setNow] = useState(() => Date.now())
   useEffect(() => {
     const wait = at - Date.now()
@@ -65,104 +81,88 @@ function useNow(at: number): number {
   return now
 }
 
-/**
- * The hamburger drawer: every section with its icon and its duck name, a red dot where something
- * is waiting (a quest to claim, the free gift), and a true duck fact that changes every day.
- */
-export function Menu({
+/** What is waiting to be picked up: quests to claim, the free gift, Progress rewards. */
+export interface Waiting {
+  quests: number
+  gift: boolean
+  journey: number
+}
+
+/** The named tabs along the bottom. More carries a red dot when something waits behind it. */
+export function TabBar({
   t,
   screen,
-  questsReady,
-  journeyReady,
-  freeGiftAt,
-  fact,
+  waiting,
   dark,
   onGo,
 }: {
   t: Translator
   screen: Screen
-  questsReady: number
-  /** Journey rewards (levels, achievements, sets, stamps, eggs) waiting to be claimed. */
-  journeyReady: number
-  /** When the free gift can be opened (epoch ms), undefined while the Store hasn't loaded. */
-  freeGiftAt: number | undefined
+  waiting: Waiting
+  dark: boolean
+  onGo: (screen: Screen) => void
+}) {
+  const current = TABS.find((tab) => tab === screen) ?? 'more'
+  const dot = waiting.quests > 0 || waiting.gift || waiting.journey > 0
+  return (
+    <nav class="tabbar" aria-label={t('nav.label')}>
+      {TABS.map((tab) => (
+        <button
+          key={tab}
+          type="button"
+          aria-current={tab === current ? 'page' : undefined}
+          onClick={() => onGo(tab)}
+        >
+          <MenuIcon name={ICON[tab]} dark={dark} />
+          <span>{t(`nav.${tab}`)}</span>
+          {tab === 'more' && dot && <span class="dot" />}
+        </button>
+      ))}
+    </nav>
+  )
+}
+
+/**
+ * Every other section as a row that says what is in it, a red dot where something is waiting, and
+ * a true duck fact that changes every day.
+ */
+export function More({
+  t,
+  waiting,
+  fact,
+  dark,
+  onGo,
+}: {
+  t: Translator
+  waiting: Waiting
   /** 1-based number of today's fact. */
   fact: number
   dark: boolean
   onGo: (screen: Screen) => void
 }) {
-  const [open, setOpen] = useState(false)
-  const now = useNow(freeGiftAt ?? 0)
-  const giftReady = freeGiftAt !== undefined && freeGiftAt <= now
-  const waiting: Partial<Record<Screen, boolean>> = {
-    quests: questsReady > 0,
-    store: giftReady,
-    journey: journeyReady > 0,
+  const note = (name: MoreScreen): string | undefined => {
+    if (name === 'store' && waiting.gift) return t('store.freeReady')
+    if (name === 'quests' && waiting.quests > 0) return t('menu.questsReady', { n: waiting.quests })
+    if (name === 'journey' && waiting.journey > 0)
+      return t('menu.questsReady', { n: waiting.journey })
+    return undefined
   }
-  const anyWaiting = Object.values(waiting).some(Boolean)
-
-  useEffect(() => {
-    if (!open) return
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpen(false)
-    }
-    document.addEventListener('keydown', onKey)
-    return () => document.removeEventListener('keydown', onKey)
-  }, [open])
-
-  const go = (next: Screen) => {
-    setOpen(false)
-    onGo(next)
-  }
-
   return (
-    <>
-      <button
-        type="button"
-        class="burger"
-        aria-expanded={open}
-        aria-label={t('menu.open')}
-        title={t('menu.open')}
-        onClick={() => setOpen(!open)}
-      >
-        <MenuIcon name="menu" dark={dark} />
-        {anyWaiting && <span class="dot" />}
-      </button>
-      {open && (
-        <div class="drawer-layer">
-          <button
-            type="button"
-            class="drawer-backdrop"
-            aria-label={t('panel.close')}
-            onClick={() => setOpen(false)}
-          />
-          <nav class="drawer" aria-label={t('menu.open')}>
-            {SCREENS.map((name) => (
-              <button
-                key={name}
-                type="button"
-                aria-current={name === screen ? 'page' : undefined}
-                onClick={() => go(name)}
-              >
-                {/* The current one is drawn light on dark: its outline stays dark. */}
-                <MenuIcon name={ICON[name]} dark={dark && name !== screen} />
-                <span class="drawer-name">{t(`nav.${name}`)}</span>
-                {name === 'quests' && questsReady > 0 && (
-                  <span class="dot" title={t('menu.questsReady', { n: questsReady })} />
-                )}
-                {name === 'journey' && journeyReady > 0 && (
-                  <span class="dot" title={t('menu.questsReady', { n: journeyReady })} />
-                )}
-                {name === 'store' && giftReady && <span class="dot" title={t('store.freeReady')} />}
-              </button>
-            ))}
-            <aside class="fact">
-              <b>{t('menu.fact')}</b>
-              <p>{t(`fact.${fact}`)}</p>
-            </aside>
-          </nav>
-        </div>
-      )}
-    </>
+    <section class="more">
+      {MORE.map((name) => (
+        <button key={name} type="button" class="choice" onClick={() => onGo(name)}>
+          <MenuIcon name={ICON[name]} dark={dark} />
+          <span class="grow">
+            <strong>{t(`nav.${name}`)}</strong>
+            <span class="muted">{note(name) ?? t(`more.${name}`)}</span>
+          </span>
+          {note(name) && <span class="dot" />}
+        </button>
+      ))}
+      <aside class="fact">
+        <b>{t('menu.fact')}</b>
+        <p>{t(`fact.${fact}`)}</p>
+      </aside>
+    </section>
   )
 }
