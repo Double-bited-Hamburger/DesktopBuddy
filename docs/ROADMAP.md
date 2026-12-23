@@ -19,6 +19,9 @@ history: `git show v1.2.0:docs/ROADMAP.md`.
 Each release was tested with `npm run check`, the smoke check and a dev build on a throwaway data
 folder. These still need a person, a real mouse, ears or another machine:
 
+- **Unreleased (coming back to the front):** a test duck pushed behind every window on purpose came
+  back. The state Windows itself caused on the owner's PC can't be recreated, so that exact case is
+  unproven; nor is it tried with a fullscreen app on the other screen.
 - **1.2.8 (white boxes):** checked on Windows over many starts with snow and two minis, plus the
   points pill, talk notebook, bubble, break sign and fireworks, and after a page crash. Not yet:
   snacks, soap bubbles, fishing, the snowball fight and a visiting friend by eye; Linux.

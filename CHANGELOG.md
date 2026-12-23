@@ -4,6 +4,12 @@ Every DesktopBuddy release, newest first. Downloads are on the
 [releases page](https://github.com/Double-bited-Hamburger/DesktopBuddy/releases). Updating always
 keeps your points, items and settings.
 
+## Unreleased
+
+- 🦆 **The duck comes back to the front by itself (Windows):** Windows sometimes leaves the duck, its
+  minis and the snow hidden behind other apps until a restart. Now it notices and comes back, usually
+  within about two seconds. Never over a fullscreen app.
+
 ## 1.2.8 — No more white boxes (2026-12-20)
 
 - 🩹 **No more white boxes:** in 1.2.7 the snow, the minis and other small windows often had a solid

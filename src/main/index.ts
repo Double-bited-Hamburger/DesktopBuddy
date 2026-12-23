@@ -1,6 +1,6 @@
 import { join } from 'node:path'
 import type { Tray } from 'electron'
-import { app, dialog, powerMonitor, screen } from 'electron'
+import { app, BrowserWindow, dialog, powerMonitor, screen } from 'electron'
 import catalogJson from '../../assets/economy/catalog.json'
 import economyJson from '../../assets/economy/economy.json'
 import en from '../../assets/i18n/en.json'
@@ -11,7 +11,7 @@ import { isCocoaSeason, partOfDay } from '../core/care/day'
 import { FIRST_RUN_TIPS, FIRST_TIP_DELAY_MS, languageFromLocales } from '../core/care/first-run'
 import { leapfrogClose, mayLeapfrog } from '../core/care/friend'
 import type { FullscreenMode } from '../core/care/fullscreen'
-import { coversScreen, fullscreenMode } from '../core/care/fullscreen'
+import { BUSY_STATES, coversScreen, fullscreenMode } from '../core/care/fullscreen'
 import {
   EMPTY_HUNGER,
   fedAt,
@@ -115,6 +115,7 @@ import { SnackPile } from './snack-pile'
 import { SnowballFight } from './snowball-fight'
 import { SoapPlay } from './soap-play'
 import { SoapWindow } from './soap-window'
+import { StayOnTop, windowsOnTop } from './stay-on-top'
 import { TalkWindow } from './talk-window'
 import { TrackerService } from './tracker'
 import { createTray } from './tray'
@@ -756,6 +757,12 @@ async function start(): Promise<void> {
   // flat out of the way (its minis go in); a game sends it, its minis, snacks and ball off the
   // screen until it's over. What happens is a setting; nothing is ever lost.
   const lookFullscreen = windowsFullscreen()
+  // The same look also notices when Windows left the duck behind ordinary windows.
+  const onTop = windowsOnTop()
+  // Every window but the notebook, which goes behind others like any app.
+  const inFront = () =>
+    BrowserWindow.getAllWindows().filter((w) => w.webContents !== panel.webContents)
+  const stayOnTop = onTop && new StayOnTop(onTop, inFront)
   let fullscreen: FullscreenMode = 'normal'
   const setFullscreen = (mode: FullscreenMode) => {
     if (mode === fullscreen) return
@@ -792,6 +799,8 @@ async function start(): Promise<void> {
     }
     const sample = { state: look.state, process: look.process, onDuckScreen }
     setFullscreen(fullscreenMode(sample, settings.fullscreen))
+    // Never over a fullscreen app, on any screen.
+    if (!BUSY_STATES.has(look.state)) stayOnTop?.check(Date.now())
   }
   const fullscreenTimer = lookFullscreen
     ? setInterval(checkFullscreen, FULLSCREEN_CHECK_MS)

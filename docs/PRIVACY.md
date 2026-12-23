@@ -27,6 +27,8 @@ as each feature lands.
   is up (`SHQueryUserNotificationState`), and only then reads that window's rectangle and its
   **process name** (`chrome`, a game's exe name…) to decide whether the duck lies flat (a video)
   or leaves the screen (a game). Nothing is stored or sent; window titles are never read.
+- **Staying in front** (Windows): the same look checks whether ordinary windows ended up in front of
+  the duck. It reads only whether a window is visible and always on top, never which app it is.
 - **Talk to the duck** (rubber-duck mode) saves and sends nothing: what you type stays in that
   little window and is gone when it closes. The rest of the app only hears that a key was pressed
   or a line finished, so the duck can scribble and nod.

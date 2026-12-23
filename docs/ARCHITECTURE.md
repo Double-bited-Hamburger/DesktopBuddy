@@ -450,6 +450,11 @@ Production build (`electron-vite preview`), `BUDDY_SNOW=1`, a throwaway data fol
   `BUDDY_SNOW=1`, throwaway folders, test copies side by side, 15–60 s after start): no snow
   95 MB, **two strips 144–155 MB**, over the 120 MB budget with a process per page; hence the next
   point.
+- **Coming back to the front (Windows):** Windows can leave always-on-top windows behind ordinary
+  ones (seen 2026-12-20, its own taskbar included). The 2 s fullscreen look also walks the window
+  order above ours (main/stay-on-top.ts, core/care/on-top.ts) and raises them without taking focus:
+  three tries, then one every 30 s. Skipped while something is fullscreen. 0.012 ms per check for
+  five windows, no new timer.
 - **One renderer process for every page (1.2.7, 2026-12-19):** main appends Chromium's
   `process-per-site` switch. (`renderer-process-limit` only works on the real command line: Chromium
   reads it before the main script runs.) The pages stay sandboxed and context-isolated; they are all

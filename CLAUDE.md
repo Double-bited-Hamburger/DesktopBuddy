@@ -172,6 +172,8 @@ electron-builder.yml   installer config (per-user NSIS, koffi unpacked from asar
 - **One renderer process makes later windows forget they're see-through** (1.2.7: white boxes on 4
   starts in 5). `loadPage` sets the clear background again on every load; `backgroundColor` in the
   constructor doesn't help. It's a race: check windows over several starts, with minis and snow out.
+- **`isAlwaysOnTop()` reads the live window**: it says false for a window that lost its place, so
+  don't use it to pick which windows to bring back (main/stay-on-top.ts).
 - **koffi in a packaged build** must be unpacked from asar (`asarUnpack` in electron-builder.yml).
 - **PowerShell `Get-Content`/`Set-Content` corrupt UTF-8** (BOM + mojibake on é, →, emoji). Edit
   files with the Edit/Write tools or Node, never Set-Content.
