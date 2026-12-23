@@ -134,7 +134,8 @@ electron-builder.yml   installer config (per-user NSIS, koffi unpacked from asar
 - Settings changes apply **live** (`applySettings` in main → `duck:prefs` to the duck page); no
   restart buttons.
 - Don't commit unless asked. Never commit `assets/baked/`, `out/`, `release/`, `node_modules/`.
-  Commit messages end with `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.
+  Commit messages end with `Co-Authored-By: Claude <model> <noreply@anthropic.com>`, naming the model
+  that did the work (for example `Claude Sonnet 5.6`).
 - Docs say what was **not** verified (sounds heard, real mouse throws, installer UI, battery
   unplugged…). Never imply a check that didn't happen.
 
