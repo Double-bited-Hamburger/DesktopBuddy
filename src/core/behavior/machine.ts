@@ -36,6 +36,9 @@ export const TWIRL_MS = 1750
 export const WINK_MS = 700
 /** A flower grew from a seed left behind (core/toys/garden.ts): a long sniff, then a happy heart. */
 export const SNIFF_MS = 2400
+/** Real duck habits: dabbling tail-up after something tasty, and a big flap standing tall. */
+export const DABBLE_MS = 2700
+export const FLAP_MS = 1800
 
 export const BEHAVIOR_STATES = [
   'idle',
@@ -103,6 +106,10 @@ export const BEHAVIOR_STATES = [
   'popcorn',
   'headbob',
   'curious',
+  // Real duck habits (1.3): resting on one foot, dabbling, a wing flap.
+  'one-leg',
+  'dabble',
+  'flap',
 ] as const
 export type BehaviorState = (typeof BEHAVIOR_STATES)[number]
 export type Direction = 1 | -1
@@ -210,6 +217,9 @@ export const DEFAULT_BEHAVIOR_CONFIG: BehaviorConfig = {
     popcorn: [6000, 10000], // a film is on
     headbob: [6000, 12000], // music
     curious: [CURIOUS_MS, CURIOUS_MS], // the cursor parked nearby
+    'one-leg': [3000, 4000], // resting on one foot
+    dabble: [DABBLE_MS, DABBLE_MS],
+    flap: [FLAP_MS, FLAP_MS],
   },
   next: {
     // Order matters for tests that roll exact numbers: append new entries at the end.
@@ -227,6 +237,9 @@ export const DEFAULT_BEHAVIOR_CONFIG: BehaviorConfig = {
       scratch: 0.03,
       sneeze: 0.015,
       wag: 0.03,
+      'one-leg': 0.03,
+      dabble: 0.025,
+      flap: 0.02,
       story: 0.015,
       song: 0.02,
       twirl: 0.015,
@@ -300,6 +313,9 @@ export const DEFAULT_BEHAVIOR_CONFIG: BehaviorConfig = {
     popcorn: { idle: 1 },
     headbob: { idle: 1 },
     curious: { idle: 1 },
+    'one-leg': { idle: 1 },
+    dabble: { idle: 1 },
+    flap: { idle: 1 },
   },
   cooldownMs: {
     sneeze: 6 * 60_000,
@@ -345,6 +361,9 @@ export const FIDGETS: readonly BehaviorState[] = [
   'song',
   'twirl',
   'ruffle',
+  'one-leg',
+  'dabble',
+  'flap',
 ]
 
 /** Longer rests the duck picks by itself, switched off with the naps (`naps`). */
@@ -506,6 +525,11 @@ export class BehaviorMachine {
 
   get direction(): Direction {
     return this.facing
+  }
+
+  /** In a `turn`: the way it will face when it walks off. */
+  get turningTo(): Direction {
+    return this.turnTo
   }
 
   /** Milliseconds since the current state started (paused with the machine). */

@@ -1,3 +1,5 @@
+import { pointTail } from '../shared/bubble-tail'
+
 // The duck's speech bubble (see src/main/bubble-window.ts): drawn from the URL hash, no
 // timers. Main closes the window when its time is up. Text only: never parsed as HTML. A question
 // has buttons ("OK", "Download"…); pressing one tells main which, by its index only.
@@ -46,9 +48,8 @@ function show(said: BubbleHash): void {
     row.replaceChildren(...buttons)
     row.hidden = buttons.length === 0
   }
-  const tail = document.getElementById('tail')
-  if (tail) tail.style.left = `${Math.max(4, Math.min(window.innerWidth - 16, said.tail - 6))}px`
   document.querySelector('main')?.removeAttribute('hidden')
+  pointTail(said.tail)
 }
 
 const update = () => {

@@ -9,6 +9,7 @@ import {
   LAND_MS,
   LAND_POSE,
   lieAt,
+  MASKED_NAP,
   NO_FACE_POSES,
   NO_OUTFIT_POSES,
   NOD_POSE,
@@ -18,6 +19,7 @@ import {
   TIRED_POSES,
   TWIRL_FLIP_STEP,
   TWIRL_STEP_MS,
+  turnedRound,
 } from '../../core/anim/clips'
 import type { MotionInput } from '../../core/anim/motion'
 import { motionAt } from '../../core/anim/motion'
@@ -143,6 +145,15 @@ const STILL: Point = { x: 0, y: 0 }
 /** A right-facing spot's x once the stage is mirrored to face `facing`. */
 const xAt = (facing: Direction, spot: Point, width: number): number =>
   facing === 1 ? spot.x : mirroredX(spot.x, width, STAGE_SIZE)
+
+/** The night blanket over each napping pose: lower over a tucked duck, whose head lies back. */
+const BLANKETS: Readonly<Record<string, string>> = {
+  sit: 'blanket-1',
+  'loaf-2': 'blanket-2',
+  tuck: 'blanket-3',
+  'tuck-peek': 'blanket-3',
+  'tuck-in': 'blanket-4',
+}
 
 /** Linux click-through: shape the window to what is drawn, sent only when that changes. */
 export function sendShape(page: DuckPage): void {
@@ -355,7 +366,9 @@ export function render(page: DuckPage): void {
         : landed >= 0 && landed < LAND_MS
           ? LAND_POSE // squashed for a moment on landing
           : (cup?.pose ?? (talk?.pose ? NOD_POSE : (playPose ?? move?.frame ?? clock.frameName)))
-  const pose = (page.tired && TIRED_POSES[base]) || base
+  const tiredOr = (page.tired && TIRED_POSES[base]) || base
+  // Someone who bought the sleep mask wants to see it: then it naps sitting up, not tucked in.
+  const pose = (page.outfits.dressed.face?.id === 'sleep-mask' && MASKED_NAP[tiredOr]) || tiredOr
   cueSounds(page, pose, calm && cup !== undefined && 'shout' in cup && cup.shout !== undefined)
   if (move !== page.cuedMove) {
     page.cuedMove = move
@@ -370,8 +383,11 @@ export function render(page: DuckPage): void {
   // The twirl turns round: one step faces the other way.
   const twirledBack =
     calm && machine.state === 'twirl' && Math.floor(sinceState / TWIRL_STEP_MS) === TWIRL_FLIP_STEP
-  const facing: Direction =
-    lookingBack || twirledBack || move?.flipX
+  // At the edge it hops round halfway through the turn, then walks off that way.
+  const hoppedRound = calm && machine.state === 'turn' && turnedRound(sinceState)
+  const facing: Direction = hoppedRound
+    ? machine.turningTo
+    : lookingBack || twirledBack || move?.flipX
       ? machine.direction === 1
         ? -1
         : 1
@@ -479,11 +495,7 @@ export function render(page: DuckPage): void {
   const hour = new Date().getHours()
   const blanket =
     sleepingFor >= 0 && (isCozyNight(hour) || page.december)
-      ? pose === 'sit'
-        ? 'blanket-1'
-        : pose === 'loaf-2'
-          ? 'blanket-2'
-          : undefined
+      ? BLANKETS[pose]
       : // 1.2.5: the cozy December loaf (after a hot chocolate) is under the blanket too.
         calm && page.december && (pose === 'loaf' || pose === 'loaf-blink')
         ? 'blanket-1'

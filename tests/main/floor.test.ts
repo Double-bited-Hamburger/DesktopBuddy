@@ -8,6 +8,7 @@ interface FakeStrip {
   readonly bounds: { x: number; y: number; width: number; height: number }
   readonly contents: object
   view: FloorView | undefined
+  sends: number
   alive: boolean
   clicks: boolean
 }
@@ -16,6 +17,7 @@ vi.mock('../../src/main/floor-window', () => ({
   FloorWindow: class {
     readonly contents = {}
     view: FloorView | undefined
+    sends = 0
     alive = true
     clicks = false
     constructor(readonly bounds: FakeStrip['bounds']) {
@@ -26,6 +28,7 @@ vi.mock('../../src/main/floor-window', () => ({
       this.clicks = on
     }
     send(view: FloorView): void {
+      this.sends++
       this.view = view
     }
     close(): void {
@@ -41,7 +44,7 @@ const SCALE = 2
 const laptop = { x: -1707, y: 0, width: 1707, height: 1019 }
 const monitor = { x: 0, y: 0, width: 2560, height: 1392 }
 
-function setup(taskbarSnow = true) {
+function setup(taskbarSnow = true, snowmen = false) {
   const areas = [monitor, laptop]
   const duck = {
     pixelScale: SCALE,
@@ -62,7 +65,8 @@ function setup(taskbarSnow = true) {
     devSnow: true,
     rng: () => 0.5,
     sendDuck: () => undefined,
-    quiet: () => true,
+    quiet: () => !snowmen,
+    rollSoon: snowmen,
   })
   const walkTo = (x: number) => {
     const step = x > duck.middleX ? SCALE : -SCALE
@@ -70,7 +74,7 @@ function setup(taskbarSnow = true) {
       duck.middleX += step
       duck.onPlaced()
     }
-    vi.advanceTimersByTime(200)
+    vi.advanceTimersByTime(1000) // the next redraw
   }
   return { duck, service, walkTo }
 }
@@ -103,6 +107,33 @@ describe('FloorService on two screens', () => {
     expect(deepest(on(-1707))).toBeGreaterThan(3)
     expect(strips()).toHaveLength(2) // the same two windows, not new ones
     expect(opened).toHaveLength(2)
+  })
+
+  // The strip is a screen-wide see-through window: redrawing it was most of the walk's CPU.
+  it('redraws a walked-on strip at most once a second', () => {
+    const { duck } = setup()
+    const strip = on(0)
+    const before = strip?.sends ?? 0
+    for (let step = 0; step < 18; step++) {
+      duck.middleX += 6 * SCALE
+      duck.onPlaced()
+      vi.advanceTimersByTime(167) // the duck moves 6 times a second
+    }
+    const redraws = (strip?.sends ?? 0) - before
+    expect(redraws).toBeGreaterThanOrEqual(2)
+    expect(redraws).toBeLessThanOrEqual(3)
+  })
+
+  // The ball leaves the duck as the snowman is built: waiting a second would show neither.
+  it('shows a new snowman at once', () => {
+    const { duck } = setup(true, true)
+    let steps = 0
+    while ((on(0)?.view?.snowmen.length ?? 0) === 0 && steps < 1000) {
+      duck.middleX += SCALE
+      duck.onPlaced() // no time passes
+      steps++
+    }
+    expect(on(0)?.view?.snowmen).toHaveLength(1)
   })
 
   it('draws the laser dot on the screen it is on', () => {

@@ -19,8 +19,12 @@ import type { FloorView, PlayEvent } from '../shared/ipc'
 import type { DuckWindow } from './duck-window'
 import { FloorWindow } from './floor-window'
 
-/** Snow changes are sent to the strip at most this often (it only redraws then). */
-const SEND_MS = 150
+/**
+ * Snow changes are sent to the strip at most this often (it only redraws then). The strip is a
+ * see-through window as wide as the screen: at 150 ms its redraws cost about 2% CPU while the duck
+ * walked (docs/ARCHITECTURE.md). The laser dot and a new snowman are sent at once.
+ */
+const SEND_MS = 1000
 /** Whether it is December is checked again at most this often while the duck moves. */
 const RECHECK_MS = 60_000
 
@@ -57,7 +61,7 @@ interface Roll {
  * walk over: taskbars sit at different heights, and screens can have different DPI. Main owns all
  * of it; a strip window only draws what it is sent, and only exists while it has something to
  * draw. Nothing runs on a timer: the snow changes when the duck moves (DuckWindow.onPlaced), and a
- * change is sent to the page at most every SEND_MS.
+ * trodden trail is sent to the page at most every SEND_MS.
  */
 export class FloorService {
   private readonly deps: FloorDeps
@@ -226,8 +230,8 @@ export class FloorService {
     const men = this.snowmenOn.get(strip.key) ?? []
     if (men.some((man) => waves(man, before) !== waves(man, column))) changed = true
     this.duckAt = { key: strip.key, column }
-    if (this.rolling(strip, column, before, now)) changed = true
     if (changed) this.sendSoon(strip.key)
+    this.rolling(strip, column, before, now)
   }
 
   /** The duck left its strip (picked up, in the air, on the next screen): the trail ends there. */
@@ -240,19 +244,19 @@ export class FloorService {
     if (this.snowmenOn.get(at.key)?.some((man) => waves(man, at.column))) this.sendSoon(at.key)
   }
 
-  /** The snowball: maybe start one, grow it, build the snowman. True when the strip changed. */
+  /** The snowball: maybe start one, grow it, build the snowman. */
   private rolling(
     strip: FloorStrip,
     column: number,
     before: number | undefined,
     now: number,
-  ): boolean {
+  ): void {
     const { duck } = this.deps
     if (!this.roll) {
-      if (now < this.nextRoll || !duck.walking || this.deps.quiet()) return false
+      if (now < this.nextRoll || !duck.walking || this.deps.quiet()) return
       this.roll = { distance: 0, since: now, last: column, size: 1 }
       this.deps.sendDuck({ kind: 'snowball', size: 1 })
-      return false
+      return
     }
     const roll = this.roll
     const step = before === undefined ? 0 : Math.abs(column - before)
@@ -263,14 +267,14 @@ export class FloorService {
       roll.size = size
       this.deps.sendDuck({ kind: 'snowball', size })
     }
-    if (!done && now - roll.since < ROLL_MAX_MS) return false
+    if (!done && now - roll.since < ROLL_MAX_MS) return
     const ahead = column + duck.facing * BALL_AHEAD_PX
     this.snowmenOn.set(
       strip.key,
       placeSnowman(this.snowmenOn.get(strip.key) ?? [], ahead, strip.columns, now),
     )
     this.endRoll(true)
-    return true
+    this.send(strip) // the ball has left the duck: the snowman can't be a second late
   }
 
   private endRoll(built: boolean): void {

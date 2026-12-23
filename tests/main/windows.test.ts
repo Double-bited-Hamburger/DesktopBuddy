@@ -56,6 +56,9 @@ class FakeWindow extends Emitter {
   setBounds(bounds: unknown): void {
     this.bounds = bounds
   }
+  getBounds(): unknown {
+    return this.bounds
+  }
   setAlwaysOnTop(): void {}
   setIgnoreMouseEvents(): void {}
   showInactive(): void {
@@ -94,6 +97,7 @@ vi.mock('../../src/main/pages', () => ({
 const { BubbleWindow } = await import('../../src/main/bubble-window')
 const { VisitorWindow } = await import('../../src/main/visitor-window')
 const { FriendWindow } = await import('../../src/main/friend-window')
+const { HOLD_RETRY_MS } = await import('../../src/main/follow')
 
 const DUCK = { x: 900, y: 900, width: 120, height: 120 }
 const said = () => JSON.parse(decodeURIComponent(loaded.at(-1) ?? '')).text
@@ -141,6 +145,41 @@ describe('the speech bubble', () => {
     expect(answers).toEqual([undefined])
     expect(bubble.asking).toBe(false)
     expect(FakeWindow.opened[0]?.destroyed).toBe(true)
+  })
+})
+
+describe('a bubble while the duck walks', () => {
+  const walked = { ...DUCK, x: DUCK.x - 300 }
+  const at = () => FakeWindow.opened.at(-1)?.bounds as { x: number; y: number } | undefined
+
+  it('goes along with what the duck says', () => {
+    const bubble = new BubbleWindow()
+    bubble.say('hi', '', DUCK, 3)
+    bubble.follow(
+      () => walked,
+      () => 3,
+    )
+    expect((at()?.x ?? 0) + 120).toBe(walked.x + walked.width / 2)
+    bubble.close()
+  })
+
+  it('holds a question still under the pointer, so its button can be clicked', () => {
+    vi.useFakeTimers()
+    const bubble = new BubbleWindow()
+    bubble.ask('ok?', '', DUCK, 3, ['OK'], () => undefined)
+    const win = FakeWindow.opened.at(-1)
+    win?.setBounds({ x: 830, y: 766, width: 260, height: 164 })
+    Object.assign(cursor, { x: 900, y: 880 })
+    bubble.follow(
+      () => walked,
+      () => 3,
+    )
+    expect(at()?.x).toBe(830)
+    Object.assign(cursor, { x: 0, y: 0 })
+    vi.advanceTimersByTime(HOLD_RETRY_MS)
+    expect((at()?.x ?? 0) + 130).toBe(walked.x + walked.width / 2)
+    bubble.close()
+    vi.useRealTimers()
   })
 })
 
@@ -227,6 +266,7 @@ describe('a visiting friend', () => {
       menu: () => {
         calls.menus++
       },
+      moved: () => undefined,
       grabbable: true,
     })
     return { visitor, calls }

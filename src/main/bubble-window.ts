@@ -1,12 +1,13 @@
 import type { Rectangle, WebContents } from 'electron'
 import { BrowserWindow, screen } from 'electron'
 import { BUBBLE_MS } from '../core/care/welcome'
+import { Follower, standOn } from './follow'
 import { loadPage, webPreferences } from './pages'
 import { closeOnCrash } from './revive'
 
 /** The bubble window (DIP); the text wraps inside it. A question has room for its buttons. */
-const SIZE = { width: 240, height: 84 } as const
-const ASK_SIZE = { width: 260, height: 140 } as const
+const SIZE = { width: 240, height: 112 } as const
+const ASK_SIZE = { width: 260, height: 164 } as const
 /** A question nobody answers goes away after this long (as if "later" was picked). */
 export const ASK_MS = 20_000
 /** At most this many buttons, and this long each label. */
@@ -16,8 +17,8 @@ const LABEL_MAX = 24
 export const HEAD_TOP_PX = 10
 
 /**
- * A speech bubble over the duck's head ("Welcome back, Ada!"). Created when the duck speaks and
- * closed after BUBBLE_MS, so it costs nothing the rest of the time. Click-through, never
+ * A speech bubble over the duck's head ("Welcome back, Ada!"), which goes where the duck goes.
+ * Created when the duck speaks and closed after BUBBLE_MS, so it costs nothing the rest of the time. Click-through, never
  * focused, and only plain text reaches the page. Lines said one after another (the New Year
  * countdown says eleven) change the open bubble instead of opening a window each.
  */
@@ -28,6 +29,9 @@ export class BubbleWindow {
   private reusable = false
   /** An open question: called with the button picked, or undefined when it went unanswered. */
   private answer: ((choice: number | undefined) => void) | undefined
+  /** What the open bubble says, and where its tail points. */
+  private said = { text: '', name: '', buttons: [] as readonly string[], tail: 0 }
+  private readonly follower = new Follower(() => screen.getCursorScreenPoint())
 
   /** The page, while a question is open (only it may answer). */
   get askingContents(): WebContents | undefined {
@@ -80,16 +84,11 @@ export class BubbleWindow {
     choices: readonly string[],
   ): void {
     const size = choices.length > 0 ? ASK_SIZE : SIZE
-    const area = screen.getDisplayMatching(duck).workArea
-    const headX = duck.x + duck.width / 2
-    const x = Math.round(
-      Math.min(Math.max(headX - size.width / 2, area.x), area.x + area.width - size.width),
-    )
-    const y = Math.round(Math.max(area.y, duck.y + HEAD_TOP_PX * scale - size.height))
+    const { x, y, tail } = this.place(duck, scale, size)
     const buttons = choices.map((label) => label.slice(0, LABEL_MAX))
-    const hash = encodeURIComponent(
-      JSON.stringify({ text, name, tail: Math.round(headX - x), buttons }),
-    )
+    this.said = { text, name, buttons, tail }
+    const hash = encodeURIComponent(JSON.stringify(this.said))
+    this.follower.stop()
     const open = this.win
     if (this.reusable && buttons.length === 0 && open && !open.isDestroyed()) {
       clearTimeout(this.timer)
@@ -132,7 +131,34 @@ export class BubbleWindow {
     this.win = win
   }
 
+  /** The duck moved (`duck`: its window): the bubble goes along. */
+  follow(duck: () => Rectangle, scale: () => number): void {
+    const win = this.win
+    if (!win || win.isDestroyed()) return
+    const asking = this.said.buttons.length > 0
+    this.follower.follow(
+      () => (asking && !win.isDestroyed() ? win.getBounds() : undefined),
+      () => {
+        if (this.win !== win || win.isDestroyed()) return
+        const size = asking ? ASK_SIZE : SIZE
+        const { x, y, tail } = this.place(duck(), scale(), size)
+        win.setBounds({ x, y, ...size })
+        // The tail only shifts at a screen's edge: then the page draws it again.
+        if (tail === this.said.tail) return
+        this.said = { ...this.said, tail }
+        const hash = encodeURIComponent(JSON.stringify(this.said))
+        loadPage(win, 'bubble', hash).catch(() => undefined) // a newer move replaced it
+      },
+    )
+  }
+
+  private place(duck: Rectangle, scale: number, size: { width: number; height: number }) {
+    const head = { x: duck.x + duck.width / 2, y: duck.y + HEAD_TOP_PX * scale }
+    return standOn(head, size, screen.getDisplayMatching(duck).workArea)
+  }
+
   close(): void {
+    this.follower.stop()
     clearTimeout(this.timer)
     this.timer = undefined
     this.reusable = false

@@ -1,20 +1,64 @@
-/* A friend's message: the duck's bubble (bubble.css), sized by its own text, with three buttons. */
+/* A friend's message: the duck's bubble (bubble.css) made into a little letter, sized by its own
+   text, with an envelope on a band for the sender and three buttons. The import keeps these rules
+   after the bubble's: two <link>s came out of the build the other way round. */
+@import "../bubble/bubble.css";
+
 main {
   position: static;
 }
 
 .bubble {
   width: calc(100% - 8px);
+  padding-top: 38px;
 }
 
+/* The sender, on an orange band across the top. */
 .name {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  left: 2px;
   display: flex;
-  justify-content: space-between;
+  align-items: center;
   gap: 8px;
+  width: auto;
+  margin: 0;
+  padding: 6px 8px 8px;
+  font:
+    700 12px / 16px "Segoe UI Variable Text",
+    "Segoe UI",
+    system-ui,
+    sans-serif;
+  white-space: nowrap;
+  clip-path: var(--steps);
+}
+
+/* An envelope, drawn in 2px squares. */
+.name::before {
+  content: "";
+  flex: none;
+  width: 16px;
+  height: 12px;
+  border: 2px solid #2a1f2d;
+  box-sizing: border-box;
+  background:
+    linear-gradient(#2a1f2d, #2a1f2d) 0 0 / 2px 2px no-repeat,
+    linear-gradient(#2a1f2d, #2a1f2d) 2px 2px / 2px 2px no-repeat,
+    linear-gradient(#2a1f2d, #2a1f2d) 4px 4px / 4px 2px no-repeat,
+    linear-gradient(#2a1f2d, #2a1f2d) 8px 2px / 2px 2px no-repeat,
+    linear-gradient(#2a1f2d, #2a1f2d) 10px 0 / 2px 2px no-repeat,
+    #fff9ee;
+}
+
+#name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .more {
-  color: var(--outline);
+  flex: none;
+  margin-left: auto;
 }
 
 p {

@@ -513,6 +513,43 @@ Production build (`electron-vite preview`), `BUDDY_SNOW=1`, a throwaway data fol
   with debug ports open, which inflates the totals: 136 → 145 → 148 MB; only the differences mean
   something).
 
+### Quick check of the new motions and following bubbles (unreleased, 2026-12-23)
+
+`npm run perf`, walk and idle, 2 runs of 40 s, the last commit built beside the changes and run
+just before them. The PC may have been in use, and December's taskbar snow was on in both.
+
+| state | before (CPU, RAM) | after (CPU, RAM) |
+| --- | --- | --- |
+| walk | 5.56%, 124.8 MB | 5.63%, 126.4 MB |
+| idle | 2.69%, 113.6 MB | 1.65%, 119.0 MB |
+
+- The changes add **no CPU that this measurement can see**. Idle is noisy (the second runs alone
+  were 1.84% before and 1.45% after), so the lower figure is not a gain.
+- **Over budget before and after:** walking (≤ 3% CPU, < 120 MB) and idle CPU (< 1%). Walking is
+  traced below; idle was not looked into. Measure again with nobody at the PC before releasing.
+
+**Why walking is over: December's taskbar snow strip** (2026-12-24, walk, 30 s warm-up + 30 s, 3
+runs each in turns, one 2560 × 1440 screen for the duck; PC use not controlled, so single runs
+swing by 1–2 points):
+
+| what was running | CPU, average of 3 | private RAM |
+| --- | --- | --- |
+| everything (strip redrawn at most every 150 ms) | 5.38% and 5.46% (two batches) | ~120 MB |
+| strip redrawn at most once a second (test build) | 3.41% | 111–120 MB |
+| strip never redrawn after it opens (test build) | 3.34% | 115–120 MB |
+| `taskbarSnow` off | 1.97% (one run read 0.61%) | 91–97 MB |
+| `snow` and `taskbarSnow` off | 2.26% | ~95 MB |
+| released 1.2.8, everything | 3.17% (one run read 1.62%) | 115–122 MB |
+
+- The strip costs about 3 points while walking and about 25 MB. Around 2 of those points are its
+  redraws (a screen-wide see-through window, up to 6–7 times a second); the rest, and the memory,
+  is the window being there at all.
+- Redrawing once a second gets nearly all that redraws can give. **Now done** (`SEND_MS` = 1000,
+  main/floor.ts; the laser dot and a new snowman are still sent at once). The 3.41% above is that
+  change on a test build; it was not measured again. The trail can appear up to a second late.
+- Still over: about 3.4% against 3%, and the strip's memory is unchanged.
+- The strip's code had not changed since 1.2.8, so the released app redraws at 150 ms.
+
 ### Quick RAM check of a soap bubbles session (1.1.0, 2026-11-17, owner's PC in light use)
 
 Production build (`electron-vite preview`), throwaway data folder, `BUDDY_BUBBLES=12` (a session

@@ -44,7 +44,13 @@ const BLAZING: ReadonlySet<BehaviorState> = new Set(['zoom', 'turbo', 'zoomies',
  * Head down, beak to the floor (pecking, the bow): the beak points down at the stage's edge, so
  * something held in it can't stick out. The party horn is taken out for these frames.
  */
-export const BEAK_DOWN_POSES: ReadonlySet<string> = new Set(['peck', 'peck-fast', 'bow'])
+export const BEAK_DOWN_POSES: ReadonlySet<string> = new Set([
+  'peck',
+  'peck-fast',
+  'bow',
+  'dabble',
+  'dabble-2',
+])
 /** After a nap the wind-up key winds fast for this long. */
 export const WIND_UP_MS = 800
 

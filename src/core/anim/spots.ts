@@ -225,8 +225,8 @@ export const SPOT_SPRITES: readonly { spot: Point; sprite: string }[] = [
  * must stay whole on the stage (they are small and read as a unit).
  */
 export const HEAD_SPOT_SPRITES: readonly { from: Point; sprite: string; frames: string[] }[] = [
-  { from: ZZZ_FROM_HEAD, sprite: 'emotes/zzz', frames: ['sit', 'loaf-2'] },
-  { from: DREAM_FROM_HEAD, sprite: 'emotes/dream', frames: ['sit', 'loaf-2'] },
+  { from: ZZZ_FROM_HEAD, sprite: 'emotes/zzz', frames: ['sit', 'loaf-2', 'tuck', 'tuck-in'] },
+  { from: DREAM_FROM_HEAD, sprite: 'emotes/dream', frames: ['sit', 'loaf-2', 'tuck', 'tuck-in'] },
   { from: HIC_FROM_HEAD, sprite: 'emotes/hic', frames: ['hiccup'] },
   { from: SWIRL_FROM_HEAD, sprite: 'emotes/swirl-stars', frames: ['tired'] },
 ]

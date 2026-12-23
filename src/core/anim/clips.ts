@@ -3,7 +3,9 @@ import {
   BURP_MS,
   CARE_MS,
   CURIOUS_MS,
+  DABBLE_MS,
   DANCE_MS,
+  FLAP_MS,
   GETUP_MS,
   HOP_MS,
   PREEN_MS,
@@ -44,6 +46,11 @@ import { TRICK_IDS, TRICK_MS, trickFrameNames, trickPoseAt } from './tricks'
 /** Napping: one breath (out on `sit`, in on `loaf-2`) takes 2 × BREATH_FRAMES × NAP_STEP_MS. */
 export const NAP_STEP_MS = 250
 const BREATH_FRAMES = 3
+/** One tucked-in breath: out (as `out`, eye shut or peeking), then in. */
+const tuckedBreath = (out: string): string[] => [
+  ...times(BREATH_FRAMES, out),
+  ...times(BREATH_FRAMES, 'tuck-in'),
+]
 /** Sitting down for a nap (crouch, half down) takes this long; the Zzz starts after it. */
 export const SIT_DOWN_MS = 2 * NAP_STEP_MS
 /** The fast waddles: chasing bread and a coffee's zoom, and the QUACK can's turbo (≤ 12 fps). */
@@ -59,8 +66,23 @@ const trickClip = (id: TrickId): Animation => ({
   loop: false,
 })
 
-const blinkCycle = [...Array.from({ length: 11 }, () => 'idle'), 'blink']
 const times = (n: number, frame: string): string[] => Array.from({ length: n }, () => frame)
+/**
+ * Standing still (8 s round, at 200 ms a step): a slow breath every 4 s (out, then in: the back up
+ * a pixel), a blink every 4 s and one flick of the tail. Few changes: idling must stay cheap.
+ */
+const idleCycle = [
+  ...times(5, 'idle'),
+  'blink',
+  ...times(6, 'idle'),
+  ...times(8, 'breathe'),
+  ...times(5, 'idle'),
+  'blink',
+  ...times(3, 'idle'),
+  'wag',
+  ...times(2, 'idle'),
+  ...times(8, 'breathe'),
+]
 const runCycle = ['run-1', 'run-2', 'run-3', 'run-4']
 const waddle = ['walk-1', 'walk-2', 'walk-3', 'walk-4']
 const hiccup = [
@@ -69,11 +91,13 @@ const hiccup = [
 ]
 
 export const DUCK_CLIPS: Readonly<Record<BehaviorState, Animation>> = {
-  idle: { frames: blinkCycle, frameMs: 200, loop: true },
-  // A waddle: front foot, dip, back foot, dip, with the tail going up and down (same 4 redraws/s
-  // as the old two-frame walk).
+  idle: { frames: idleCycle, frameMs: 200, loop: true },
+  // A waddle with a head bob: front foot down (head back), dip (head forward), then the same with
+  // the back foot. 4 redraws/s: more costs CPU the walk doesn't have.
   walk: { frames: ['walk-1', 'walk-2', 'walk-3', 'walk-4'], frameMs: 250, loop: true },
-  turn: { frames: ['idle', 'blink'], frameMs: TURN_MS / 2, loop: false }, // at the edge: a look, then back
+  // At the edge: a look, then a little hop round. The page faces it the new way from halfway
+  // (turnedRound), so hats and glasses stay on.
+  turn: { frames: ['idle', 'crouch', 'hop', 'crouch'], frameMs: TURN_MS / 4, loop: false },
   getup: { frames: ['getup-1', 'crouch'], frameMs: GETUP_MS / 2, loop: false }, // up from the loaf
   // Small idle moments (FIDGETS in core/behavior/machine.ts).
   look: { frames: ['idle', 'blink', 'idle', 'idle', 'idle', 'idle'], frameMs: 400, loop: false },
@@ -84,20 +108,53 @@ export const DUCK_CLIPS: Readonly<Record<BehaviorState, Animation>> = {
   },
   stretch: { frames: ['idle', 'stretch', 'stretch', 'idle'], frameMs: STRETCH_MS / 4, loop: false },
   hop: { frames: ['crouch', 'hop', 'crouch', 'hop', 'crouch'], frameMs: HOP_MS / 5, loop: false },
-  forage: { frames: ['peck', 'idle', 'peck', 'peck', 'idle'], frameMs: 400, loop: true }, // looking for crumbs
+  // Looking for crumbs: down, two pecks, up, and the head tipped back to swallow.
+  forage: { frames: ['dip', 'peck', 'peck', 'dip', 'gulp', 'idle'], frameMs: 400, loop: true },
+  // Resting on one foot, eyes shut, with a look around now and then.
+  'one-leg': {
+    frames: ['perch-peek', ...times(5, 'perch'), 'perch-peek', ...times(3, 'perch')],
+    frameMs: 700,
+    loop: true,
+  },
+  // Dabbling: down, tail in the air and paddling, then up to swallow what it found.
+  dabble: {
+    frames: ['dip', 'peck', 'dabble', 'dabble-2', 'dabble', 'dabble-2', 'peck', 'gulp', 'idle'],
+    frameMs: DABBLE_MS / 9,
+    loop: false,
+  },
+  // A big flap, standing tall (the way ducks settle their wings).
+  flap: {
+    frames: [
+      'crouch',
+      'flap-1',
+      'flap-2',
+      'flap-1',
+      'flap-2',
+      'flap-1',
+      'flap-2',
+      'stretch',
+      'idle',
+    ],
+    frameMs: FLAP_MS / 9,
+    loop: false,
+  },
   run: { frames: runCycle, frameMs: RUN_FRAME_MS, loop: true }, // after bread: a fast waddle
-  // Sits down on its belly (crouch, half down), then breathes slowly: out, in (the back rises a
-  // pixel). Under the 2 fps sleeping budget: a change every 750 ms.
+  // Sits down on its belly (crouch, half down), takes a breath, then tucks its beak into its back
+  // and breathes slowly, now and then with one eye open. Under the 2 fps sleeping budget: a change
+  // every 750 ms.
   sleep: {
     frames: [
       'crouch',
       'getup-1',
       ...times(BREATH_FRAMES, 'sit'),
       ...times(BREATH_FRAMES, 'loaf-2'),
+      ...tuckedBreath('tuck'),
+      ...tuckedBreath('tuck'),
+      ...tuckedBreath('tuck-peek'),
     ],
     frameMs: NAP_STEP_MS,
     loop: true,
-    loopFrom: SIT_DOWN_MS / NAP_STEP_MS,
+    loopFrom: (SIT_DOWN_MS + 2 * BREATH_FRAMES * NAP_STEP_MS) / NAP_STEP_MS,
   },
   quack: { frames: ['quack', 'idle'], frameMs: 200, loop: true },
   // Sat on its bottom, the swirl in its eyes going round (then it shakes its head clear).
@@ -106,7 +163,7 @@ export const DUCK_CLIPS: Readonly<Record<BehaviorState, Animation>> = {
   happy: { frames: ['pet-lean', 'pet-lean', 'happy'], frameMs: 300, loop: false },
   // Fed: pecks the bread off the ground, then three chomps (MEAL_MS = 8 × 225 ms).
   eat: {
-    frames: ['peck', 'peck', 'quack', 'idle', 'quack', 'idle', 'quack', 'idle'],
+    frames: ['dip', 'peck', 'quack', 'idle', 'quack', 'idle', 'quack', 'idle'],
     frameMs: 225,
     loop: false,
   },
@@ -115,7 +172,7 @@ export const DUCK_CLIPS: Readonly<Record<BehaviorState, Animation>> = {
   smoke: {
     frames: [
       'peck',
-      'idle',
+      'dip',
       'idle',
       'idle',
       'blink',
@@ -234,7 +291,7 @@ export const DUCK_CLIPS: Readonly<Record<BehaviorState, Animation>> = {
   ...(Object.fromEntries(TRICK_IDS.map((id) => [id, trickClip(id)])) as Record<TrickId, Animation>),
   // A flower bloomed (core/toys/garden.ts): down to it, a few quick sniffs, then eyes shut, happy.
   sniff: {
-    frames: ['peck', 'peck', 'peck-fast', 'peck', 'peck-fast', 'peck', 'happy', 'happy'],
+    frames: ['dip', 'peck', 'peck-fast', 'peck', 'peck-fast', 'dip', 'happy', 'happy'],
     frameMs: SNIFF_MS / 8,
     loop: false,
   },
@@ -262,7 +319,7 @@ export const DUCK_CLIPS: Readonly<Record<BehaviorState, Animation>> = {
   think: { frames: ['tilt', 'tilt', 'tilt'], frameMs: THINK_STATE_MS / 3, loop: false },
   // Water check: the cup at the beak (render), a sip with the eyes shut.
   'care-water': {
-    frames: ['idle', 'savor', 'savor', 'idle', 'blink', 'idle'],
+    frames: ['idle', 'savor', 'savor', 'gulp', 'blink', 'idle'],
     frameMs: CARE_MS / 6,
     loop: false,
   },
@@ -282,6 +339,9 @@ export const DUCK_CLIPS: Readonly<Record<BehaviorState, Animation>> = {
   curious: { frames: ['tilt', 'tilt', 'blink', 'tilt'], frameMs: CURIOUS_MS / 4, loop: false },
 }
 
+/** In a `turn`, whether it has hopped round yet (from halfway through). */
+export const turnedRound = (sinceMs: number): boolean => sinceMs >= TURN_MS / 2
+
 /** The twirl's step that faces the other way (the duck turning round). */
 export const TWIRL_FLIP_STEP = 2
 export const TWIRL_STEP_MS = TWIRL_MS / 7
@@ -293,7 +353,13 @@ export const FRAME_SOUNDS: Readonly<Record<string, { sound: SoundName; chatty: b
 }
 
 /** Poses that turn the head away: glasses (the face accessory) are left off. */
-export const NO_FACE_POSES: ReadonlySet<string> = new Set(['preen'])
+export const NO_FACE_POSES: ReadonlySet<string> = new Set(['preen', 'tuck', 'tuck-in', 'tuck-peek'])
+/** The nap with a sleep mask on: sitting up, so the mask is seen (tucked, the face is hidden). */
+export const MASKED_NAP: Readonly<Record<string, string>> = {
+  tuck: 'sit',
+  'tuck-peek': 'sit',
+  'tuck-in': 'loaf-2',
+}
 /** Poses seen from the front or the back: no anchor fits, so no hat or glasses (like `shock`). */
 export const NO_OUTFIT_POSES: ReadonlySet<string> = new Set(['front', 'back'])
 
@@ -347,6 +413,8 @@ export const SINGED_POSE = 'ouch'
 /** The morning after too much coffee, these poses get heavy eyelids. */
 export const TIRED_POSES: Readonly<Record<string, string>> = {
   idle: 'tired',
+  breathe: 'tired',
+  wag: 'tired',
   step: 'tired-step',
   'walk-1': 'tired-step',
   'walk-2': 'tired',

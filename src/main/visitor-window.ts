@@ -26,6 +26,8 @@ export interface VisitorDeps {
   readonly pin: (spot: Spot) => void
   /** Clicked (or right-clicked): show its menu over this window. */
   readonly menu: (window: BrowserWindow) => void
+  /** It moved (a message card over it goes along). */
+  readonly moved: () => void
   /** False on Linux, where forwarded mouse events don't exist: clicks pass through it. */
   readonly grabbable: boolean
 }
@@ -282,6 +284,7 @@ export class VisitorWindow {
     this.hovered = false
     // Click-through, but the page still hears the mouse so it can tell when it's over the duck.
     window.setIgnoreMouseEvents(true, this.deps.grabbable ? { forward: true } : undefined)
+    window.on('move', () => this.deps.moved())
     window.on('closed', () => {
       if (this.window === window) {
         this.window = undefined

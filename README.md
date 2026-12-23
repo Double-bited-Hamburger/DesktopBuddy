@@ -292,6 +292,10 @@ memory, most of all with minis out or two monitors.
 **1.2.8:** no more white boxes behind the snow and the minis (a 1.2.7 bug), and the weather keeps
 updating after a restart.
 
+**1.3.0 — A livelier duck 🦆:** it bobs its head, hops round, rests on one foot, dabbles, flaps and
+sleeps with its beak tucked in. A new look with our own pixel font and skins with real patterns,
+speech bubbles that go with the duck, and friends' messages that wait until you've seen them.
+
 Every release: [CHANGELOG.md](CHANGELOG.md) · what's next and what still needs testing:
 [docs/ROADMAP.md](docs/ROADMAP.md).
 

@@ -10,10 +10,17 @@ import {
   LIE_BLINK_MS,
   lieAt,
   msUntilLieChange,
+  NAP_STEP_MS,
   SIT_DOWN_MS,
+  turnedRound,
 } from '../../src/core/anim/clips'
 import { HEAD_SPOT_SPRITES, headSpot, SPOT_SPRITES, ZZZ_STEP_MS } from '../../src/core/anim/spots'
-import { BEHAVIOR_STATES, DEFAULT_BEHAVIOR_CONFIG, FIDGETS } from '../../src/core/behavior/machine'
+import {
+  BEHAVIOR_STATES,
+  DEFAULT_BEHAVIOR_CONFIG,
+  FIDGETS,
+  TURN_MS,
+} from '../../src/core/behavior/machine'
 import { parsePxl } from '../../src/core/sprite/pxl'
 import { STAGE_SIZE } from '../../src/core/stage'
 import { coffeeAt, DRINK_MS } from '../../src/core/toys/coffee'
@@ -103,10 +110,12 @@ describe('the livelier clips', () => {
     const sleep = DUCK_CLIPS.sleep
     expect(sleep.loop).toBe(true)
     const from = sleep.loopFrom ?? 0
-    expect(from * sleep.frameMs).toBe(SIT_DOWN_MS)
-    expect(sleep.frames.slice(0, from)).toEqual(['crouch', 'getup-1'])
+    expect(from * sleep.frameMs).toBe(SIT_DOWN_MS + 6 * NAP_STEP_MS)
+    expect(sleep.frames.slice(0, SIT_DOWN_MS / sleep.frameMs)).toEqual(['crouch', 'getup-1'])
+    // One breath sitting up, once; then the loop is tucked in, an eye opening now and then.
+    expect(new Set(sleep.frames.slice(2, from))).toEqual(new Set(['sit', 'loaf-2']))
     const breath = sleep.frames.slice(from)
-    expect(new Set(breath)).toEqual(new Set(['sit', 'loaf-2']))
+    expect(new Set(breath)).toEqual(new Set(['tuck', 'tuck-in', 'tuck-peek']))
     // Each run of one frame lasts at least half a second, and the Zzz changes once a breath.
     let run = 1
     for (let i = 1; i <= breath.length; i++) {
@@ -116,12 +125,55 @@ describe('the livelier clips', () => {
         run = 1
       }
     }
-    expect(ZZZ_STEP_MS).toBe(breath.length * sleep.frameMs)
+    expect((breath.length * sleep.frameMs) % ZZZ_STEP_MS).toBe(0)
   })
 
   it('kicks and flaps with two frames each', () => {
     expect(HELD_POSES).toHaveLength(2)
     expect(AIRBORNE_POSES).toHaveLength(2)
+  })
+})
+
+describe('the 1.3 motions', () => {
+  it('walks with a head bob, at the same 4 redraws a second as before', () => {
+    expect(DUCK_CLIPS.walk.frameMs).toBe(250)
+    const head = (name: string) => duck.frames.find((f) => f.name === name)?.anchors.head?.x
+    const forward = duck.anchors.head?.x as number
+    expect(head('walk-1')).toBe(forward - 1)
+    expect(head('walk-3')).toBe(forward - 1)
+  })
+
+  it('turns by hopping round halfway, lasting as long as the turn', () => {
+    const turn = DUCK_CLIPS.turn
+    expect(turn.frames.length * turn.frameMs).toBe(TURN_MS)
+    expect(turnedRound(TURN_MS / 2 - 1)).toBe(false)
+    expect(turnedRound(TURN_MS / 2)).toBe(true)
+  })
+
+  it('breathes and flicks its tail while standing, with few redraws', () => {
+    const { frames, frameMs } = DUCK_CLIPS.idle
+    expect(new Set(frames)).toEqual(new Set(['idle', 'breathe', 'blink', 'wag']))
+    const changes = frames.filter((frame, i) => frame !== frames[(i + 1) % frames.length]).length
+    expect(changes / ((frames.length * frameMs) / 1000)).toBeLessThanOrEqual(1.25)
+  })
+
+  it('has the real duck habits', () => {
+    for (const state of ['one-leg', 'dabble', 'flap'] as const) {
+      expect(FIDGETS, state).toContain(state)
+      expect(DEFAULT_BEHAVIOR_CONFIG.next.idle[state], state).toBeGreaterThan(0)
+    }
+    expect(DUCK_CLIPS.dabble.frames).toContain('gulp')
+    expect(DUCK_CLIPS.forage.frames).toContain('gulp')
+    for (const state of ['dabble', 'flap'] as const) {
+      const [ms] = DEFAULT_BEHAVIOR_CONFIG.durationMs[state]
+      expect(DUCK_CLIPS[state].frames.length * DUCK_CLIPS[state].frameMs).toBeCloseTo(ms)
+    }
+  })
+
+  it('bends halfway on the way down to peck', () => {
+    for (const state of ['eat', 'forage', 'sniff'] as const)
+      expect(DUCK_CLIPS[state].frames[0], state).toBe('dip')
+    expect(DUCK_CLIPS.smoke.frames.slice(0, 2)).toEqual(['peck', 'dip'])
   })
 })
 

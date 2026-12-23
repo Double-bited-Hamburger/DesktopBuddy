@@ -260,10 +260,16 @@ async function start(): Promise<void> {
     if (!otherDay) return time
     return `${written.toLocaleDateString(settings.language, { weekday: 'short' })} ${time}`
   }
+  /** Whose message the card shows: it stands on their visiting duck, else on yours. */
+  let cardFrom = ''
+  const cardHead = () => {
+    const visiting = visitor.visiting === cardFrom ? visitor.head() : undefined
+    const at = duck.window.getBounds()
+    return visiting ?? { x: at.x + at.width / 2, y: at.y + HEAD_TOP_PX * settings.scale }
+  }
   const showLetter = (letter: Letter, more: number) => {
     if (!bubble.asking) bubble.close()
-    const at = duck.window.getBounds()
-    const visiting = visitor.visiting === letter.from ? visitor.head() : undefined
+    cardFrom = letter.from
     letterWindow.show(
       {
         name: [letter.name || t('friends.someone'), writtenWhen(letter)]
@@ -275,7 +281,7 @@ async function start(): Promise<void> {
         reply: t('visitor.reply'),
         ok: t('letter.ok'),
       },
-      visiting ?? { x: at.x + at.width / 2, y: at.y + HEAD_TOP_PX * settings.scale },
+      cardHead(),
     )
   }
   const letters: LetterDesk = await LetterDesk.load({
@@ -1495,6 +1501,7 @@ async function start(): Promise<void> {
     pinned: () => settings.friends.visitorSpot,
     pin: pinVisitor,
     grabbable: !SHAPED,
+    moved: () => letterWindow.follow(cardHead),
     menu: (window) =>
       showVisitorMenu(
         t,
@@ -1533,7 +1540,15 @@ async function start(): Promise<void> {
   }
   duck.window.on('show', syncVisitor)
   duck.window.on('hide', syncVisitor)
-  duck.window.on('move', () => visitor.duckMoved())
+  duck.window.on('move', () => {
+    visitor.duckMoved()
+    // What the duck says goes where it goes.
+    bubble.follow(
+      () => duck.window.getBounds(),
+      () => settings.scale,
+    )
+    letterWindow.follow(cardHead)
+  })
   /** Waves at the group and says so (a wave on its own leaves no trace on your screen). */
   const waveBack = async () => {
     const result = await friendsNet.act({ do: 'wave' })

@@ -179,6 +179,16 @@ describe('duck source', () => {
       'loaf-blink',
       'bob',
       'tilt',
+      'breathe',
+      'dip',
+      'tuck',
+      'tuck-in',
+      'tuck-peek',
+      'perch',
+      'perch-peek',
+      'gulp',
+      'dabble',
+      'dabble-2',
     ])
     expect(lintPxl(doc)).toEqual([])
     expect(doc.anchors.head).toBeDefined()

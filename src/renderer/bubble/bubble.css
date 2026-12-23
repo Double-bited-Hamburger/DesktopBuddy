@@ -1,10 +1,57 @@
-/* The duck's speech bubble (src/main/bubble-window.ts): cream paper, a hard 2 px outline and a
-   little stepped tail pointing down at the duck. Flat colors and hard edges, like the sprites. */
+/* The duck's speech bubble (src/main/bubble-window.ts): a pixel speech balloon in the panel's
+   colours. Stepped corners, a dark outline, a name tag in the duck's own pixel font and a tail
+   pointing down at the duck. Flat colors and hard edges, like the sprites. */
+@font-face {
+  font-family: "Duck Pixel";
+  src: url("../../../assets/baked/font/duck-pixel.ttf?no-inline") format("truetype");
+}
+
 :root {
-  --outline: #2a1f2d;
-  --paper: #f4e9d1;
-  --paper-dark: #d9c49a;
-  --accent: #f2872b;
+  --ink: #33242c;
+  --paper: #fff9ee;
+  --edge: #dcc7a2;
+  --accent: #f28c2b;
+  --accent-dark: #b85d14;
+  /* 20px doubles each drawn pixel: use it, or 40px, never a size in between. */
+  --pixel: "Duck Pixel", "Segoe UI", system-ui, sans-serif;
+  /* Corners cut in two 2px steps. */
+  --steps: polygon(
+    0 6px,
+    2px 6px,
+    2px 2px,
+    6px 2px,
+    6px 0,
+    calc(100% - 6px) 0,
+    calc(100% - 6px) 2px,
+    calc(100% - 2px) 2px,
+    calc(100% - 2px) 6px,
+    100% 6px,
+    100% calc(100% - 6px),
+    calc(100% - 2px) calc(100% - 6px),
+    calc(100% - 2px) calc(100% - 2px),
+    calc(100% - 6px) calc(100% - 2px),
+    calc(100% - 6px) 100%,
+    6px 100%,
+    6px calc(100% - 2px),
+    2px calc(100% - 2px),
+    2px calc(100% - 6px),
+    0 calc(100% - 6px)
+  );
+  --notch: polygon(
+    0 2px,
+    2px 2px,
+    2px 0,
+    calc(100% - 2px) 0,
+    calc(100% - 2px) 2px,
+    100% 2px,
+    100% calc(100% - 2px),
+    calc(100% - 2px) calc(100% - 2px),
+    calc(100% - 2px) 100%,
+    2px 100%,
+    2px calc(100% - 2px),
+    0 calc(100% - 2px)
+  );
+  font-synthesis: none;
 }
 
 html,
@@ -16,7 +63,7 @@ body {
   background: transparent;
   user-select: none;
   font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
-  color: var(--outline);
+  color: var(--ink);
 }
 
 main {
@@ -43,79 +90,117 @@ main {
   }
 }
 
+/* The dark shape is the outline; the paper lies 2px inside it, cut the same way. */
 .bubble {
+  position: relative;
   align-self: center;
-  max-width: calc(100% - 8px);
   box-sizing: border-box;
-  padding: 6px 10px 7px;
-  background: var(--paper);
-  border: 2px solid var(--outline);
-  box-shadow: inset 0 -3px 0 var(--paper-dark);
-  border-radius: 6px;
+  max-width: calc(100% - 8px);
+  padding: 8px 12px 11px;
+  background: var(--ink);
+  clip-path: var(--steps);
 }
 
+.bubble::before {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  z-index: -1;
+  background: var(--paper);
+  box-shadow: inset 0 -4px 0 var(--edge);
+  clip-path: var(--steps);
+}
+
+/* The duck's name: an orange tag, lettered like the panel's headings. */
 .name {
   display: block;
-  font-size: 10px;
-  font-weight: 700;
-  color: var(--accent);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  width: fit-content;
+  margin-bottom: 4px;
+  padding: 0 6px 2px;
+  font-family: var(--pixel);
+  font-size: 20px;
+  line-height: 20px;
+  color: #2a1f2d;
+  background: var(--accent);
+  box-shadow: inset 0 -2px 0 var(--accent-dark);
+  clip-path: var(--notch);
+}
+
+.name[hidden] {
+  display: none;
 }
 
 p {
   margin: 0;
   font-size: 13px;
-  line-height: 1.25;
+  font-weight: 600;
+  line-height: 1.3;
   overflow-wrap: anywhere;
 }
 
-/* A stepped triangle: two stacked outlined blocks, the tail's x set by the page. */
+/* A stepped tail, hanging from the outline; the page sets where it points. */
 .tail {
   position: relative;
   width: 12px;
-  height: 8px;
+  height: 10px;
   margin-top: -2px;
   background:
     linear-gradient(var(--paper), var(--paper)) 2px 0 / 8px 2px no-repeat,
     linear-gradient(var(--paper), var(--paper)) 4px 2px / 4px 2px no-repeat,
-    linear-gradient(var(--outline), var(--outline)) 0 0 / 2px 4px no-repeat,
-    linear-gradient(var(--outline), var(--outline)) 10px 0 / 2px 4px no-repeat,
-    linear-gradient(var(--outline), var(--outline)) 2px 2px / 2px 4px no-repeat,
-    linear-gradient(var(--outline), var(--outline)) 8px 2px / 2px 4px no-repeat,
-    linear-gradient(var(--outline), var(--outline)) 4px 4px / 4px 4px no-repeat;
+    linear-gradient(var(--paper), var(--paper)) 4px 4px / 2px 2px no-repeat,
+    linear-gradient(var(--ink), var(--ink)) 0 0 / 2px 4px no-repeat,
+    linear-gradient(var(--ink), var(--ink)) 10px 0 / 2px 4px no-repeat,
+    linear-gradient(var(--ink), var(--ink)) 2px 2px / 2px 4px no-repeat,
+    linear-gradient(var(--ink), var(--ink)) 8px 2px / 2px 4px no-repeat,
+    linear-gradient(var(--ink), var(--ink)) 6px 4px / 2px 4px no-repeat,
+    linear-gradient(var(--ink), var(--ink)) 4px 6px / 2px 4px no-repeat;
 }
 
-/* A question's buttons: small pixel buttons under the text. */
+/* A question's buttons: the panel's buttons, small. */
 .buttons {
   display: flex;
   justify-content: flex-end;
   gap: 6px;
-  margin-top: 6px;
+  margin-top: 8px;
 }
 
 .buttons[hidden] {
   display: none;
 }
 
+/* Outline and face are two cut shapes, as for the bubble: a border would lose its corners. */
 .buttons button {
+  position: relative;
+  isolation: isolate;
+  padding: 4px 11px 6px;
   font: inherit;
   font-size: 12px;
-  padding: 2px 8px;
-  color: var(--outline);
-  background: var(--paper);
-  border: 2px solid var(--outline);
-  border-radius: 4px;
-  box-shadow: inset 0 -2px 0 var(--paper-dark);
+  font-weight: 700;
+  color: var(--ink);
+  background: var(--ink);
+  border: 0;
+  clip-path: var(--notch);
   cursor: pointer;
 }
 
-.buttons button.primary {
+.buttons button::before {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  z-index: -1;
+  background: var(--paper);
+  box-shadow: inset 0 -3px 0 var(--edge);
+}
+
+.buttons button.primary::before {
   background: var(--accent);
-  box-shadow: inset 0 -2px 0 #b85d14;
+  box-shadow: inset 0 -3px 0 var(--accent-dark);
+}
+
+.buttons button:hover::before {
+  filter: brightness(1.05);
 }
 
 .buttons button:active {
-  box-shadow: none;
   transform: translateY(1px);
 }

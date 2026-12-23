@@ -1,7 +1,7 @@
 // A friend's message (src/main/letter-window.ts): drawn from the URL hash, no timers. It stays
 // until a button is pressed; main is told which one and how tall the card is. Text only.
 
-export {} // its own scope (the bubble page has functions of the same names)
+import { pointTail } from '../shared/bubble-tail'
 
 const CHOICES = ['wave', 'reply', 'ok'] as const
 
@@ -32,11 +32,9 @@ function show(): void {
     const label = card[choice]
     if (button && typeof label === 'string') button.textContent = label.slice(0, 24)
   }
-  const tail = document.getElementById('tail')
-  const at = typeof card.tail === 'number' ? card.tail : window.innerWidth / 2
-  if (tail) tail.style.left = `${Math.max(4, Math.min(window.innerWidth - 16, at - 6))}px`
   const main = document.querySelector('main')
   main?.removeAttribute('hidden')
+  pointTail(typeof card.tail === 'number' ? card.tail : window.innerWidth / 2)
   if (main) window.buddy.letter.size(main.offsetHeight)
 }
 

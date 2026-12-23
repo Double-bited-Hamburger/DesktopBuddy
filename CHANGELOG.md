@@ -4,8 +4,18 @@ Every DesktopBuddy release, newest first. Downloads are on the
 [releases page](https://github.com/Double-bited-Hamburger/DesktopBuddy/releases). Updating always
 keeps your points, items and settings.
 
-## Unreleased
+## 1.3.0 — A livelier duck, better friends (2026-12-24)
 
+- 🚶 **Livelier movement:** the duck bobs its head as it walks, hops round at the edge of the screen,
+  breathes and flicks its tail while standing, and bends down properly to peck and eat. Hats and
+  glasses stay on through all of it.
+- 🦆 **Real duck habits:** it rests on one foot, dabbles with its tail in the air, has a big wing
+  flap, tips its head back to swallow, and sleeps with its beak tucked into its back, opening one
+  eye now and then.
+- 💬 **Bubbles go with the duck:** what it says, and a friend's message card, move when it moves and
+  hold still under your pointer so the buttons can be clicked. Both have a new pixel look.
+- ❄️ **Lighter December snow:** the snow on the taskbar redraws at most once a second, which takes
+  about 2% of a CPU core off walking. Your trail in it can appear a moment behind the duck.
 - 🖐️ **Move your friend's visiting duck:** drag it anywhere and it stays there (click it for Wave,
   Reply, Send home or Follow my duck). It now leaves the screen for fullscreen videos and games (on a
   second screen too), and whenever your own duck is hidden. Minis let out meanwhile stay hidden too.
